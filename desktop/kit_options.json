@@ -237,6 +237,20 @@
     "clear-temporal-nr-setting"
    ],
    "text": "For a camera that ever had noise reduction off from a kit before 1.0 (or from the phone app): that step switched temporal noise reduction off with a byte the camera SAVES, so taking the battery out does not undo it. This writes the camera's own 0 only if the byte reads 1 (V17). Then follow the saving steps it prints. Emulated only."
+  },
+  {
+   "name": "Card-speed check off",
+   "args": [
+    "cardspeed"
+   ],
+   "text": "The camera no longer refuses a card for being too slow for a movie setting (two instructions in libmpr.so become NOPs). Tested on one ZV-E1 (PAL and NTSC) with a V60 card. If a card cannot keep up, the recording stops and the clip can be lost."
+  },
+  {
+   "name": "Put back the card-speed step",
+   "args": [
+    "cardspeed-putback"
+   ],
+   "text": "Puts the two instructions back to stock."
   }
  ],
  "boxes": [

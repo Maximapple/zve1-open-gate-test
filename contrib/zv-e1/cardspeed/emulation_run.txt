@@ -1,0 +1,28 @@
+PASS  check (18) on stock: READY, no write, only the kit's system calls
+PASS  check opens /proc/self/mem read-only
+PASS  apply (19) on stock: DONE
+PASS  apply opens /proc/self/mem read-write
+PASS  apply makes exactly 2 writes of 4 bytes, to the design's sites, in order, with the design's instruction (NOP)
+PASS  after apply every written page equals the file with exactly the two sites NOPed (nothing else changed)
+PASS  check on the applied state: APPLIED
+PASS  apply again: NOTHING TO DO
+PASS  put back (20): DONE, the sites in reverse order
+PASS  after put back every written page equals the file
+PASS  put back again: NOTHING TO DO
+PASS  apply and put back refuse when any ONE byte of the 636-byte guard range or of the 64-byte ELF header differs (1384 runs): nothing written []
+PASS  site 0 (0xf20d8) holding another instruction: apply and put back write nothing
+PASS  site 1 (0xf2178) holding another instruction: apply and put back write nothing
+PASS  a write that fails, is cut short or does not land (each write, 3 ways, apply and put back) ends NOT DONE with the sites as they were
+PASS  check with only site 0 applied: NOT READY (mixed), no write
+PASS  apply completes a state with only site 0 applied
+PASS  put back returns a state with only site 0 applied
+PASS  check with only site 1 applied: NOT READY (mixed), no write
+PASS  apply completes a state with only site 1 applied
+PASS  put back returns a state with only site 1 applied
+PASS  /proc/self/mem cannot be opened: nothing written
+PASS  libmpr.so not in the maps list: nothing written
+PASS  libmpr.so's text mapped from another file offset: nothing written
+PASS  a result file that already exists: the library does nothing at all
+cardspeed_off_zv_v1: 25 checks, 0 failed
+cardspeed_off_zv_v1: all 25 checks passed
+timeout 900 $PY -B contrib/zv-e1/cardspeed/emu_cs_zv.py     $LM    5.19s user 0.23s system 99% cpu 5.425 total

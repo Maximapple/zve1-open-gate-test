@@ -135,6 +135,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
+         # the card-speed check of movie recording removed (port of the FX30 step); independent of the open-gate states, with its own read-only check (f18)
+         "cardspeed-check": ("f18",), "cardspeed": ("f18", "f19"), "cardspeed-putback": ("f20",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
@@ -459,7 +461,8 @@ def engine(name="one_session"):
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
     # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # the card-speed step brings its own read-only check (f18): the generic one refuses a camera that already holds an open-gate state, which this step does not depend on
+    return (("check",) if applying and "d36" not in steps and "f18" not in steps else ()) + tuple(steps)
 
 
 def offline(mode, plan, one, closing):
@@ -622,7 +625,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "cardspeed")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -699,6 +702,11 @@ def main():
     if "V17" in steps:
         for line in CLEAR_NRV_LINES:
             say(line)
+    if a.what == "cardspeed":
+        say("THE CARD-SPEED STEP: libmpr.so's RateCheck::GetMediaTransferRateInh marks a card as too slow for a movie setting; two stores of that mark become NOPs, so the camera lets any card try")
+        say("  any setting in its tables (a setting missing from the tables is still refused). Ported from the FX30 kit's step; the design is built from this firmware's own code. Tested on one ZV-E1")
+        say("  (PAL and NTSC, a V60 card, XAVC S-I 4K at about 235 Mbps): no warning, clean recordings. If a card cannot keep up, the recording stops and the clip can be lost: use a card with nothing you need.")
+        say("  A cold boot (battery out for 10 seconds) undoes it; cardspeed-putback puts the two instructions back.")
     if applying:
         if not new_state and a.what not in NR_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
