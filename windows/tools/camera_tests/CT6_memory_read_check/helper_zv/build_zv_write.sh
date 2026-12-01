@@ -41,6 +41,10 @@ done
 for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_hevc25_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_H$L.so"
 done
+# D = Camera ID / Reel Number / Camera Position menus (contrib/zv-e1/camid; the header sets MP_LD)
+for L in 19 20; do
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_camid_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_D$L.so"
+done
 # W = RAW burst interval 100 -> 80 ms (contrib/zv-e1/burst, contributed; independent of the open-gate states), kit 1.1: six pointers of a list, no saved byte
 # T = the same as kits before 1.1 did it, in a table that the camera saves: only its put back (T17) is still sent
 for L in 16 17; do
@@ -111,4 +115,4 @@ for P in "V nrvoff" "Y nrsoff" "U lim28off" "Z nrslim28off"; do
   done
 done
 cd "$H"
-for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 W16 W17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
+for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 W16 W17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20 D19 D20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done

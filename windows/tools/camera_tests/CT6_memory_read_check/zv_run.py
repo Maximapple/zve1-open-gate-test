@@ -79,6 +79,9 @@ WRITE_STEPS = {
     # The step of kits before 1.1, burst80_zv_v1 (T16), cannot be applied from this kit: its table 0x1a08998 lies in a block that the camera saves (0x1a08906, item 0x300af),
     # so a battery pull may not undo it. Its put back T17 stays, for a camera that had it from an earlier kit.
     "T17": ("libJit_zv_T17.so", "143884f7a1ab4a1ab73dab392621cb19262c8bb80a06287caef678da8e5683fd", "put back burst80_zv_v1 (the saved interval table: 80 -> 100 ms)"),
+    # Camera ID / Reel Number / Camera Position (contrib/zv-e1/camid), built with the kit's readcheck.c levels 19 / 20 and -DMP_LD (contrib/zv-e1/camid/build_camid.py); menus checked on one PAL ZV-E1 (2.02)
+    "D19": ("libJit_zv_D19.so", "0c828a9f935a80f4d14939221aac83e4031384ead67a3b84b494f0687fdc071c", "apply camid_zv_v1 (show Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the Cam ID + Reel# file name format: 4 menu item words, 30 choice record words, 1 byte of the support array and the grey state byte of the choice, 36 sites in all)"),
+    "D20": ("libJit_zv_D20.so", "88e3ce0092cb6b20c7548c5cf660abfb11409fb82b654c2a1701bf8a2d8243fe", "put back camid_zv_v1"),
     "M20": ("libJit_zv_M20.so", "997282b09c5121adae34a5633a108fde1c41f5c8fc64b565d213c14afebad311", "put back the encoder-side design ogfile2560_hs_s_zv_v2 (also after an apply of v1)"),
     "S16": ("libJit_zv_S16.so", "a82430f73be411ce2ea84ba53653d8460ad1855bf153eda83373adab82741683", "apply the screen words lcdfill_zv_v2 (the whole 3:2 picture on the 3:2 rear screen, and the focus-frame rectangles: 5 words)"),
     "S17": ("libJit_zv_S17.so", "86087137ad4e513bd3eb0fdf2a787f794f75ba2df7031c3ec53637927454876c", "put back the screen words lcdfill_zv_v2"),

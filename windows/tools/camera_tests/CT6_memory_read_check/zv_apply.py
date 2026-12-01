@@ -138,6 +138,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
+         # Camera ID / Reel Number / Camera Position rows and the "Cam ID + Reel#" file name format shown in the menus (contrib/zv-e1/camid), independent of the open-gate states
+         "camid": ("D19",), "camid-putback": ("D20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 CLEAR_NRV = "clear-temporal-nr-setting"
@@ -166,6 +168,7 @@ CLEAR_BURST_LINES = [
 BURST_SAVE_LINES = save_lines("burst interval", "T17", "burst80_putback", "another saved block")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
+CAMID_STATES = ("camid", "camid-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -622,14 +625,14 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "camid")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
         extra_nr = nr_steps(applying, a.nr_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
     closing = a.what in APPLIES or a.what == "screen"
-    new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
+    new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.what in CAMID_STATES or a.hevc
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
     pal = a.what.endswith("pal25")
     fps = "25p (25.00p)" if a.what.endswith("pal25") else "24p (23.98p)"
@@ -699,11 +702,16 @@ def main():
     if "V17" in steps:
         for line in CLEAR_NRV_LINES:
             say(line)
+    if a.what in CAMID_STATES:
+        say("CAM ID / REEL# / CAMERA POSITION (contrib/zv-e1/camid): shows the menu rows Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the 'Cam ID + Reel#' choice of File Name Format")
+        say("  (36 sites: menu class words, one support byte and the choice's grey state byte, all applied or none; emulated with a failed write at every position). On one PAL ZV-E1 (2.02, 2026-12-01/02) the")
+        say("  rows appeared in Movie mode File Settings and a clip recorded as A001C001_261202QA.MP4 (0 decode errors). Memory only, independent of the open-gate states.")
+        say("  BEFORE camid-putback or switching off: set File Name Format back to Standard (a stock camera marks 'Cam ID + Reel#' unsupported; what it does with that saved value is NOT known).")
     if applying:
         if not new_state and a.what not in NR_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
-        if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
+        if with_screen and a.what not in ("hevc25", "burst80", "camid") + NR_STATES:
             say("If screen steps of an earlier kit are still in the camera's memory: pull the battery first.")
     elif a.what not in NR_STATES + (CLEAR_NRV,):
         say("It has to follow an apply of this kit.")
@@ -714,6 +722,7 @@ def main():
     if "T17" in steps:
         say("(One exception: the camera may keep an 80 ms interval that a kit before 1.1 wrote. See above.)")
     if a.what in APPLIES or a.what in ("hevc25", "burst80"):
+    if a.what in APPLIES or a.what in ("hevc25", "burst80", "camid"):
         say("Before you go on: shooting mode stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
