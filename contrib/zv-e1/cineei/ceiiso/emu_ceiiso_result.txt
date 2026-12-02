@@ -1,0 +1,49 @@
+PASS  stock process: the SA slot is empty, the ALCIN_UUD slot holds load base + 0x4c1ff60 (relocation applied)
+PASS  stock process: guard 0x5a798f8 as designed
+PASS  stock process: guard 0x5a79900 as designed
+PASS  stock process: guard 0x5a79908 as designed
+PASS  stock process: guard 0x5a79910 as designed
+PASS  stock process: guard 0x5a79918 as designed
+PASS  stock process: guard 0x4bcb8d0 as designed
+PASS  stock process: guard 0x4bcb8d8 as designed
+PASS  check at stock: READY, no write, memory unchanged
+PASS  level 40 opened /proc/self/mem read-only (flags 0)
+PASS  apply on stock: DONE
+PASS  apply: exactly one write of 8 bytes at the SA slot with the live pointer 608f86657f000000
+PASS  apply: the memory differs from the start only in the SA slot, which holds load base + 0x4c1ff60 (5 bytes differ)
+PASS  check after apply: APPLIED, no write
+PASS  apply again: NOTHING TO DO, no write
+PASS  put back: DONE, one write of 8 zero bytes
+PASS  put back: the process equals the start bit for bit
+PASS  put back at stock: NOTHING TO DO, no write
+PASS  apply refuses a changed byte in each of the 7 guards x 8 bytes (56 cases): refused, nothing written, memory unchanged (a FAIL line above would name an exception)
+PASS  apply refuses a slot that holds a constant
+PASS  put back refuses a slot that holds a constant
+PASS  apply refuses a slot that holds the LAX pointer
+PASS  put back refuses a slot that holds the LAX pointer
+PASS  apply refuses a slot that holds a half pointer
+PASS  put back refuses a slot that holds a half pointer
+PASS  apply refuses a slot that holds all ones
+PASS  put back refuses a slot that holds all ones
+PASS  put back refuses a changed guard 0x5a798f8
+PASS  put back refuses a changed guard 0x5a79900
+PASS  put back refuses a changed guard 0x5a79908
+PASS  put back refuses a changed guard 0x5a79910
+PASS  put back refuses a changed guard 0x5a79918
+PASS  put back refuses a changed guard 0x4bcb8d0
+PASS  put back refuses a changed guard 0x4bcb8d8
+PASS  apply, write 1 fail_write: NOT DONE, the process equals the start
+PASS  put back, write 1 fail_write: NOT DONE, the process equals the applied state
+PASS  apply, write 1 unseen_write: NOT DONE, the process equals the start
+PASS  put back, write 1 unseen_write: NOT DONE, the process equals the applied state
+PASS  apply, write 1 cut short (half, then the rest in a second write): still DONE with the full pointer
+PASS  put back, write 1 cut short: still DONE, the process equals the start
+PASS  apply, write 1 cut short and its rest fails: NOT DONE, the half pointer is restored, the process equals the start
+PASS  put back, write 1 cut short and its rest fails: NOT DONE, the process equals the applied state
+PASS  apply: write 1 cut short, its rest fails, the restore fails: UNDO INCOMPLETE (the half-written slot stays; cold boot says the text)
+PASS  put back: write 1 cut short, its rest fails, the restore fails: UNDO INCOMPLETE
+PASS  a result file that already exists: nothing at all is done
+PASS  no appFw.so mapping in /proc/self/maps: nothing written
+PASS  two appFw.so mappings: nothing written
+PASS  /proc/self/mem cannot be opened: nothing written
+48 passed, 0 failed

@@ -1,0 +1,41 @@
+PASS  stub level, base 0x0: 235 cases (stock vs patched; clamp: one 8-byte write into the private slot or none, x2 only for BKID 0x02cf1018 / 9, low byte 2 or 3, known caller)
+PASS  stub level, base 0x7f60c49000: 235 cases (stock vs patched; clamp: one 8-byte write into the private slot or none, x2 only for BKID 0x02cf1018 / 9, low byte 2 or 3, known caller)
+PASS  stub level, base 0x7f60c4a000: 235 cases (stock vs patched; clamp: one 8-byte write into the private slot or none, x2 only for BKID 0x02cf1018 / 9, low byte 2 or 3, known caller)
+PASS  THREAD level (real tail of the Backup thread), base 0x0: 24 cases
+PASS  WRAPPER level (real wrapper 0x34792ac, payload in the global scratch buffer 0x862f358), base 0x0: 24 cases
+PASS  THREAD level (real tail of the Backup thread), base 0x7f60c49000: 24 cases
+PASS  WRAPPER level (real wrapper 0x34792ac, payload in the global scratch buffer 0x862f358), base 0x7f60c49000: 24 cases
+PASS  wrapper level, the camera's payload 03 02 00 ..: the global scratch buffer still holds it after the run (never written)
+PASS  wrapper level: the Backup is called with w0 = 0x2cf, w1 = 0x2cf1018 as in stock
+PASS  wrapper level: the Backup receives slot A = 01 02 00 .. (the low byte 1, the stale upper bytes as they were)
+PASS  thread level: the thread's frame copy of the request still holds 3 after the run
+PASS  thread level: the Backup receives slot B, whose low byte is 1
+PASS  the two slots are independent: a Backup-thread call leaves slot A (worker) untouched and fills slot B
+PASS  the stock stub is 4 instructions (adrp / ldr / add / br)
+      cost: stock stub 4 instructions; patched: other BKID 11, Log Shooting 33
+PASS  negative test caught: replay of the stub's first word dropped (replay of the stub's first word dropped bkid 0x2cf1018 low 0x0 lr worker: the patched run raised Unhandled CPU)
+PASS  negative test caught: the BKID filter dropped (clamps every BKID) (the BKID filter dropped (clamps every BKID) bkid 0x2cf1017 low 0x2 lr worker: registers differ: [2])
+PASS  negative test caught: also clamps the low byte 1 (the test is value - 1) (also clamps the low byte 1 (the test is value - 1) bkid 0x2cf1018 low 0x1 lr worker: registers differ: [2])
+PASS  negative test caught: writes 1 into the live buffer instead of redirecting x2 (writes 1 into the live buffer instead of redirecting x2 bkid 0x2cf1018 low 0x2 lr worker: writes outside the s)
+PASS  negative test caught: uses x13 as scratch (uses x13 as scratch bkid 0x2cf1018 low 0x0 lr worker: registers differ: [13])
+PASS  negative test caught: null payload pointer not guarded (null payload pointer not guarded bkid 0x2cf1018 low 0x3 lr worker null: the patched run raised Invalid memory )
+PASS  negative test caught: no caller filter (every caller is clamped) (no caller filter (every caller is clamped) bkid 0x2cf1018 low 0x2 lr other: registers differ: [2])
+PASS  negative test caught: the low byte is not set to 1 (orr dropped) (the low byte is not set to 1 (orr dropped) bkid 0x2cf1018 low 0x2 lr worker: the slot reads 003f766f75f01d7f, )
+PASS  negative test caught: the low byte is not cleared first (lsl dropped) (the low byte is not cleared first (lsl dropped) bkid 0x2cf1018 low 0x2 lr worker: the slot reads 3f766f75f01d7)
+PASS  negative test caught: slot B used for the worker (slot B used for the worker bkid 0x2cf1018 low 0x2 lr worker: x2 = 0x9691df8, want the slot 0x9691df0)
+PASS  negative test caught: compares the whole word, not the low byte (ldr w14 instead of ldrb) (compares the whole word, not the low byte (ldr w14 instead of ldrb) bkid 0x2cf1018 low 0x2 lr worker: x2 = 0x7)
+PASS  negative test caught: the library base is not subtracted (the library base is not subtracted bkid 0x2cf1018 low 0x2 lr worker: x2 = 0x70100100, want the slot 0x9691df0)
+PASS  negative test caught: x2 is not redirected (x2 is not redirected bkid 0x2cf1018 low 0x2 lr worker: x2 = 0x70100100, want the slot 0x9691df0)
+PASS  co-residence, base 0x0: random junk in the whole RAM page (page tail 0x9691f00.., cineei2 undo area, bkrec ring head): after a worker clamp only slot A changed (01 02 00 ..)
+PASS  co-residence, base 0x0: then a Backup-thread clamp (bank B): only slot B changed more
+PASS  co-residence, base 0x7f60c49000: random junk in the whole RAM page (page tail 0x9691f00.., cineei2 undo area, bkrec ring head): after a worker clamp only slot A changed (01 02 00 ..)
+PASS  co-residence, base 0x7f60c49000: then a Backup-thread clamp (bank B): only slot B changed more
+PASS  co-residence, base 0x7f60c4a000: random junk in the whole RAM page (page tail 0x9691f00.., cineei2 undo area, bkrec ring head): after a worker clamp only slot A changed (01 02 00 ..)
+PASS  co-residence, base 0x7f60c4a000: then a Backup-thread clamp (bank B): only slot B changed more
+PASS  exclusion guards: the header carries a guard with the file's stock bytes over each of the 5 hook words of bkrec and ceitrace2
+PASS  no guard (11 of them) is changed by the design's own patches: the check after the apply says 'applied'
+PASS  exclusion: with bkrec_zv_v1 applied 1 of bkclamp3's guards mismatch (0x353eda0): its check refuses
+PASS  exclusion: with ceitrace2_zv_v1 applied 4 of bkclamp3's guards mismatch (0x2754d74, 0x275558c, 0x3397128, 0x3397138): its check refuses
+PASS  the slots are the LAST 16 bytes of the ring 0x9691db8..0x9691e00 (ring header 8 bytes + 3 entries of 16 bytes below them), above the firmware .bss end 0x9691db8, below the Cine EI undo area 0x9691e00
+PASS  the slots lie inside the dumpm range ct2_ring (0x9691db8, 0x48): readable by dumpm
+39 passed, 0 failed

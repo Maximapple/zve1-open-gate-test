@@ -135,6 +135,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
+         # Complete Cine EI suite (contrib/zv-e1/cineei): all 3 read-only checks first (c40, t40, i36), then cineei2 (c41) + ceiiso Base-ISO fix (t41) + bkclamp3 Backup clamp (i37)
+         "cineei-check": ("c40", "t40", "i36"), "cineei": ("c40", "t40", "i36", "c41", "t41", "i37"), "cineei-putback": ("i38", "t42", "c42"),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
@@ -458,8 +460,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # steps that bring their own stricter read-only check (d36, c40) skip the generic check (which does not know applied open-gate states)
+    return (("check",) if applying and not ({"d36", "c40"} & set(steps)) else ()) + tuple(steps)
 
 
 def offline(mode, plan, one, closing):
@@ -604,8 +606,8 @@ def main():
     any_nr = a.nr_off or a.nrs_off or a.lim28_off
     if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active):
         raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
-    if any_nr and a.what == "dsqmenu-check":
-        raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in ("dsqmenu-check", "cineei-check"):
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -622,7 +624,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "cineei", "nr-off")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -694,13 +696,19 @@ def main():
         say("  2.25:1, 2.39:1, 2.55:1 and 1.33x / 1.5x / 1.6x / 1.7x vertical), and the choices worked in stills and in video. Not yet tried on a camera: a custom key assigned to it, the put back, NTSC.")
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
+    if a.what in ("cineei", "cineei-check", "cineei-putback"):
+        say("CINE EI COMPLETE SUITE (cineei2 + ceiiso + bkclamp3, contrib/zv-e1/cineei): hardware-proven on one PAL ZV-E1 2.02 (2026-12-02).")
+        say("  1. cineei2 (c40-c42): unlocks Cine EI / Cine EI Quick, Base ISO (800/12800) and Exposure Index.")
+        say("  2. ceiiso  (t40-t42): forces ISO to Base ISO when Cine EI is selected and restores previous ISO when turned Off.")
+        say("  3. bkclamp3 (i36-i38): clamps Backup BKID_APP_SETTING_LOG_SHOOTING 2/3 -> 1 (stock Flexible ISO) while live Cine EI stays active.")
+        say("  Apply in Stills mode with Log Shooting = Off. Do not run Settings Reset while applied. Before cineei-putback, set Log Shooting = Off (or cold boot: 10s battery pull).")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if "V17" in steps:
         for line in CLEAR_NRV_LINES:
             say(line)
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES and a.what != "cineei":
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
@@ -790,7 +798,7 @@ def main():
     if a.what == "nr-off":
         for line in RESTARTED:
             say(line)
-    if applying and a.what not in NR_STATES:
+    if applying and a.what not in NR_STATES and a.what != "cineei":
         in_place = None
         if not movie:
             say(">>> Unplug USB. Then switch to MOVIE mode (Still/Movie/S&Q button; it does nothing while USB is connected).")

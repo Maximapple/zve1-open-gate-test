@@ -1,0 +1,142 @@
+{
+ "design": "bkclamp3_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Backup-only clamp, third generation (research): a saved Log Shooting payload whose low byte is 2 or 3 is stored as 1 for the two known callers; the original buffer is never written, the live Cine EI state is untouched; private slots outside the shared page tail, refuses while bkrec / ceitrace2 are applied",
+ "source": "own design",
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "hooks": [
+  "0x17deab0"
+ ],
+ "ram": [
+  "0x9691df0",
+  "0x9691e00"
+ ],
+ "window": [
+  "0x17d3e00",
+  "0x17d3e90"
+ ],
+ "bkids": [
+  "0x2cf1018",
+  "0x2cf1019"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d3e00",
+   "va": "0x17d3e00",
+   "old": "d86f22050000000001010000cb010000",
+   "new": "0f038252ef59a0722e000f4bdf090071",
+   "code": true,
+   "note": "clamp chunk (dead .rela.dyn records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d3e10",
+   "va": "0x17d3e10",
+   "old": "00000000000000009071220500000000",
+   "new": "c2030054a20300b44e004039ce090051",
+   "code": true,
+   "note": "clamp chunk (dead .rela.dyn records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d3e20",
+   "va": "0x17d3e20",
+   "old": "01010000cb0100000000000000000000",
+   "new": "df090071220300540f00001011c58752",
+   "code": true,
+   "note": "clamp chunk (dead .rela.dyn records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d3e30",
+   "va": "0x17d3e30",
+   "old": "607322050000000001010000cb010000",
+   "new": "b12fa072ef0111cbce030fcb910c9552",
+   "code": true,
+   "note": "clamp chunk (dead .rela.dyn records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d3e40",
+   "va": "0x17d3e40",
+   "old": "00000000000000003875220500000000",
+   "new": "515fa072df0111eb00010054114e9252",
+   "code": true,
+   "note": "clamp chunk (dead .rela.dyn records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d3e50",
+   "va": "0x17d3e50",
+   "old": "01010000cb0100000000000000000000",
+   "new": "f168a072df0111eb81010054f0f503d0",
+   "code": true,
+   "note": "clamp chunk (dead .rela.dyn records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d3e60",
+   "va": "0x17d3e60",
+   "old": "087722050000000001010000cb010000",
+   "new": "10e2379103000014f0f503d010c23791",
+   "code": true,
+   "note": "clamp chunk (dead .rela.dyn records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d3e70",
+   "va": "0x17d3e70",
+   "old": "0000000000000000e078220500000000",
+   "new": "4e0040f9cefd48d3cedd78d3ce0140b2",
+   "code": true,
+   "note": "clamp chunk (dead .rela.dyn records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d3e80",
+   "va": "0x17d3e80",
+   "old": "01010000cb0100000000000000000000",
+   "new": "0e0200f9e20310aa50f501d00a2b0014",
+   "code": true,
+   "note": "clamp chunk (dead .rela.dyn records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x17deab0",
+   "va": "0x17deab0",
+   "old": "f0f401f0",
+   "new": "d4d4ff17",
+   "code": true,
+   "note": "hook_bkclamp3_backup_write_stub"
+  }
+ ],
+ "not_checked": [
+  "on a camera"
+ ],
+ "exclusive_with": [
+  "bkrec",
+  "ceitrace2"
+ ],
+ "callers": [
+  "0x2faa864",
+  "0x3479270"
+ ],
+ "slots": [
+  "0x9691df0",
+  "0x9691df8"
+ ]
+}

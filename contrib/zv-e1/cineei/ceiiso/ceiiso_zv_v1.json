@@ -1,0 +1,75 @@
+{
+ "design": "ceiiso_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Cine EI forces the ISO to the base ISO (research, an addition to cineei2): the class map slot of the ZV-E1's menu-item class SA gets the pointer of the ALCIN_UUD slot",
+ "source": "own design after task XB",
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "src_va": "0x5a79908",
+ "dst_va": "0x5a79920",
+ "src_addend": "0x4c1ff60",
+ "table_va": "0x5a798f8",
+ "rule_object": "0x4bcb8d0",
+ "guards": [
+  {
+   "va": "0x5a798f8",
+   "kind": "const",
+   "val": "0x0",
+   "cls": 4403
+  },
+  {
+   "va": "0x5a79900",
+   "kind": "lo+val",
+   "val": "0x4c17f60",
+   "cls": 4404
+  },
+  {
+   "va": "0x5a79908",
+   "kind": "lo+val",
+   "val": "0x4c1ff60",
+   "cls": 4405
+  },
+  {
+   "va": "0x5a79910",
+   "kind": "const",
+   "val": "0x0",
+   "cls": 4406
+  },
+  {
+   "va": "0x5a79918",
+   "kind": "const",
+   "val": "0x0",
+   "cls": 4407
+  },
+  {
+   "va": "0x4bcb8d0",
+   "kind": "lo+val",
+   "val": "0x5a798f8",
+   "cls": null
+  },
+  {
+   "va": "0x4bcb8d8",
+   "kind": "const",
+   "val": "0x6b00000332",
+   "cls": null
+  }
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "D-ptr",
+   "va": "0x5a79920",
+   "old": "0000000000000000",
+   "new": "(appFw.so load base + 0x4c1ff60) copied live from 0x5a79908",
+   "code": false,
+   "note": "class map slot of TYPE_MENU_ITEM_SA (4408) := the ALCIN_UUD slot (4405)"
+  }
+ ],
+ "not_checked": [
+  "on a camera",
+  "an engine-internal cache of the class-map pointer",
+  "that the effective ISO reaches the sequences exactly as a manual pick does"
+ ]
+}

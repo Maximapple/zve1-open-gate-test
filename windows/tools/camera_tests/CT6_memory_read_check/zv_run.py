@@ -149,9 +149,22 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # c40-c42 / t40-t42 / i36-i38: Complete Cine EI suite for ZV-E1 2.02 (contrib/zv-e1/cineei):
+    #   cineei2 (c40-c42): unlocks Cine EI / Cine EI Quick, Base ISO and Exposure Index
+    #   ceiiso  (t40-t42): forces ISO to Base ISO on Cine EI selection (restores ISO when Cine EI turned Off)
+    #   bkclamp3 (i36-i38): clamps Backup BKID_APP_SETTING_LOG_SHOOTING 2/3 -> 1 (Flexible ISO) so cold boots are safe
+    "c40": ("libJit_zv_c40.so", "2cba730fe1e05891af812df8951b2372108e770cb99f5eebe7758e40b288ddd6", "check (read-only) cineei2_zv_v1: guards, code area, 6 hook words, 60 menu bytes, 6 predicates, 75 counters, 111 cell bytes, undo area; no write"),
+    "c41": ("libJit_zv_c41.so", "c86ca7f46349257500ef9888a5b922ab37a631e2731112ca84ea6f2099212041", "apply cineei2_zv_v1 (Cine EI / Cine EI Quick, Base ISO and Exposure Index; up to 291 writes with journal and rollback)"),
+    "c42": ("libJit_zv_c42.so", "5cd90e9e58b10465c1914815b73f6d851adc37de899f36716344c3a2f3e5fb30", "put back cineei2_zv_v1"),
+    "t40": ("libJit_zv_t40.so", "f7e82b19cf879ad0de9bded6d394944a4e3471781eda8e50f3bccaab20466306", "check (read-only) ceiiso_zv_v1: the 7 guards and the class-map slot; no write"),
+    "t41": ("libJit_zv_t41.so", "c7f449fbc74f5304bca2aa89936ff619f0da7966e4273a47b3b35735af3cd089", "apply ceiiso_zv_v1 (sets class-map slot to ALCIN_UUD so Cine EI forces ISO to Base ISO; one 8-byte write with read-back)"),
+    "t42": ("libJit_zv_t42.so", "85da4f1f1abec05f09806f699f3046af72972d95af2be3731353287ddc2c354a", "put back ceiiso_zv_v1 (zeroes the slot)"),
+    "i36": ("libJit_zv_i36.so", "2818fc61bef69d5a3bc457cd95ad32dec9ed86aab0402c0420de9b3cd87bb834", "check (read-only) bkclamp3_zv_v1: every guard and site; no write"),
+    "i37": ("libJit_zv_i37.so", "07ff1f98632f412f791ad902bd8b0769d73fa150a5d32b0ae2c2724763e691e7", "apply bkclamp3_zv_v1 (clamps Backup BKID_APP_SETTING_LOG_SHOOTING 2/3 -> 1 so live Cine EI works while Backup stays stock Flexible ISO)"),
+    "i38": ("libJit_zv_i38.so", "08fbf5daaafd047ab8765accd98bca9f36603f2690989b2356a8b870aa0a5f7e", "put back bkclamp3_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "c": 4600, "i": 5700, "t": 5800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"

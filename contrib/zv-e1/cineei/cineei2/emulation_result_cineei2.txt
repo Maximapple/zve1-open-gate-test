@@ -1,0 +1,34 @@
+PASS  model: the stock process equals the header's stock values (code area, 12 hook words, 60 menu bytes, 6 predicate pointers, 28 guard windows)
+PASS  model: the 111 cell bytes are 1 (greyed) and the undo area is 0
+PASS  level 40 on stock: opens /proc/self/mem read-only, writes nothing, verdict READY, the kit's header and '== done' line
+PASS  level 40: only the system calls the kit's libraries make
+PASS  level 41 on stock: DONE; every byte written (285 writes) and every byte changed lies on a site
+PASS  level 41: the memory afterwards equals the independent model of the design byte for byte (622 bytes changed)
+PASS  level 41: 285 writes = 23 code units + 6 predicates + 60 menu bytes + 75 counters + 111 cell bytes + 4 undo units + 6 words
+PASS  level 41: the order is code area, predicates, menu bytes, counters, cell bytes, undo record, and the 6 instruction words LAST
+PASS  level 41: the undo unit with the magic is written last of the record (a cut-short record is not valid)
+PASS  level 40 after apply: APPLIED
+PASS  level 41 again: NOTHING TO DO, nothing written
+PASS  level 42: DONE, the process equals the starting process bit for bit (285 writes)
+PASS  level 42 again: NOTHING TO DO, nothing written
+PASS  level 42: the order is the 6 instruction words FIRST, cell bytes, counters, menu bytes / predicates, code area, undo record
+PASS  level 41 with counters 0 / 1 / 2 / 3 and 3 cell spans already partly 0: DONE and equal to the model (0 stays 0, 1..3 go down by one, a cell byte that was 0 is not touched)
+PASS  level 42 there: the process equals the one before apply bit for bit (the cell bytes that were already 0 stay 0)
+PASS  level 42 with Log Shooting 3 and the persistent unit at 2: both are clamped to 1, everything else is back bit for bit
+PASS  guards: one flipped byte in any of the 28 guard windows -> apply refuses, nothing written
+PASS  sites: one changed hook word / menu byte / predicate pointer / code-area byte (every 7th), a counter of 9 or 4, a cell byte of 2, a non-empty undo area -> apply refuses, nothing written (130 cases)
+PASS  level 40 with a changed byte: NOT READY, nothing written
+PASS  level 42 refuses (nothing written) on a changed hook word, a damaged or missing undo record, a counter of 7, a cell byte of 5, a foreign predicate pointer
+PASS  a result file that already exists: the library does nothing at all (no write, no output)
+PASS  no appFw.so mapping in /proc/self/maps: nothing written
+PASS  two r-xp mappings of appFw.so at offset 0: nothing written
+PASS  /proc/self/mem cannot be opened: nothing written
+PASS  apply: a write that FAILS or is ACCEPTED BUT NOT SEEN at each of its 285 positions (570 runs) -> NOT DONE, the whole process equal to the state before the run
+PASS  apply: after a failure at any position all 6 instruction words are the stock words
+PASS  put back: a write that FAILS or is ACCEPTED BUT NOT SEEN at each of its 285 positions (570 runs) -> NOT DONE, the process equal to the applied state
+PASS  apply: a write of 4..16 bytes that is cut short (half written, the rest by the next call) at each of 114 positions still ends DONE with the designed memory
+PASS  apply with a second failure in the restore (every ~7-th position): UNDO INCOMPLETE, the not-restored addresses are named, every other byte is restored
+PASS  put back with a second failure in the restore: UNDO INCOMPLETE, named, every other byte restored
+PASS  every write of level 42 lies on a site
+
+32 passed, 0 failed

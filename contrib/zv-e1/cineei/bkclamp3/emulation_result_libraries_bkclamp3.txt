@@ -1,0 +1,15 @@
+PASS  design: 10 sites (9 code chunks + 1 hooks) all hold the stock bytes in the simulated process
+PASS  check at stock: READY, nothing written, no forbidden call
+PASS  apply: DONE, 10 writes
+PASS  apply: the code chunks are written first (in order), the hooks last
+PASS  apply: memory equals the stock process with exactly the design's bytes in 2 pages, nothing else changed (bit exact)
+PASS  check after apply: APPLIED
+PASS  apply again: NOTHING TO DO, nothing written
+PASS  put back: DONE, 10 writes
+PASS  put back: the hooks first, then the code chunks, in the reverse order
+PASS  put back: memory equals the stock process again (bit exact)
+PASS  put back at stock: NOTHING TO DO
+PASS  refusal: 32 cases (one byte of every site and of the ELF guard changed) all refused, nothing written, memory unchanged []
+PASS  rollback: 40 cases (every write fails or is accepted but not seen, apply and put back) all end NOT DONE with every site back as before []
+
+13 passed, 0 failed

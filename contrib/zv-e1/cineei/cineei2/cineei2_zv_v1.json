@@ -1,0 +1,1969 @@
+{
+ "design": "cineei2_zv_v1",
+ "generated_by": "gen_cineei2.py",
+ "status": "applied on a real ZV-E1 2.02 on 2026-11-30 (see README: menus appear, with the first version the pick reverted); this version drops the six pu_clamp hook words (research/cineei2revert), not yet run on a camera",
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "derived_from": "OpenGate Studio designs/cineei_zv_202.json + zv_cineei.c (GPL-3.0), vendored in ../cineei; every site re-checked here",
+ "counts": {
+  "hooks": 6,
+  "menu_bytes": 60,
+  "predicates": 6,
+  "counters": 75,
+  "cell_spans": 7,
+  "cell_bytes": 111,
+  "guards": 28,
+  "journal_max": 313
+ },
+ "live_states": 40,
+ "counters_lowered": [
+  {
+   "id": 816,
+   "name": "PRM_setting_base_iso",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": 1297,
+   "name": "PRM_setting_exposure_index_base_iso_auto",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": 1298,
+   "name": "PRM_setting_exposure_index_base_iso_low",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": 1299,
+   "name": "PRM_setting_exposure_index_base_iso_high",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": 1300,
+   "name": "PRM_setting_base_iso_switch_ei",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "id": 10851,
+   "name": "VAL_setting_log_shooting_LOG_SHOOTING_CINE_EI_QUICK",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 10852,
+   "name": "VAL_setting_log_shooting_LOG_SHOOTING_CINE_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 10875,
+   "name": "VAL_setting_base_iso_BASE_ISO_LOW",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     2,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": 10876,
+   "name": "VAL_setting_base_iso_BASE_ISO_HIGH",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     2,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": 14396,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_160_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14397,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_200_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14398,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_250_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14399,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_320_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14400,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_400_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14401,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_500_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14402,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_640_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14403,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_800_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14404,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_1000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14405,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_1250_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14406,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_1600_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14407,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_2000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14408,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_2500_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14409,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_3200_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14410,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_4000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14411,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_5000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14412,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_6400_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14413,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_8000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14414,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_10000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14415,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_12800_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14416,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_16000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14417,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_20000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14418,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_25600_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14419,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_32000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14420,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_40000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14421,
+   "name": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_51200_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14423,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_160_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14424,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_200_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14425,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_250_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14426,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_320_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14427,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_400_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14428,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_500_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14429,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_640_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14430,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_800_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14431,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_1000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14432,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_1250_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14433,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_1600_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14434,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_2000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14435,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_2500_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14436,
+   "name": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_3200_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14438,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_640_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14439,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_800_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14440,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_1000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14441,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_1250_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14442,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_1600_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14443,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_2000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14444,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_2500_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14445,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_3200_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14446,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_4000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14447,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_5000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14448,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_6400_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14449,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_8000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14450,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_10000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14451,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_12800_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14452,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_16000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14453,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_20000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14454,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_25600_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14455,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_32000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14456,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_40000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14457,
+   "name": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_51200_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14459,
+   "name": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_1000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14460,
+   "name": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_1250_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14461,
+   "name": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_1600_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14462,
+   "name": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_2000_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14463,
+   "name": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_2500_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "id": 14464,
+   "name": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_3200_EI",
+   "live_counter_rules_rules_with_kind1": [
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "counters_not_lowered": [],
+ "vendored_counters": [
+  {
+   "pid": "0x229",
+   "nid": 302,
+   "name": "PRM_interval_rec_state",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x569",
+   "nid": 812,
+   "name": "PRM_setting_log_shooting",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x613",
+   "nid": 2319,
+   "name": "PRM_setting_shot_mark_photo",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x61b",
+   "nid": 1994,
+   "name": "PRM_setting_auto_slow_shutter",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x620",
+   "nid": 816,
+   "name": "PRM_setting_base_iso",
+   "live": [
+    [
+     2,
+     1,
+     1
+    ]
+   ],
+   "kept": true
+  },
+  {
+   "pid": "0x621",
+   "nid": 1300,
+   "name": "PRM_setting_base_iso_switch_ei",
+   "live": [
+    [
+     2,
+     1,
+     1
+    ]
+   ],
+   "kept": true
+  },
+  {
+   "pid": "0x622",
+   "nid": 1297,
+   "name": "PRM_setting_exposure_index_base_iso_auto",
+   "live": [
+    [
+     2,
+     1,
+     1
+    ]
+   ],
+   "kept": true
+  },
+  {
+   "pid": "0x623",
+   "nid": 1298,
+   "name": "PRM_setting_exposure_index_base_iso_low",
+   "live": [
+    [
+     2,
+     1,
+     1
+    ]
+   ],
+   "kept": true
+  },
+  {
+   "pid": "0x624",
+   "nid": 1299,
+   "name": "PRM_setting_exposure_index_base_iso_high",
+   "live": [
+    [
+     2,
+     1,
+     1
+    ]
+   ],
+   "kept": true
+  },
+  {
+   "pid": "0x68e",
+   "nid": 2861,
+   "name": "PRM_launch_enlarge_image",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x691",
+   "nid": 2839,
+   "name": "PRM_launch_protect",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x699",
+   "nid": 2866,
+   "name": "PRM_launch_crop",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x69a",
+   "nid": 2867,
+   "name": "PRM_launch_rotate",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x69b",
+   "nid": 2847,
+   "name": "PRM_launch_copy",
+   "live": [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6a0",
+   "nid": 2857,
+   "name": "PRM_launch_photo_capture",
+   "live": [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     4,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6a1",
+   "nid": 2858,
+   "name": "PRM_launch_shot_mark_capture",
+   "live": [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     4,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6a3",
+   "nid": 2943,
+   "name": "PRM_setting_photo_capture_file_type",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6a4",
+   "nid": 2953,
+   "name": "PRM_setting_continuous_playback",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6a5",
+   "nid": 2860,
+   "name": "PRM_launch_slide_show",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6a7",
+   "nid": 2139,
+   "name": "PRM_setting_viewing_interval",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6a8",
+   "nid": 2157,
+   "name": "PRM_setting_menu_image_index",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6a9",
+   "nid": 2119,
+   "name": "PRM_setting_display_group",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6aa",
+   "nid": 2954,
+   "name": "PRM_setting_display_rotatiton",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6ab",
+   "nid": 2561,
+   "name": "PRM_setting_display_af_area",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6ac",
+   "nid": 2979,
+   "name": "PRM_setting_aspect_guide_display_play",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6ad",
+   "nid": 2982,
+   "name": "PRM_setting_aspect_guide_display_play_opacity",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6ae",
+   "nid": 2864,
+   "name": "PRM_launch_image_display_by_specifying_the_date",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6b3",
+   "nid": 2955,
+   "name": "PRM_setting_jump_method",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6b4",
+   "nid": 2388,
+   "name": "PRM_setting_playback_grid_line_display",
+   "live": [
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6b5",
+   "nid": 2902,
+   "name": "PRM_launch_register_smartphone",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6b6",
+   "nid": 2903,
+   "name": "PRM_launch_send_to_smartphone_function",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6b7",
+   "nid": 2904,
+   "name": "PRM_launch_send_to_smartphone_function_send_to_smartphone",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6b8",
+   "nid": 2111,
+   "name": "PRM_setting_send_to_smartphone_function_still_img_trans_size",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6ba",
+   "nid": 2891,
+   "name": "PRM_setting_send_to_smartphone_function_raw_j_h_trans_trgt",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6bb",
+   "nid": 2892,
+   "name": "PRM_setting_send_to_smartphone_function_proxy_send_contents",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6bd",
+   "nid": 2543,
+   "name": "PRM_setting_send_at_power_off",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6be",
+   "nid": 2906,
+   "name": "PRM_launch_remote_settings",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6bf",
+   "nid": 2110,
+   "name": "PRM_setting_remote_settings_still_img_save_dest",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6c9",
+   "nid": 2848,
+   "name": "PRM_launch_ftp_transfer_func",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6ca",
+   "nid": 2092,
+   "name": "PRM_setting_ftp_function",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6cb",
+   "nid": 2080,
+   "name": "PRM_setting_ftp_connect_method",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6cc",
+   "nid": 2907,
+   "name": "PRM_launch_ftp_tethering_connection",
+   "live": [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     2,
+     2
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6cd",
+   "nid": 2081,
+   "name": "PRM_setting_set_server",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6ce",
+   "nid": 2837,
+   "name": "PRM_launch_ftp_save_load_settings",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6cf",
+   "nid": 2082,
+   "name": "PRM_setting_auto_ftp_transfer",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6d0",
+   "nid": 2083,
+   "name": "PRM_launch_auto_ftp_transfer_target",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6d1",
+   "nid": 2084,
+   "name": "PRM_setting_raw_jh_trans_trgt",
+   "live": [
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6d2",
+   "nid": 2085,
+   "name": "PRM_setting_jpeg_jpeg_transfer_img",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  },
+  {
+   "pid": "0x6d3",
+   "nid": 2086,
+   "name": "PRM_setting_heif_heif_transfer_img",
+   "live": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "kept": false
+  }
+ ],
+ "checks": [
+  "the code area's stock bytes equal the file at 0x17d4000..0x17d4170",
+  ".rela.dyn covers the code area (0xf3e0..0x17d8150)",
+  "every relocation record under the code area is R_AARCH64_ABS64 (type 257: not applied by the loader on this camera's libs; 16 records)",
+  "the code area is clear of the shutter-angle cave (0x17d2000..0x17d3000)",
+  "hook word at 0x2726f70 is the stock word 0x94385f88 (bk4_clamp_2726efc)",
+  "hook 0x2726f70: the new word is a b / bl",
+  "hook 0x2726f70: the new word branches to the start of an instruction of the code area (0x17d4000)",
+  "island 0x17d4000: instruction cmp w21, #1 is on the whitelist",
+  "island 0x17d4000: instruction b.ls #0x17d4010 is on the whitelist",
+  "island 0x17d4000: instruction mov w9, #1 is on the whitelist",
+  "island 0x17d4000: instruction str w9, [x29, #0x6c] is on the whitelist",
+  "island 0x17d4000: instruction b #0x353ed90 is on the whitelist",
+  "hook 0x2726f70: the island ends with a b to the replaced bl's callee 0x353ed90",
+  "island 0x17d4000: the conditional branch at 0x17d4004 stays inside the island",
+  "island 0x17d4014: instruction mov w9, w21 is on the whitelist",
+  "island 0x17d4014: instruction cmp w9, #1 is on the whitelist",
+  "island 0x17d4014: instruction b.ls #0x17d4024 is on the whitelist",
+  "island 0x17d4014: instruction mov w9, #1 is on the whitelist",
+  "island 0x17d4014: instruction str w9, [x0] is on the whitelist",
+  "island 0x17d4014: instruction b #0x2726f80 is on the whitelist",
+  "island 0x17d4014: the conditional branch at 0x17d401c stays inside the island",
+  "hook word at 0x2b14170 is the stock word 0x9428ab08 (bk4_clamp_2b140f4)",
+  "hook 0x2b14170: the new word is a b / bl",
+  "hook 0x2b14170: the new word branches to the start of an instruction of the code area (0x17d402c)",
+  "island 0x17d402c: instruction cmp w19, #1 is on the whitelist",
+  "island 0x17d402c: instruction b.ls #0x17d403c is on the whitelist",
+  "island 0x17d402c: instruction mov w9, #1 is on the whitelist",
+  "island 0x17d402c: instruction str w9, [x29, #0x3c] is on the whitelist",
+  "island 0x17d402c: instruction b #0x353ed90 is on the whitelist",
+  "hook 0x2b14170: the island ends with a b to the replaced bl's callee 0x353ed90",
+  "island 0x17d402c: the conditional branch at 0x17d4030 stays inside the island",
+  "island 0x17d4040: instruction mov w9, w19 is on the whitelist",
+  "island 0x17d4040: instruction cmp w9, #1 is on the whitelist",
+  "island 0x17d4040: instruction b.ls #0x17d4050 is on the whitelist",
+  "island 0x17d4040: instruction mov w9, #1 is on the whitelist",
+  "island 0x17d4040: instruction str w9, [x0] is on the whitelist",
+  "island 0x17d4040: instruction b #0x2b14180 is on the whitelist",
+  "island 0x17d4040: the conditional branch at 0x17d4048 stays inside the island",
+  "hook word at 0x1d3036c is the stock word 0x94603a89 (bk4_clamp_1d3030c)",
+  "hook 0x1d3036c: the new word is a b / bl",
+  "hook 0x1d3036c: the new word branches to the start of an instruction of the code area (0x17d4058)",
+  "island 0x17d4058: instruction cmp w19, #1 is on the whitelist",
+  "island 0x17d4058: instruction b.ls #0x17d4068 is on the whitelist",
+  "island 0x17d4058: instruction mov w9, #1 is on the whitelist",
+  "island 0x17d4058: instruction str w9, [x29, #0x3c] is on the whitelist",
+  "island 0x17d4058: instruction b #0x353ed90 is on the whitelist",
+  "hook 0x1d3036c: the island ends with a b to the replaced bl's callee 0x353ed90",
+  "island 0x17d4058: the conditional branch at 0x17d405c stays inside the island",
+  "island 0x17d406c: instruction mov w9, w19 is on the whitelist",
+  "island 0x17d406c: instruction cmp w9, #1 is on the whitelist",
+  "island 0x17d406c: instruction b.ls #0x17d407c is on the whitelist",
+  "island 0x17d406c: instruction mov w9, #1 is on the whitelist",
+  "island 0x17d406c: instruction str w9, [x0] is on the whitelist",
+  "island 0x17d406c: instruction b #0x1d3037c is on the whitelist",
+  "island 0x17d406c: the conditional branch at 0x17d4074 stays inside the island",
+  "island 0x17d4084: instruction ldr w9, [x0, #0x10] is on the whitelist",
+  "island 0x17d4084: instruction cmp w9, #0x569 is on the whitelist",
+  "island 0x17d4084: instruction b.ne #0x17d409c is on the whitelist",
+  "island 0x17d4084: instruction cmp w2, #1 is on the whitelist",
+  "island 0x17d4084: instruction b.ls #0x17d409c is on the whitelist",
+  "island 0x17d4084: instruction mov w2, #1 is on the whitelist",
+  "island 0x17d4084: instruction str w2, [x1] is on the whitelist",
+  "island 0x17d4084: instruction b #0x1d30300 is on the whitelist",
+  "island 0x17d4084: the conditional branch at 0x17d408c stays inside the island",
+  "island 0x17d4084: the conditional branch at 0x17d4094 stays inside the island",
+  "island 0x17d40a4: instruction ldr w9, [x0, #0x10] is on the whitelist",
+  "island 0x17d40a4: instruction cmp w9, #0x569 is on the whitelist",
+  "island 0x17d40a4: instruction b.ne #0x17d40bc is on the whitelist",
+  "island 0x17d40a4: instruction cmp w2, #1 is on the whitelist",
+  "island 0x17d40a4: instruction b.ls #0x17d40bc is on the whitelist",
+  "island 0x17d40a4: instruction mov w2, #1 is on the whitelist",
+  "island 0x17d40a4: instruction str w2, [x1] is on the whitelist",
+  "island 0x17d40a4: instruction b #0x1d3020c is on the whitelist",
+  "island 0x17d40a4: the conditional branch at 0x17d40ac stays inside the island",
+  "island 0x17d40a4: the conditional branch at 0x17d40b4 stays inside the island",
+  "hook word at 0x2e40680 is the stock word 0x941bf9c4 (bk4_clamp_2e4064c)",
+  "hook 0x2e40680: the new word is a b / bl",
+  "hook 0x2e40680: the new word branches to the start of an instruction of the code area (0x17d40c4)",
+  "island 0x17d40c4: instruction ldr w9, [x19, #0x10] is on the whitelist",
+  "island 0x17d40c4: instruction cmp w9, #0x569 is on the whitelist",
+  "island 0x17d40c4: instruction b.ne #0x17d40e0 is on the whitelist",
+  "island 0x17d40c4: instruction cmp w20, #1 is on the whitelist",
+  "island 0x17d40c4: instruction b.ls #0x17d40e0 is on the whitelist",
+  "island 0x17d40c4: instruction mov w9, #1 is on the whitelist",
+  "island 0x17d40c4: instruction str w9, [x29, #0x2c] is on the whitelist",
+  "island 0x17d40c4: instruction b #0x353ed90 is on the whitelist",
+  "hook 0x2e40680: the island ends with a b to the replaced bl's callee 0x353ed90",
+  "island 0x17d40c4: the conditional branch at 0x17d40cc stays inside the island",
+  "island 0x17d40c4: the conditional branch at 0x17d40d4 stays inside the island",
+  "island 0x17d40e4: instruction mov w9, w20 is on the whitelist",
+  "island 0x17d40e4: instruction ldr w10, [x19, #0x10] is on the whitelist",
+  "island 0x17d40e4: instruction cmp w10, #0x569 is on the whitelist",
+  "island 0x17d40e4: instruction b.ne #0x17d4100 is on the whitelist",
+  "island 0x17d40e4: instruction cmp w9, #1 is on the whitelist",
+  "island 0x17d40e4: instruction b.ls #0x17d4100 is on the whitelist",
+  "island 0x17d40e4: instruction mov w9, #1 is on the whitelist",
+  "island 0x17d40e4: instruction str w9, [x0] is on the whitelist",
+  "island 0x17d40e4: instruction b #0x2e40690 is on the whitelist",
+  "island 0x17d40e4: the conditional branch at 0x17d40f0 stays inside the island",
+  "island 0x17d40e4: the conditional branch at 0x17d40f8 stays inside the island",
+  "hook word at 0x307f0a4 is the stock word 0xb9005260 (step8_seq_set_iso_speed_rate)",
+  "hook 0x307f0a4: the new word is a b / bl",
+  "hook 0x307f0a4: the new word branches to the start of an instruction of the code area (0x17d4108)",
+  "island 0x17d4108: instruction ldr w9, [x19, #0x3c] is on the whitelist",
+  "island 0x17d4108: instruction cmp w9, #2 is on the whitelist",
+  "island 0x17d4108: instruction b.eq #0x17d411c is on the whitelist",
+  "island 0x17d4108: instruction cmp w9, #3 is on the whitelist",
+  "island 0x17d4108: instruction b.ne #0x17d4134 is on the whitelist",
+  "island 0x17d4108: instruction adrp x10, #0x7e4b000 is on the whitelist",
+  "island 0x17d4108: instruction ldr w10, [x10, #0xf8] is on the whitelist",
+  "island 0x17d4108: instruction mov w0, #7 is on the whitelist",
+  "island 0x17d4108: instruction mov w11, #0x13 is on the whitelist",
+  "island 0x17d4108: instruction cmp w10, #1 is on the whitelist",
+  "island 0x17d4108: instruction csel w0, w11, w0, eq is on the whitelist",
+  "island 0x17d4108: instruction str w0, [x19, #0x50] is on the whitelist",
+  "island 0x17d4108: instruction b #0x307f0a8 is on the whitelist",
+  "hook 0x307f0a4: the island ends with a b to the instruction after the hook (0x307f0a8)",
+  "hook 0x307f0a4: the replaced store (str w0, [x19, #0x50]) is repeated inside the island",
+  "island 0x17d4108: the conditional branch at 0x17d4110 stays inside the island",
+  "island 0x17d4108: the conditional branch at 0x17d4118 stays inside the island",
+  "hook word at 0x307e948 is the stock word 0xb9006a60 (step8_seq_set_manual_exposure)",
+  "hook 0x307e948: the new word is a b / bl",
+  "hook 0x307e948: the new word branches to the start of an instruction of the code area (0x17d413c)",
+  "island 0x17d413c: instruction ldr w9, [x19, #0x58] is on the whitelist",
+  "island 0x17d413c: instruction cmp w9, #2 is on the whitelist",
+  "island 0x17d413c: instruction b.eq #0x17d4150 is on the whitelist",
+  "island 0x17d413c: instruction cmp w9, #3 is on the whitelist",
+  "island 0x17d413c: instruction b.ne #0x17d4168 is on the whitelist",
+  "island 0x17d413c: instruction adrp x10, #0x7e4b000 is on the whitelist",
+  "island 0x17d413c: instruction ldr w10, [x10, #0xf8] is on the whitelist",
+  "island 0x17d413c: instruction mov w0, #7 is on the whitelist",
+  "island 0x17d413c: instruction mov w11, #0x13 is on the whitelist",
+  "island 0x17d413c: instruction cmp w10, #1 is on the whitelist",
+  "island 0x17d413c: instruction csel w0, w11, w0, eq is on the whitelist",
+  "island 0x17d413c: instruction str w0, [x19, #0x68] is on the whitelist",
+  "island 0x17d413c: instruction b #0x307e94c is on the whitelist",
+  "hook 0x307e948: the island ends with a b to the instruction after the hook (0x307e94c)",
+  "hook 0x307e948: the replaced store (str w0, [x19, #0x68]) is repeated inside the island",
+  "island 0x17d413c: the conditional branch at 0x17d4144 stays inside the island",
+  "island 0x17d413c: the conditional branch at 0x17d414c stays inside the island",
+  "the 12 islands tile the code area exactly (0x17d4000..0x17d4170, no gap, no overlap)",
+  "every guard window (28 windows of 4..16 bytes) lies in the first load segment",
+  "no guard window contains a hook word",
+  "every hook has at least one guarded neighbour word",
+  "the new predicate function 0x28f8e48 is `mov w0, #1; ret`",
+  "predicate slot 0x4ffcdd8 is the support table's entry of pid 0x569 (0x4ff4c00 + 24 * pid)",
+  "slot 0x4ffcdd8: its relocation addend is the stock function 0x28f8dbc, the new one is 0x28f8e48",
+  "slot 0x4ffcdd8 lies in GNU_RELRO",
+  "predicate slot 0x4ffdf00 is the support table's entry of pid 0x620 (0x4ff4c00 + 24 * pid)",
+  "slot 0x4ffdf00: its relocation addend is the stock function 0x28f8e50, the new one is 0x28f8e48",
+  "slot 0x4ffdf00 lies in GNU_RELRO",
+  "predicate slot 0x4ffdf18 is the support table's entry of pid 0x621 (0x4ff4c00 + 24 * pid)",
+  "slot 0x4ffdf18: its relocation addend is the stock function 0x28f8e50, the new one is 0x28f8e48",
+  "slot 0x4ffdf18 lies in GNU_RELRO",
+  "predicate slot 0x4ffdf30 is the support table's entry of pid 0x622 (0x4ff4c00 + 24 * pid)",
+  "slot 0x4ffdf30: its relocation addend is the stock function 0x28f8e50, the new one is 0x28f8e48",
+  "slot 0x4ffdf30 lies in GNU_RELRO",
+  "predicate slot 0x4ffdf48 is the support table's entry of pid 0x623 (0x4ff4c00 + 24 * pid)",
+  "slot 0x4ffdf48: its relocation addend is the stock function 0x28f8e50, the new one is 0x28f8e48",
+  "slot 0x4ffdf48 lies in GNU_RELRO",
+  "predicate slot 0x4ffdf60 is the support table's entry of pid 0x624 (0x4ff4c00 + 24 * pid)",
+  "slot 0x4ffdf60: its relocation addend is the stock function 0x28f8e50, the new one is 0x28f8e48",
+  "slot 0x4ffdf60 lies in GNU_RELRO",
+  "menu byte 0x55396de is 0 in the file and goes to 1 (Log Shooting: Cine EI Quick (0x229))",
+  "menu byte 0x55396de lies in GNU_RELRO",
+  "menu byte 0x5539796 is 0 in the file and goes to 1 (Log Shooting: Cine EI (0x22a))",
+  "menu byte 0x5539796 lies in GNU_RELRO",
+  "menu byte 0x5497956 is 0 in the file and goes to 1 (Base ISO menu parent (0x3b24))",
+  "menu byte 0x5497956 lies in GNU_RELRO",
+  "menu byte 0x545a9ae is 0 in the file and goes to 1 (Base ISO item[0] 800 (0x68e))",
+  "menu byte 0x545a9ae lies in GNU_RELRO",
+  "menu byte 0x545ab1e is 0 in the file and goes to 1 (Base ISO item[2] 12800 (0x690))",
+  "menu byte 0x545ab1e lies in GNU_RELRO",
+  "menu byte 0x545abd6 is 0 in the file and goes to 1 (Base ISO item[3] Switch/Auto (0x691))",
+  "menu byte 0x545abd6 lies in GNU_RELRO",
+  "menu byte 0x554fd06 is 0 in the file and goes to 1 (Exposure Index menu parent (0x3b27))",
+  "menu byte 0x554fd06 lies in GNU_RELRO",
+  "menu byte 0x550534e is 0 in the file and goes to 1 (EI item[1] (0x699))",
+  "menu byte 0x550534e lies in GNU_RELRO",
+  "menu byte 0x5505406 is 0 in the file and goes to 1 (EI item[2] (0x69a))",
+  "menu byte 0x5505406 lies in GNU_RELRO",
+  "menu byte 0x55054be is 0 in the file and goes to 1 (EI item[3] (0x69b))",
+  "menu byte 0x55054be lies in GNU_RELRO",
+  "menu byte 0x5505576 is 0 in the file and goes to 1 (EI item[4] (0x69c))",
+  "menu byte 0x5505576 lies in GNU_RELRO",
+  "menu byte 0x550562e is 0 in the file and goes to 1 (EI item[5] (0x69d))",
+  "menu byte 0x550562e lies in GNU_RELRO",
+  "menu byte 0x55056e6 is 0 in the file and goes to 1 (EI item[6] (0x69e))",
+  "menu byte 0x55056e6 lies in GNU_RELRO",
+  "menu byte 0x550579e is 0 in the file and goes to 1 (EI item[7] (0x69f))",
+  "menu byte 0x550579e lies in GNU_RELRO",
+  "menu byte 0x5505856 is 0 in the file and goes to 1 (EI item[8] (0x6a0))",
+  "menu byte 0x5505856 lies in GNU_RELRO",
+  "menu byte 0x550590e is 0 in the file and goes to 1 (EI item[9] (0x6a1))",
+  "menu byte 0x550590e lies in GNU_RELRO",
+  "menu byte 0x55059c6 is 0 in the file and goes to 1 (EI item[10] (0x6a2))",
+  "menu byte 0x55059c6 lies in GNU_RELRO",
+  "menu byte 0x5505a7e is 0 in the file and goes to 1 (EI item[11] (0x6a3))",
+  "menu byte 0x5505a7e lies in GNU_RELRO",
+  "menu byte 0x5505b36 is 0 in the file and goes to 1 (EI item[12] (0x6a4))",
+  "menu byte 0x5505b36 lies in GNU_RELRO",
+  "menu byte 0x5505bee is 0 in the file and goes to 1 (EI item[13] (0x6a5))",
+  "menu byte 0x5505bee lies in GNU_RELRO",
+  "menu byte 0x5505ca6 is 0 in the file and goes to 1 (EI item[14] (0x6a6))",
+  "menu byte 0x5505ca6 lies in GNU_RELRO",
+  "menu byte 0x5505d5e is 0 in the file and goes to 1 (EI item[15] (0x6a7))",
+  "menu byte 0x5505d5e lies in GNU_RELRO",
+  "menu byte 0x5505e16 is 0 in the file and goes to 1 (EI item[16] (0x6a8))",
+  "menu byte 0x5505e16 lies in GNU_RELRO",
+  "menu byte 0x5505ece is 0 in the file and goes to 1 (EI item[17] (0x6a9))",
+  "menu byte 0x5505ece lies in GNU_RELRO",
+  "menu byte 0x5505f86 is 0 in the file and goes to 1 (EI item[18] (0x6aa))",
+  "menu byte 0x5505f86 lies in GNU_RELRO",
+  "menu byte 0x550603e is 0 in the file and goes to 1 (EI item[19] (0x6ab))",
+  "menu byte 0x550603e lies in GNU_RELRO",
+  "menu byte 0x55060f6 is 0 in the file and goes to 1 (EI item[20] (0x6ac))",
+  "menu byte 0x55060f6 lies in GNU_RELRO",
+  "menu byte 0x55061ae is 0 in the file and goes to 1 (EI item[21] (0x6ad))",
+  "menu byte 0x55061ae lies in GNU_RELRO",
+  "menu byte 0x5506266 is 0 in the file and goes to 1 (EI item[22] (0x6ae))",
+  "menu byte 0x5506266 lies in GNU_RELRO",
+  "menu byte 0x550631e is 0 in the file and goes to 1 (EI item[23] (0x6af))",
+  "menu byte 0x550631e lies in GNU_RELRO",
+  "menu byte 0x55063d6 is 0 in the file and goes to 1 (EI item[24] (0x6b0))",
+  "menu byte 0x55063d6 lies in GNU_RELRO",
+  "menu byte 0x550648e is 0 in the file and goes to 1 (EI item[25] (0x6b1))",
+  "menu byte 0x550648e lies in GNU_RELRO",
+  "menu byte 0x5547a36 is 0 in the file and goes to 1 (EI Base 800 menu parent (0x3b28))",
+  "menu byte 0x5547a36 lies in GNU_RELRO",
+  "menu byte 0x54fdd6e is 0 in the file and goes to 1 (EI Low item[1] (0x6b3))",
+  "menu byte 0x54fdd6e lies in GNU_RELRO",
+  "menu byte 0x54fde26 is 0 in the file and goes to 1 (EI Low item[2] (0x6b4))",
+  "menu byte 0x54fde26 lies in GNU_RELRO",
+  "menu byte 0x54fdede is 0 in the file and goes to 1 (EI Low item[3] (0x6b5))",
+  "menu byte 0x54fdede lies in GNU_RELRO",
+  "menu byte 0x54fdf96 is 0 in the file and goes to 1 (EI Low item[4] (0x6b6))",
+  "menu byte 0x54fdf96 lies in GNU_RELRO",
+  "menu byte 0x54fe04e is 0 in the file and goes to 1 (EI Low item[5] (0x6b7))",
+  "menu byte 0x54fe04e lies in GNU_RELRO",
+  "menu byte 0x54fe106 is 0 in the file and goes to 1 (EI Low item[6] (0x6b8))",
+  "menu byte 0x54fe106 lies in GNU_RELRO",
+  "menu byte 0x54fe1be is 0 in the file and goes to 1 (EI Low item[7] (0x6b9))",
+  "menu byte 0x54fe1be lies in GNU_RELRO",
+  "menu byte 0x54fe276 is 0 in the file and goes to 1 (EI Low item[8] (0x6ba))",
+  "menu byte 0x54fe276 lies in GNU_RELRO",
+  "menu byte 0x54fe32e is 0 in the file and goes to 1 (EI Low item[9] (0x6bb))",
+  "menu byte 0x54fe32e lies in GNU_RELRO",
+  "menu byte 0x54fe3e6 is 0 in the file and goes to 1 (EI Low item[10] (0x6bc))",
+  "menu byte 0x54fe3e6 lies in GNU_RELRO",
+  "menu byte 0x54fe49e is 0 in the file and goes to 1 (EI Low item[11] (0x6bd))",
+  "menu byte 0x54fe49e lies in GNU_RELRO",
+  "menu byte 0x54fe556 is 0 in the file and goes to 1 (EI Low item[12] (0x6be))",
+  "menu byte 0x54fe556 lies in GNU_RELRO",
+  "menu byte 0x54fe60e is 0 in the file and goes to 1 (EI Low item[13] (0x6bf))",
+  "menu byte 0x54fe60e lies in GNU_RELRO",
+  "menu byte 0x554fdc6 is 0 in the file and goes to 1 (EI Base 12800 menu parent (0x3b29))",
+  "menu byte 0x554fdc6 lies in GNU_RELRO",
+  "menu byte 0x5506a4e is 0 in the file and goes to 1 (EI High item[7] (0x6c7))",
+  "menu byte 0x5506a4e lies in GNU_RELRO",
+  "menu byte 0x5506b06 is 0 in the file and goes to 1 (EI High item[8] (0x6c8))",
+  "menu byte 0x5506b06 lies in GNU_RELRO",
+  "menu byte 0x5506bbe is 0 in the file and goes to 1 (EI High item[9] (0x6c9))",
+  "menu byte 0x5506bbe lies in GNU_RELRO",
+  "menu byte 0x5506c76 is 0 in the file and goes to 1 (EI High item[10] (0x6ca))",
+  "menu byte 0x5506c76 lies in GNU_RELRO",
+  "menu byte 0x5506d2e is 0 in the file and goes to 1 (EI High item[11] (0x6cb))",
+  "menu byte 0x5506d2e lies in GNU_RELRO",
+  "menu byte 0x5506de6 is 0 in the file and goes to 1 (EI High item[12] (0x6cc))",
+  "menu byte 0x5506de6 lies in GNU_RELRO",
+  "menu byte 0x5506e9e is 0 in the file and goes to 1 (EI High item[13] (0x6cd))",
+  "menu byte 0x5506e9e lies in GNU_RELRO",
+  "menu byte 0x5506f56 is 0 in the file and goes to 1 (EI High item[14] (0x6ce))",
+  "menu byte 0x5506f56 lies in GNU_RELRO",
+  "menu byte 0x550700e is 0 in the file and goes to 1 (EI High item[15] (0x6cf))",
+  "menu byte 0x550700e lies in GNU_RELRO",
+  "menu byte 0x55070c6 is 0 in the file and goes to 1 (EI High item[16] (0x6d0))",
+  "menu byte 0x55070c6 lies in GNU_RELRO",
+  "menu byte 0x550717e is 0 in the file and goes to 1 (EI High item[17] (0x6d1))",
+  "menu byte 0x550717e lies in GNU_RELRO",
+  "menu byte 0x5507236 is 0 in the file and goes to 1 (EI High item[18] (0x6d2))",
+  "menu byte 0x5507236 lies in GNU_RELRO",
+  "menu byte 0x55072ee is 0 in the file and goes to 1 (EI High item[19] (0x6d3))",
+  "menu byte 0x55072ee lies in GNU_RELRO",
+  "span of pid 0x569: derived (0x7e496fc, 4) equals the design's (0x7e496fc, 4)",
+  "span of pid 0x569 lies in the data / bss and not in the undo area",
+  "span of pid 0x620: derived (0x7e4b115, 2) equals the design's (0x7e4b115, 2)",
+  "span of pid 0x620 lies in the data / bss and not in the undo area",
+  "span of pid 0x621: derived (0x7e4b135, 26) equals the design's (0x7e4b135, 26)",
+  "span of pid 0x621 lies in the data / bss and not in the undo area",
+  "span of pid 0x622: derived (0x7e4b16d, 26) equals the design's (0x7e4b16d, 26)",
+  "span of pid 0x622 lies in the data / bss and not in the undo area",
+  "span of pid 0x623: derived (0x7e4b1a5, 26) equals the design's (0x7e4b1a5, 26)",
+  "span of pid 0x623 lies in the data / bss and not in the undo area",
+  "span of pid 0x624: derived (0x7e4b1dd, 26) equals the design's (0x7e4b1dd, 26)",
+  "span of pid 0x624 lies in the data / bss and not in the undo area",
+  "span of pid 0x569: derived (0x7e49700, 1) equals the design's (0x7e49700, 1)",
+  "span of pid 0x569 lies in the data / bss and not in the undo area",
+  "the 65 cell spans do not overlap (111 bytes in all)",
+  "the cell spans need 111 mask bits (limit 384 = 48 bytes)",
+  "no span contains the live Log Shooting word or the persistent-unit pointer",
+  "75 counters qualify (counter - active rules == 1 in all 40 live states)",
+  "counter of id 816 lies in the counter array",
+  "counter of id 1297 lies in the counter array",
+  "counter of id 1298 lies in the counter array",
+  "counter of id 1299 lies in the counter array",
+  "counter of id 1300 lies in the counter array",
+  "counter of id 10851 lies in the counter array",
+  "counter of id 10852 lies in the counter array",
+  "counter of id 10875 lies in the counter array",
+  "counter of id 10876 lies in the counter array",
+  "counter of id 14396 lies in the counter array",
+  "counter of id 14397 lies in the counter array",
+  "counter of id 14398 lies in the counter array",
+  "counter of id 14399 lies in the counter array",
+  "counter of id 14400 lies in the counter array",
+  "counter of id 14401 lies in the counter array",
+  "counter of id 14402 lies in the counter array",
+  "counter of id 14403 lies in the counter array",
+  "counter of id 14404 lies in the counter array",
+  "counter of id 14405 lies in the counter array",
+  "counter of id 14406 lies in the counter array",
+  "counter of id 14407 lies in the counter array",
+  "counter of id 14408 lies in the counter array",
+  "counter of id 14409 lies in the counter array",
+  "counter of id 14410 lies in the counter array",
+  "counter of id 14411 lies in the counter array",
+  "counter of id 14412 lies in the counter array",
+  "counter of id 14413 lies in the counter array",
+  "counter of id 14414 lies in the counter array",
+  "counter of id 14415 lies in the counter array",
+  "counter of id 14416 lies in the counter array",
+  "counter of id 14417 lies in the counter array",
+  "counter of id 14418 lies in the counter array",
+  "counter of id 14419 lies in the counter array",
+  "counter of id 14420 lies in the counter array",
+  "counter of id 14421 lies in the counter array",
+  "counter of id 14423 lies in the counter array",
+  "counter of id 14424 lies in the counter array",
+  "counter of id 14425 lies in the counter array",
+  "counter of id 14426 lies in the counter array",
+  "counter of id 14427 lies in the counter array",
+  "counter of id 14428 lies in the counter array",
+  "counter of id 14429 lies in the counter array",
+  "counter of id 14430 lies in the counter array",
+  "counter of id 14431 lies in the counter array",
+  "counter of id 14432 lies in the counter array",
+  "counter of id 14433 lies in the counter array",
+  "counter of id 14434 lies in the counter array",
+  "counter of id 14435 lies in the counter array",
+  "counter of id 14436 lies in the counter array",
+  "counter of id 14438 lies in the counter array",
+  "counter of id 14439 lies in the counter array",
+  "counter of id 14440 lies in the counter array",
+  "counter of id 14441 lies in the counter array",
+  "counter of id 14442 lies in the counter array",
+  "counter of id 14443 lies in the counter array",
+  "counter of id 14444 lies in the counter array",
+  "counter of id 14445 lies in the counter array",
+  "counter of id 14446 lies in the counter array",
+  "counter of id 14447 lies in the counter array",
+  "counter of id 14448 lies in the counter array",
+  "counter of id 14449 lies in the counter array",
+  "counter of id 14450 lies in the counter array",
+  "counter of id 14451 lies in the counter array",
+  "counter of id 14452 lies in the counter array",
+  "counter of id 14453 lies in the counter array",
+  "counter of id 14454 lies in the counter array",
+  "counter of id 14455 lies in the counter array",
+  "counter of id 14456 lies in the counter array",
+  "counter of id 14457 lies in the counter array",
+  "counter of id 14459 lies in the counter array",
+  "counter of id 14460 lies in the counter array",
+  "counter of id 14461 lies in the counter array",
+  "counter of id 14462 lies in the counter array",
+  "counter of id 14463 lies in the counter array",
+  "counter of id 14464 lies in the counter array",
+  "counters are clear of the undo area",
+  "the counter mask needs 75 bits (limit 128 = 16 bytes)"
+ ],
+ "not_checked": [
+  "on a camera",
+  "that these counters, cells, predicates and menu bytes are what the menus read",
+  "what the 12 clamp islands (6 of them written as hooks since the fix) do on a running camera (only their form is checked)",
+  "that the class start-up is not re-run (it is called twice in appFw.so: 0x1915fa8 and 0x347d8f8, both after a settings (re)load); if it is, a lowered counter can go below 0 and the app stops"
+ ],
+ "derived_note": "header and this record derived textually from the generator's output by removing the six pu_clamp hooks (the stock-state dump set the generator needs can no longer be rebuilt); tests/test_cineei2_header.py checks them against each other and the firmware"
+}
