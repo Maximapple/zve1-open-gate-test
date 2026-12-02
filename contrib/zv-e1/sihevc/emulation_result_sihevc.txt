@@ -1,0 +1,10 @@
+=== Emulation of ogfilesih2560_zv_v1 (libJit_zv_s29.so / libJit_zv_s30.so) ===
+PASS A1 libmpr track switch 0x207d14: row 9 avc1 3840x2160 -> hvc1 4:2:2 10-bit 3840x2560; rows 1..8,10..14 unchanged
+PASS A2 g_videoParamComb row 9: codec=1 (HEVC), 3840x2560, intra=1, chroma=4:2:2, depth=10-bit
+PASS A3 av-cam.bin: 4 S-I descriptors (105205/6/8/9) -> HEVC_MP4 2-core landing + 2 dormant profiles (100901/101000) -> 3840x2560 I-only (M=1,N=1,Nd=1)
+PASS B1 (stock): s29 apply (30 sites), s29 re-apply no-op, s30 putback bit-exact, s30 re-putback no-op
+PASS B1 (with M19 applied): s29 apply (30 sites), s29 re-apply no-op, s30 putback bit-exact, s30 re-putback no-op
+PASS B2 refusals: 8 corrupted guard/site/AVC-SI-conflict cases refused with 0 writes
+PASS B3 rollback: libmpr pwrite failure at step 1 and 2 rolls back BOTH libmpr.so and av-cam.bin bit-exact (apply & putback)
+PASS B4 av-cam pread64 checks: pass-1 mismatch refused (0 writes) + post-write readback mismatch rolled back bit-exact
+ALL PASS
