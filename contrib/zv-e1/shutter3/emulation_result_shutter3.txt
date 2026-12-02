@@ -1,0 +1,10 @@
+=== Emulation of shutterangle3_zv_v1 (libJit_zv_u36/u37/u38.so) ===
+PASS A1 lock-free mode gate: 12 modes (Still/Auto/Movie S&M/S&Q S&M/Flex-Exp Auto&Manual), 0 lock acquisitions
+PASS A2 set_shut_seq: 180°@25p->1/50, +4->120°(1/80), -4->180°(1/50), 3 internal bypasses pass through
+PASS A3 FPS/Format/S&Q sync: 50p->1/100, 23.98p->1/48, S&Q 100fps->1/200 (all 180°)
+PASS A4 key_remap: C1 toggles ON/OFF & suppresses in Movie M (0 locks on toggle-off), C2 & Still C1 pass through
+PASS A5 dual-plane OSD: lock-free 0x0248cc54 ('180°', 0 locks), view_mp/LV1-3 -> 0x0200a0c2, update draw/hide, RTOS plane HIDDEN only for shutter+active
+PASS B1 u36/u37/u38 lifecycle: check 0 writes, apply 178 sites (cave first, 14 hooks last), re-apply no-op, putback reverse bit-exact
+PASS B2 refusals: 4 corrupted guard/cave/hook cases refused with 0 writes
+PASS B3 rollback: pwrite failures across cave & hooks roll back bit-exact (apply & putback)
+ALL PASS
