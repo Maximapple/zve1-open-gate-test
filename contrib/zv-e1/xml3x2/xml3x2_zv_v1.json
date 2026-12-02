@@ -1,0 +1,101 @@
+{
+ "design": "xml3x2_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Scoped 3:2 XML sidecar + Long-GOP XAVC S AVC level polish for open gate",
+ "artifact_sha256": {
+  "libmpr.so": "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd"
+ },
+ "window": [
+  "0x67208",
+  "0x67268"
+ ],
+ "hooks": [
+  "0x238108"
+ ],
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x67208",
+   "va": "0x67208",
+   "old": "e04f2e000000000001010000e1040000",
+   "new": "80be4079290080521fc02171a1010054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x67218",
+   "va": "0x67218",
+   "old": "0000000000000000f84f2e0000000000",
+   "new": "88ba40791f013c71410100544a1200f0",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x67228",
+   "va": "0x67228",
+   "old": "010100008d0c00000000000000000000",
+   "new": "48fd4cb90a7d10535fc12171a9000054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x67238",
+   "va": "0x67238",
+   "old": "10502e000000000001010000480c0000",
+   "new": "083d0053a87300b9e0030a2a09008052",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x67248",
+   "va": "0x67248",
+   "old": "000000000000000028502e0000000000",
+   "new": "bf030239a07700b9bfa30239a9e30139",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x67258",
+   "va": "0x67258",
+   "old": "01010000",
+   "new": "b2430714",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L2-lvl-avc",
+   "file_off": "0x20794c",
+   "va": "0x20794c",
+   "old": "20040054",
+   "new": "22040054",
+   "code": true,
+   "note": "Long-GOP AVC level b.eq -> b.hs (h >= 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-hook",
+   "file_off": "0x238108",
+   "va": "0x238108",
+   "old": "80be4079",
+   "new": "40bcf817",
+   "code": true,
+   "note": "NrtMetaWrapper::Init hook -> cave 0x67208 (COMMIT LAST)"
+  }
+ ],
+ "not_checked": [
+  "on a camera"
+ ]
+}

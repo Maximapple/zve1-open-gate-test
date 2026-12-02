@@ -149,9 +149,14 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # x36 / x37 / x38: scoped 3:2 NRT XML sidecar (.rela.dyn cave 0x67208 + hook 0x238108) + Long-GOP AVC level fix (0x20794c) in libmpr.so (xml3x2_zv_v1, contrib/zv-e1/xml3x2).
+    # Hardware-verified on one PAL ZV-E1 2.02 (2026-12-02): open-gate 3840x2560 XML reports 3840x2560 without aspectRatio="16:9" and avcC level=51 (L5.1); stock 1080p stays 1920x1080 16:9 L4.1 untouched.
+    "x36": ("libJit_zv_x36.so", "c367d8ec23eae83b5f152c4038bee65d66501f789fef2aeef4646c159e4609ee", "check (read-only) xml3x2_zv_v1: 7 guards and 8 sites in libmpr.so; no write"),
+    "x37": ("libJit_zv_x37.so", "7e7b05fd9aef09a52a1531e8ba93a9702544cff0999139f628f09c98cc170359", "apply xml3x2_zv_v1 (scoped 3:2 XML sidecar cave at 0x67208 + Long-GOP AVC level at 0x20794c + hook 0x238108 LAST)"),
+    "x38": ("libJit_zv_x38.so", "a53ab02b1af71a2f9288bc0b97c0f9b2a347d9fda91a1ecb20e4142f262780f0", "put back xml3x2_zv_v1 (hook 0x238108 FIRST, then AVC level and cave)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "x": 5900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"
