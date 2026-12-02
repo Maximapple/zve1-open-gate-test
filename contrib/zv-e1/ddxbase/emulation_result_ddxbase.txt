@@ -1,0 +1,15 @@
+[1/8] b15 check on stock: READY (0 writes)
+[2/8] a16 cave apply: 39 words written, cave unreachable, b15 flags partial
+[3/8] b16 commit apply: 1 single 4-byte-aligned word at 0x8c1bb8
+[4/8] b15 APPLIED + exact DMA-patched RAM passes full Thumb-2 verification
+[5/8] idempotency: re-running a16 + b16 writes 0 bytes
+[6/8] putback (b17 FIRST, a17 SECOND): bit-exact stock restored
+[7/8] guard & site refusals: 104/104 refused with 0 writes
+[8/8] readback-failure rollbacks: 8/8 restored bit-exact
+Thumb-2 end-to-end suite: 17/17 PASS
+  libJit_zv_a16.so   16904 B  sha256=4003f07edb01778bc633f0ea25d7190108712dfefec78deffbea4b9670a47a67
+  libJit_zv_a17.so   16904 B  sha256=ac16c184aa40a098233cb2b9db1a2ff6d384f9dcb4cf49ae5967abbd9a61a456
+  libJit_zv_b15.so   12104 B  sha256=e6a4d46a13ef72ccd16c2cbe1d41ca14539fc5ee9734c28992818d85582fdec0
+  libJit_zv_b16.so   16232 B  sha256=5502130a26eae5567a319a60088bc75e38d3dc42996a1e5107d1de84e8db251b
+  libJit_zv_b17.so   16232 B  sha256=f2b992f9ab7cabc785da44ace3a1cc6baf9dcf098b1661b6346dd534fe15546d
+25 checks passed, 0 failed
