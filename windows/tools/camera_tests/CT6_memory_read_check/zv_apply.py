@@ -133,6 +133,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          # the step of kits before 1.1 (T16, burst80_zv_v1) is NOT applied any more: it wrote into a table that the camera saves (0x1a08998, item 0x300af), so a battery
          # pull may not undo it. W16 has the same effect without it; the put back also ends with T17, for a camera that had the earlier step (README, The saved burst interval)
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
+         # Higher bitrates (200 / 300 Mbps for 27 4K Long-GOP profiles, 108 av-cam.bin data sites; contrib/zv-e1/hbr): compatible with stock & 3840x2560 open gate (M19), refuses cleanly on 4224x2816 (K19/R19)
+         "hbr": ("e19",), "hbr-putback": ("e20",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
@@ -166,6 +168,7 @@ CLEAR_BURST_LINES = [
 BURST_SAVE_LINES = save_lines("burst interval", "T17", "burst80_putback", "another saved block")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
+HBR_STATES = ("hbr", "hbr-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -458,8 +461,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # steps that bring their own stricter check (d36) or standalone overlay e19 (checks all its own guards/sites, and may run on top of an already-applied PAL 3840x2560 open-gate state) skip the generic check
+    return (("check",) if applying and "d36" not in steps and tuple(steps) != ("e19",) else ()) + tuple(steps)
 
 
 def offline(mode, plan, one, closing):
@@ -593,7 +596,7 @@ def main():
     state = a.what in APPLIES or a.what in APPLIES.values()          # an open-gate state or its put back (not the screen steps alone)
     if a.hevc and not state:
         raise SystemExit("--hevc goes with an open-gate apply or its put back (hevc25 / hevc25-putback are the HEVC step on its own). Nothing was sent.")
-    if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES:
+    if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES + HBR_STATES:
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
@@ -622,7 +625,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "hbr", "dsqmenu", "nr-off")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -694,13 +697,17 @@ def main():
         say("  2.25:1, 2.39:1, 2.55:1 and 1.33x / 1.5x / 1.6x / 1.7x vertical), and the choices worked in stills and in video. Not yet tried on a camera: a custom key assigned to it, the put back, NTSC.")
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
+    if a.what in HBR_STATES:
+        say("HIGHER BITRATES (hbr_zv_v1, contrib/zv-e1/hbr): 108 data sites in av-cam.bin raise 27 4K Long-GOP profiles to 200 / 300 Mbps (0 code sites).")
+        say("  Hardware-proven on one PAL ZV-E1 2.02 (2026-12-02): XAVC S 4K 25p 140M 4:2:2 10-bit recorded at 299.5 Mbps video (373.2 Mbps container) at 3840x2560, 0 decode errors.")
+        say("  Compatible with stock and 3840x2560 open gate (M19); refuses cleanly with 0 writes on 4224x2816 (K19/R19, where --rate300 already provides 300 Mbps). Use a fast card (V60/V90).")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if "V17" in steps:
         for line in CLEAR_NRV_LINES:
             say(line)
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES and a.what != "hbr":
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
@@ -790,7 +797,7 @@ def main():
     if a.what == "nr-off":
         for line in RESTARTED:
             say(line)
-    if applying and a.what not in NR_STATES:
+    if applying and a.what not in NR_STATES and a.what != "hbr":
         in_place = None
         if not movie:
             say(">>> Unplug USB. Then switch to MOVIE mode (Still/Movie/S&Q button; it does nothing while USB is connected).")
