@@ -1,43 +1,67 @@
 {
  "design": "og_highbitrate_zv_v1",
+ "mp_design": "hbr_zv_v1",
  "build": "zve1_202",
  "camera": "ZV-E1, firmware 2.02",
- "title": "Higher bitrates (200M / 300M) and levels for 27 4K Long-GOP profiles",
- "source": "OpenGate Studio design og_highbitrate_zv_202 (GPL-3.0), re-checked against av-cam.bin",
+ "title": "Higher bitrates (200M / 300M) and levels for 40 4K Long-GOP profiles (23.98p, 25p, 29.97p)",
+ "generated_by": "contrib/zv-e1/hbr/build_hbr.py",
+ "source": "Verified directly against ZV-E1 2.02 av-cam.bin (OpenGate Studio GPL-3.0 24p/25p + 30p rate tables)",
  "artifact_sha256": {
   "av-cam.bin": "36b49addab28db7010966b2ac2b89b75a0c99e8a8fa0e33c331f2733d15eb455"
  },
  "profiles": [
+  2,
   3,
   4,
+  5,
   6,
   7,
+  101606,
   101607,
+  101608,
   101609,
+  101610,
   101611,
   101702,
   101703,
   101705,
+  101900,
   101901,
+  101904,
   101905,
+  101906,
   101907,
   102000,
   102002,
   102003,
+  102408,
   102409,
   102410,
+  102500,
   102501,
+  102502,
   102503,
   102600,
   102601,
+  102602,
   102603,
   102604,
   102607,
+  102908,
   102909,
   103004
  ],
- "sites": 108,
- "guards": 29,
+ "rates": [
+  "23.98p",
+  "25p",
+  "29.97p"
+ ],
+ "tier_counts": {
+  "300M_L61": 16,
+  "200M_L60": 24
+ },
+ "sites": 160,
+ "guards": 43,
  "crosscheck_r19": {
   "identical": 60,
   "different": 0
@@ -46,10 +70,46 @@
   {
    "binary": "av-cam.bin",
    "kind": "A2-level",
+   "file_off": "0x3a5447",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=2 (29.97p, qc=26): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a5450",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=2 (29.97p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a5458",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=2 (29.97p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a5460",
+   "old": "0500000074190300",
+   "new": "070000007e880200",
+   "note": "AVC profile key=2 (29.97p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
    "file_off": "0x3a5547",
    "old": "33",
    "new": "3d",
-   "note": "AVC profile key=3 qc=26: level 51 -> 6.1 (61)",
+   "note": "AVC profile key=3 (25p, qc=26): level 51 -> 6.1 (61)",
    "code": false
   },
   {
@@ -58,7 +118,7 @@
    "file_off": "0x3a5550",
    "old": "0000000068201700",
    "new": "02000000a2e11100",
-   "note": "AVC profile key=3: bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=3 (25p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -67,7 +127,7 @@
    "file_off": "0x3a5558",
    "old": "07000000ae2f0000",
    "new": "0900000086280000",
-   "note": "AVC profile key=3: max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=3 (25p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -76,7 +136,7 @@
    "file_off": "0x3a5560",
    "old": "0500000074190300",
    "new": "070000007e880200",
-   "note": "AVC profile key=3: stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=3 (25p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -85,7 +145,7 @@
    "file_off": "0x3a5647",
    "old": "33",
    "new": "3d",
-   "note": "AVC profile key=4 qc=26: level 51 -> 6.1 (61)",
+   "note": "AVC profile key=4 (23.98p, qc=26): level 51 -> 6.1 (61)",
    "code": false
   },
   {
@@ -94,7 +154,7 @@
    "file_off": "0x3a5650",
    "old": "0000000068201700",
    "new": "02000000a2e11100",
-   "note": "AVC profile key=4: bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=4 (23.98p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -103,7 +163,7 @@
    "file_off": "0x3a5658",
    "old": "07000000ae2f0000",
    "new": "0900000086280000",
-   "note": "AVC profile key=4: max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=4 (23.98p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -112,7 +172,43 @@
    "file_off": "0x3a5660",
    "old": "0500000074190300",
    "new": "070000007e880200",
-   "note": "AVC profile key=4: stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=4 (23.98p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3a5747",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=5 (29.97p, qc=33): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a5750",
+   "old": "0000000000970d00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=5 (29.97p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a5758",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=5 (29.97p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a5760",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=5 (29.97p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -121,7 +217,7 @@
    "file_off": "0x3a5847",
    "old": "33",
    "new": "3c",
-   "note": "AVC profile key=6 qc=33: level 51 -> 6.0 (60)",
+   "note": "AVC profile key=6 (25p, qc=33): level 51 -> 6.0 (60)",
    "code": false
   },
   {
@@ -130,7 +226,7 @@
    "file_off": "0x3a5850",
    "old": "0000000000970d00",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=6: bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=6 (25p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -139,7 +235,7 @@
    "file_off": "0x3a5858",
    "old": "0600000037390000",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=6: max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=6 (25p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -148,7 +244,7 @@
    "file_off": "0x3a5860",
    "old": "040000008fd00300",
    "new": "06000000effa0200",
-   "note": "AVC profile key=6: stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=6 (25p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -157,7 +253,7 @@
    "file_off": "0x3a5947",
    "old": "33",
    "new": "3c",
-   "note": "AVC profile key=7 qc=33: level 51 -> 6.0 (60)",
+   "note": "AVC profile key=7 (23.98p, qc=33): level 51 -> 6.0 (60)",
    "code": false
   },
   {
@@ -166,7 +262,7 @@
    "file_off": "0x3a5950",
    "old": "0000000000970d00",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=7: bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=7 (23.98p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -175,7 +271,7 @@
    "file_off": "0x3a5958",
    "old": "0600000037390000",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=7: max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=7 (23.98p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -184,7 +280,43 @@
    "file_off": "0x3a5960",
    "old": "040000008fd00300",
    "new": "06000000effa0200",
-   "note": "AVC profile key=7: stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=7 (23.98p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3a6a47",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=102500 (29.97p, qc=24): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a6a50",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=102500 (29.97p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a6a58",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=102500 (29.97p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a6a60",
+   "old": "06000000ff150200",
+   "new": "070000007e880200",
+   "note": "AVC profile key=102500 (29.97p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -193,7 +325,7 @@
    "file_off": "0x3a7847",
    "old": "33",
    "new": "3d",
-   "note": "AVC profile key=102501 qc=24: level 51 -> 6.1 (61)",
+   "note": "AVC profile key=102501 (25p, qc=24): level 51 -> 6.1 (61)",
    "code": false
   },
   {
@@ -202,7 +334,7 @@
    "file_off": "0x3a7850",
    "old": "080000005f210000",
    "new": "02000000a2e11100",
-   "note": "AVC profile key=102501: bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102501 (25p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -211,7 +343,7 @@
    "file_off": "0x3a7858",
    "old": "080000005f210000",
    "new": "0900000086280000",
-   "note": "AVC profile key=102501: max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102501 (25p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -220,7 +352,7 @@
    "file_off": "0x3a7860",
    "old": "06000000ff150200",
    "new": "070000007e880200",
-   "note": "AVC profile key=102501: stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102501 (25p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -229,7 +361,7 @@
    "file_off": "0x3a7947",
    "old": "33",
    "new": "3d",
-   "note": "AVC profile key=102600 qc=24: level 51 -> 6.1 (61)",
+   "note": "AVC profile key=102600 (23.98p, qc=24): level 51 -> 6.1 (61)",
    "code": false
   },
   {
@@ -238,7 +370,7 @@
    "file_off": "0x3a7950",
    "old": "080000005f210000",
    "new": "02000000a2e11100",
-   "note": "AVC profile key=102600: bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102600 (23.98p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -247,7 +379,7 @@
    "file_off": "0x3a7958",
    "old": "080000005f210000",
    "new": "0900000086280000",
-   "note": "AVC profile key=102600: max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102600 (23.98p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -256,7 +388,43 @@
    "file_off": "0x3a7960",
    "old": "06000000ff150200",
    "new": "070000007e880200",
-   "note": "AVC profile key=102600: stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102600 (23.98p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3a7a47",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102502 (29.97p, qc=34): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a7a50",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102502 (29.97p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a7a58",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102502 (29.97p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a7a60",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102502 (29.97p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -265,7 +433,7 @@
    "file_off": "0x3a7b47",
    "old": "33",
    "new": "3c",
-   "note": "AVC profile key=102503 qc=34: level 51 -> 6.0 (60)",
+   "note": "AVC profile key=102503 (25p, qc=34): level 51 -> 6.0 (60)",
    "code": false
   },
   {
@@ -274,7 +442,7 @@
    "file_off": "0x3a7b50",
    "old": "00000000c1eb0b00",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102503: bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102503 (25p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -283,7 +451,7 @@
    "file_off": "0x3a7b58",
    "old": "0600000037390000",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102503: max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102503 (25p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -292,7 +460,7 @@
    "file_off": "0x3a7b60",
    "old": "040000008fd00300",
    "new": "06000000effa0200",
-   "note": "AVC profile key=102503: stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102503 (25p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -301,7 +469,7 @@
    "file_off": "0x3a7c47",
    "old": "33",
    "new": "3c",
-   "note": "AVC profile key=102601 qc=34: level 51 -> 6.0 (60)",
+   "note": "AVC profile key=102601 (23.98p, qc=34): level 51 -> 6.0 (60)",
    "code": false
   },
   {
@@ -310,7 +478,7 @@
    "file_off": "0x3a7c50",
    "old": "00000000c1eb0b00",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102601: bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102601 (23.98p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -319,7 +487,7 @@
    "file_off": "0x3a7c58",
    "old": "0600000037390000",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102601: max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102601 (23.98p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -328,7 +496,43 @@
    "file_off": "0x3a7c60",
    "old": "040000008fd00300",
    "new": "06000000effa0200",
-   "note": "AVC profile key=102601: stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102601 (23.98p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3a8947",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102908 (29.97p, qc=34): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a8950",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102908 (29.97p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a8958",
+   "old": "0600000037390000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102908 (29.97p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a8960",
+   "old": "040000008fd00300",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102908 (29.97p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -337,7 +541,7 @@
    "file_off": "0x3a8a47",
    "old": "33",
    "new": "3c",
-   "note": "AVC profile key=102909 qc=34: level 51 -> 6.0 (60)",
+   "note": "AVC profile key=102909 (25p, qc=34): level 51 -> 6.0 (60)",
    "code": false
   },
   {
@@ -346,7 +550,7 @@
    "file_off": "0x3a8a50",
    "old": "00000000c1eb0b00",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102909: bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102909 (25p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -355,7 +559,7 @@
    "file_off": "0x3a8a58",
    "old": "0600000037390000",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102909: max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102909 (25p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -364,7 +568,7 @@
    "file_off": "0x3a8a60",
    "old": "040000008fd00300",
    "new": "06000000effa0200",
-   "note": "AVC profile key=102909: stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102909 (25p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -373,7 +577,7 @@
    "file_off": "0x3a8b47",
    "old": "33",
    "new": "3c",
-   "note": "AVC profile key=103004 qc=34: level 51 -> 6.0 (60)",
+   "note": "AVC profile key=103004 (23.98p, qc=34): level 51 -> 6.0 (60)",
    "code": false
   },
   {
@@ -382,7 +586,7 @@
    "file_off": "0x3a8b50",
    "old": "00000000c1eb0b00",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=103004: bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=103004 (23.98p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -391,7 +595,7 @@
    "file_off": "0x3a8b58",
    "old": "0600000037390000",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=103004: max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=103004 (23.98p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -400,7 +604,43 @@
    "file_off": "0x3a8b60",
    "old": "040000008fd00300",
    "new": "06000000effa0200",
-   "note": "AVC profile key=103004: stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=103004 (23.98p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3a9a47",
+   "old": "33",
+   "new": "3d",
+   "note": "AVC profile key=102408 (29.97p, qc=21): level 51 -> 6.1 (61)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a9a50",
+   "old": "08000000ae2f0000",
+   "new": "02000000a2e11100",
+   "note": "AVC profile key=102408 (29.97p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a9a58",
+   "old": "08000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "AVC profile key=102408 (29.97p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a9a60",
+   "old": "06000000effa0200",
+   "new": "070000007e880200",
+   "note": "AVC profile key=102408 (29.97p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -409,7 +649,7 @@
    "file_off": "0x3a9b47",
    "old": "33",
    "new": "3d",
-   "note": "AVC profile key=102409 qc=21: level 51 -> 6.1 (61)",
+   "note": "AVC profile key=102409 (25p, qc=21): level 51 -> 6.1 (61)",
    "code": false
   },
   {
@@ -418,7 +658,7 @@
    "file_off": "0x3a9b50",
    "old": "08000000ae2f0000",
    "new": "02000000a2e11100",
-   "note": "AVC profile key=102409: bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102409 (25p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -427,7 +667,7 @@
    "file_off": "0x3a9b58",
    "old": "08000000ae2f0000",
    "new": "0900000086280000",
-   "note": "AVC profile key=102409: max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102409 (25p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -436,7 +676,7 @@
    "file_off": "0x3a9b60",
    "old": "06000000effa0200",
    "new": "070000007e880200",
-   "note": "AVC profile key=102409: stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102409 (25p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -445,7 +685,7 @@
    "file_off": "0x3a9c47",
    "old": "33",
    "new": "3d",
-   "note": "AVC profile key=102410 qc=21: level 51 -> 6.1 (61)",
+   "note": "AVC profile key=102410 (23.98p, qc=21): level 51 -> 6.1 (61)",
    "code": false
   },
   {
@@ -454,7 +694,7 @@
    "file_off": "0x3a9c50",
    "old": "08000000ae2f0000",
    "new": "02000000a2e11100",
-   "note": "AVC profile key=102410: bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102410 (23.98p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -463,7 +703,7 @@
    "file_off": "0x3a9c58",
    "old": "08000000ae2f0000",
    "new": "0900000086280000",
-   "note": "AVC profile key=102410: max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102410 (23.98p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -472,7 +712,43 @@
    "file_off": "0x3a9c60",
    "old": "06000000effa0200",
    "new": "070000007e880200",
-   "note": "AVC profile key=102410: stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102410 (23.98p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3a9d47",
+   "old": "33",
+   "new": "3c",
+   "note": "AVC profile key=102602 (29.97p, qc=39): level 51 -> 6.0 (60)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a9d50",
+   "old": "0000000028de0700",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102602 (29.97p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a9d58",
+   "old": "060000005f210000",
+   "new": "08000000ae2f0000",
+   "note": "AVC profile key=102602 (29.97p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a9d60",
+   "old": "04000000ff150200",
+   "new": "06000000effa0200",
+   "note": "AVC profile key=102602 (29.97p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -481,7 +757,7 @@
    "file_off": "0x3a9e47",
    "old": "33",
    "new": "3c",
-   "note": "AVC profile key=102603 qc=39: level 51 -> 6.0 (60)",
+   "note": "AVC profile key=102603 (25p, qc=39): level 51 -> 6.0 (60)",
    "code": false
   },
   {
@@ -490,7 +766,7 @@
    "file_off": "0x3a9e50",
    "old": "0000000028de0700",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102603: bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102603 (25p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -499,7 +775,7 @@
    "file_off": "0x3a9e58",
    "old": "060000005f210000",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102603: max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102603 (25p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -508,7 +784,7 @@
    "file_off": "0x3a9e60",
    "old": "04000000ff150200",
    "new": "06000000effa0200",
-   "note": "AVC profile key=102603: stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102603 (25p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -517,7 +793,7 @@
    "file_off": "0x3a9f47",
    "old": "33",
    "new": "3c",
-   "note": "AVC profile key=102604 qc=39: level 51 -> 6.0 (60)",
+   "note": "AVC profile key=102604 (23.98p, qc=39): level 51 -> 6.0 (60)",
    "code": false
   },
   {
@@ -526,7 +802,7 @@
    "file_off": "0x3a9f50",
    "old": "0000000028de0700",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102604: bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102604 (23.98p): bit_rate +0xb0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -535,7 +811,7 @@
    "file_off": "0x3a9f58",
    "old": "060000005f210000",
    "new": "08000000ae2f0000",
-   "note": "AVC profile key=102604: max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102604 (23.98p): max_bit_rate +0xb8 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -544,7 +820,7 @@
    "file_off": "0x3a9f60",
    "old": "04000000ff150200",
    "new": "06000000effa0200",
-   "note": "AVC profile key=102604: stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
+   "note": "AVC profile key=102604 (23.98p): stream_buffer +0xc0 -> 200.0M / 200.0M max / 200.0M buf",
    "code": false
   },
   {
@@ -553,7 +829,7 @@
    "file_off": "0x3add47",
    "old": "33",
    "new": "3d",
-   "note": "AVC profile key=102607 qc=26: level 51 -> 6.1 (61)",
+   "note": "AVC profile key=102607 (23.98p, qc=26): level 51 -> 6.1 (61)",
    "code": false
   },
   {
@@ -562,7 +838,7 @@
    "file_off": "0x3add50",
    "old": "0000000068201700",
    "new": "02000000a2e11100",
-   "note": "AVC profile key=102607: bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102607 (23.98p): bit_rate +0xb0 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -571,7 +847,7 @@
    "file_off": "0x3add58",
    "old": "07000000ae2f0000",
    "new": "0900000086280000",
-   "note": "AVC profile key=102607: max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102607 (23.98p): max_bit_rate +0xb8 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -580,7 +856,43 @@
    "file_off": "0x3add60",
    "old": "05000000effa0200",
    "new": "070000007e880200",
-   "note": "AVC profile key=102607: stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "AVC profile key=102607 (23.98p): stream_buffer +0xc0 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3bcb3e",
+   "old": "96",
+   "new": "b7",
+   "note": "HEVC profile key=101900 (29.97p, qc=26): level 150 -> 6.1 (183)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3bcb4c",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "HEVC profile key=101900 (29.97p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3bcb54",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "HEVC profile key=101900 (29.97p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3bcb5c",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "HEVC profile key=101900 (29.97p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -589,7 +901,7 @@
    "file_off": "0x3bd03e",
    "old": "96",
    "new": "b7",
-   "note": "HEVC profile key=101702 qc=26: level 150 -> 6.1 (183)",
+   "note": "HEVC profile key=101702 (23.98p, qc=26): level 150 -> 6.1 (183)",
    "code": false
   },
   {
@@ -598,7 +910,7 @@
    "file_off": "0x3bd04c",
    "old": "0000000068201700",
    "new": "02000000a2e11100",
-   "note": "HEVC profile key=101702: bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=101702 (23.98p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -607,7 +919,7 @@
    "file_off": "0x3bd054",
    "old": "07000000ae2f0000",
    "new": "0900000086280000",
-   "note": "HEVC profile key=101702: max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=101702 (23.98p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -616,7 +928,7 @@
    "file_off": "0x3bd05c",
    "old": "05000000effa0200",
    "new": "070000007e880200",
-   "note": "HEVC profile key=101702: stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=101702 (23.98p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -625,7 +937,7 @@
    "file_off": "0x3bd13e",
    "old": "96",
    "new": "b7",
-   "note": "HEVC profile key=101901 qc=26: level 150 -> 6.1 (183)",
+   "note": "HEVC profile key=101901 (25p, qc=26): level 150 -> 6.1 (183)",
    "code": false
   },
   {
@@ -634,7 +946,7 @@
    "file_off": "0x3bd14c",
    "old": "0000000068201700",
    "new": "02000000a2e11100",
-   "note": "HEVC profile key=101901: bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=101901 (25p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -643,7 +955,7 @@
    "file_off": "0x3bd154",
    "old": "07000000ae2f0000",
    "new": "0900000086280000",
-   "note": "HEVC profile key=101901: max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=101901 (25p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -652,7 +964,7 @@
    "file_off": "0x3bd15c",
    "old": "05000000effa0200",
    "new": "070000007e880200",
-   "note": "HEVC profile key=101901: stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=101901 (25p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -661,7 +973,7 @@
    "file_off": "0x3bd23e",
    "old": "96",
    "new": "b7",
-   "note": "HEVC profile key=102000 qc=26: level 150 -> 6.1 (183)",
+   "note": "HEVC profile key=102000 (23.98p, qc=26): level 150 -> 6.1 (183)",
    "code": false
   },
   {
@@ -670,7 +982,7 @@
    "file_off": "0x3bd24c",
    "old": "0000000068201700",
    "new": "02000000a2e11100",
-   "note": "HEVC profile key=102000: bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=102000 (23.98p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -679,7 +991,7 @@
    "file_off": "0x3bd254",
    "old": "07000000ae2f0000",
    "new": "0900000086280000",
-   "note": "HEVC profile key=102000: max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=102000 (23.98p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -688,7 +1000,43 @@
    "file_off": "0x3bd25c",
    "old": "05000000effa0200",
    "new": "070000007e880200",
-   "note": "HEVC profile key=102000: stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=102000 (23.98p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3be53e",
+   "old": "96",
+   "new": "b7",
+   "note": "HEVC profile key=101608 (29.97p, qc=24): level 150 -> 6.1 (183)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3be54c",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "HEVC profile key=101608 (29.97p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3be554",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "HEVC profile key=101608 (29.97p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3be55c",
+   "old": "060000000d160200",
+   "new": "070000007e880200",
+   "note": "HEVC profile key=101608 (29.97p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -697,7 +1045,7 @@
    "file_off": "0x3be63e",
    "old": "96",
    "new": "b7",
-   "note": "HEVC profile key=101609 qc=24: level 150 -> 6.1 (183)",
+   "note": "HEVC profile key=101609 (25p, qc=24): level 150 -> 6.1 (183)",
    "code": false
   },
   {
@@ -706,7 +1054,7 @@
    "file_off": "0x3be64c",
    "old": "080000005f210000",
    "new": "02000000a2e11100",
-   "note": "HEVC profile key=101609: bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=101609 (25p): bit_rate +0xac -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -715,7 +1063,7 @@
    "file_off": "0x3be654",
    "old": "080000005f210000",
    "new": "0900000086280000",
-   "note": "HEVC profile key=101609: max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=101609 (25p): max_bit_rate +0xb4 -> 300.0M / 339.97M max / 340.0M buf",
    "code": false
   },
   {
@@ -724,7 +1072,43 @@
    "file_off": "0x3be65c",
    "old": "060000000d160200",
    "new": "070000007e880200",
-   "note": "HEVC profile key=101609: stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "note": "HEVC profile key=101609 (25p): stream_buffer +0xbc -> 300.0M / 339.97M max / 340.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c193e",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101606 (29.97p, qc=36): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c194c",
+   "old": "0000000079030a00",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101606 (29.97p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c1954",
+   "old": "06000000c52d0000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101606 (29.97p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c195c",
+   "old": "040000006bdc0200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101606 (29.97p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -733,7 +1117,7 @@
    "file_off": "0x3c1a3e",
    "old": "96",
    "new": "b4",
-   "note": "HEVC profile key=101607 qc=36: level 150 -> 6.0 (180)",
+   "note": "HEVC profile key=101607 (25p, qc=36): level 150 -> 6.0 (180)",
    "code": false
   },
   {
@@ -742,7 +1126,7 @@
    "file_off": "0x3c1a4c",
    "old": "0000000079030a00",
    "new": "08000000ae2f0000",
-   "note": "HEVC profile key=101607: bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101607 (25p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -751,7 +1135,7 @@
    "file_off": "0x3c1a54",
    "old": "06000000c52d0000",
    "new": "08000000a2300000",
-   "note": "HEVC profile key=101607: max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101607 (25p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -760,7 +1144,7 @@
    "file_off": "0x3c1a5c",
    "old": "040000006bdc0200",
    "new": "06000000310a0300",
-   "note": "HEVC profile key=101607: stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101607 (25p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -769,7 +1153,7 @@
    "file_off": "0x3c1b3e",
    "old": "96",
    "new": "b4",
-   "note": "HEVC profile key=101703 qc=36: level 150 -> 6.0 (180)",
+   "note": "HEVC profile key=101703 (23.98p, qc=36): level 150 -> 6.0 (180)",
    "code": false
   },
   {
@@ -778,7 +1162,7 @@
    "file_off": "0x3c1b4c",
    "old": "0000000079030a00",
    "new": "08000000ae2f0000",
-   "note": "HEVC profile key=101703: bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101703 (23.98p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -787,7 +1171,7 @@
    "file_off": "0x3c1b54",
    "old": "06000000c52d0000",
    "new": "08000000a2300000",
-   "note": "HEVC profile key=101703: max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101703 (23.98p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -796,7 +1180,43 @@
    "file_off": "0x3c1b5c",
    "old": "040000006bdc0200",
    "new": "06000000310a0300",
-   "note": "HEVC profile key=101703: stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101703 (23.98p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c383e",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101906 (29.97p, qc=41): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c384c",
+   "old": "0000000028de0700",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101906 (29.97p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c3854",
+   "old": "060000005f210000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101906 (29.97p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c385c",
+   "old": "040000000d160200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101906 (29.97p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -805,7 +1225,7 @@
    "file_off": "0x3c393e",
    "old": "96",
    "new": "b4",
-   "note": "HEVC profile key=101907 qc=41: level 150 -> 6.0 (180)",
+   "note": "HEVC profile key=101907 (25p, qc=41): level 150 -> 6.0 (180)",
    "code": false
   },
   {
@@ -814,7 +1234,7 @@
    "file_off": "0x3c394c",
    "old": "0000000028de0700",
    "new": "08000000ae2f0000",
-   "note": "HEVC profile key=101907: bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101907 (25p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -823,7 +1243,7 @@
    "file_off": "0x3c3954",
    "old": "060000005f210000",
    "new": "08000000a2300000",
-   "note": "HEVC profile key=101907: max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101907 (25p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -832,7 +1252,7 @@
    "file_off": "0x3c395c",
    "old": "040000000d160200",
    "new": "06000000310a0300",
-   "note": "HEVC profile key=101907: stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101907 (25p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -841,7 +1261,7 @@
    "file_off": "0x3c3a3e",
    "old": "96",
    "new": "b4",
-   "note": "HEVC profile key=102003 qc=41: level 150 -> 6.0 (180)",
+   "note": "HEVC profile key=102003 (23.98p, qc=41): level 150 -> 6.0 (180)",
    "code": false
   },
   {
@@ -850,7 +1270,7 @@
    "file_off": "0x3c3a4c",
    "old": "0000000028de0700",
    "new": "08000000ae2f0000",
-   "note": "HEVC profile key=102003: bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=102003 (23.98p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -859,7 +1279,7 @@
    "file_off": "0x3c3a54",
    "old": "060000005f210000",
    "new": "08000000a2300000",
-   "note": "HEVC profile key=102003: max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=102003 (23.98p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -868,7 +1288,43 @@
    "file_off": "0x3c3a5c",
    "old": "040000000d160200",
    "new": "06000000310a0300",
-   "note": "HEVC profile key=102003: stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=102003 (23.98p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c413e",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101904 (29.97p, qc=34): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c414c",
+   "old": "00000000c1eb0b00",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101904 (29.97p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c4154",
+   "old": "060000004f370000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101904 (29.97p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c415c",
+   "old": "0400000001750300",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101904 (29.97p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -877,7 +1333,7 @@
    "file_off": "0x3c423e",
    "old": "96",
    "new": "b4",
-   "note": "HEVC profile key=101905 qc=34: level 150 -> 6.0 (180)",
+   "note": "HEVC profile key=101905 (25p, qc=34): level 150 -> 6.0 (180)",
    "code": false
   },
   {
@@ -886,7 +1342,7 @@
    "file_off": "0x3c424c",
    "old": "00000000c1eb0b00",
    "new": "08000000ae2f0000",
-   "note": "HEVC profile key=101905: bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101905 (25p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -895,7 +1351,7 @@
    "file_off": "0x3c4254",
    "old": "060000004f370000",
    "new": "08000000a2300000",
-   "note": "HEVC profile key=101905: max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101905 (25p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -904,7 +1360,7 @@
    "file_off": "0x3c425c",
    "old": "0400000001750300",
    "new": "06000000310a0300",
-   "note": "HEVC profile key=101905: stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101905 (25p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -913,7 +1369,7 @@
    "file_off": "0x3c433e",
    "old": "96",
    "new": "b4",
-   "note": "HEVC profile key=102002 qc=34: level 150 -> 6.0 (180)",
+   "note": "HEVC profile key=102002 (23.98p, qc=34): level 150 -> 6.0 (180)",
    "code": false
   },
   {
@@ -922,7 +1378,7 @@
    "file_off": "0x3c434c",
    "old": "00000000c1eb0b00",
    "new": "08000000ae2f0000",
-   "note": "HEVC profile key=102002: bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=102002 (23.98p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -931,7 +1387,7 @@
    "file_off": "0x3c4354",
    "old": "060000004f370000",
    "new": "08000000a2300000",
-   "note": "HEVC profile key=102002: max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=102002 (23.98p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -940,7 +1396,7 @@
    "file_off": "0x3c435c",
    "old": "0400000001750300",
    "new": "06000000310a0300",
-   "note": "HEVC profile key=102002: stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=102002 (23.98p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -949,7 +1405,7 @@
    "file_off": "0x3c533e",
    "old": "96",
    "new": "b4",
-   "note": "HEVC profile key=101705 qc=34: level 150 -> 6.0 (180)",
+   "note": "HEVC profile key=101705 (23.98p, qc=34): level 150 -> 6.0 (180)",
    "code": false
   },
   {
@@ -958,7 +1414,7 @@
    "file_off": "0x3c534c",
    "old": "00000000c1eb0b00",
    "new": "08000000ae2f0000",
-   "note": "HEVC profile key=101705: bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101705 (23.98p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -967,7 +1423,7 @@
    "file_off": "0x3c5354",
    "old": "060000004f370000",
    "new": "08000000a2300000",
-   "note": "HEVC profile key=101705: max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101705 (23.98p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -976,7 +1432,43 @@
    "file_off": "0x3c535c",
    "old": "0400000001750300",
    "new": "06000000310a0300",
-   "note": "HEVC profile key=101705: stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101705 (23.98p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c6c3e",
+   "old": "96",
+   "new": "b4",
+   "note": "HEVC profile key=101610 (29.97p, qc=32): level 150 -> 6.0 (180)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6c4c",
+   "old": "070000005f210000",
+   "new": "08000000ae2f0000",
+   "note": "HEVC profile key=101610 (29.97p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6c54",
+   "old": "0700000024260000",
+   "new": "08000000a2300000",
+   "note": "HEVC profile key=101610 (29.97p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c6c5c",
+   "old": "0500000059620200",
+   "new": "06000000310a0300",
+   "note": "HEVC profile key=101610 (29.97p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -985,7 +1477,7 @@
    "file_off": "0x3c6d3e",
    "old": "96",
    "new": "b4",
-   "note": "HEVC profile key=101611 qc=32: level 150 -> 6.0 (180)",
+   "note": "HEVC profile key=101611 (25p, qc=32): level 150 -> 6.0 (180)",
    "code": false
   },
   {
@@ -994,7 +1486,7 @@
    "file_off": "0x3c6d4c",
    "old": "070000005f210000",
    "new": "08000000ae2f0000",
-   "note": "HEVC profile key=101611: bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101611 (25p): bit_rate +0xac -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -1003,7 +1495,7 @@
    "file_off": "0x3c6d54",
    "old": "0700000024260000",
    "new": "08000000a2300000",
-   "note": "HEVC profile key=101611: max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101611 (25p): max_bit_rate +0xb4 -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   },
   {
@@ -1012,7 +1504,7 @@
    "file_off": "0x3c6d5c",
    "old": "0500000059620200",
    "new": "06000000310a0300",
-   "note": "HEVC profile key=101611: stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
+   "note": "HEVC profile key=101611 (25p): stream_buffer +0xbc -> 200.0M / 204.0M max / 204.0M buf",
    "code": false
   }
  ]
