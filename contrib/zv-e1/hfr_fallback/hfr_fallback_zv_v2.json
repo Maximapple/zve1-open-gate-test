@@ -1,0 +1,365 @@
+{
+ "schema_version": 2,
+ "design": "hfr_fallback_zv_v2",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Seamless 50p/60p/120p 16:9 Auto-Fallback (atomic cpapp-b.bin + S&Q/XML-fixed libmpr.so)",
+ "status": "offline-emulated only (ARM32 Thumb-2 + AArch64 + ELF); NOT YET RUN ON A CAMERA",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "cpapp-b.bin": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a",
+  "libmpr.so": "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd"
+ },
+ "replaces": [
+  "outsz2560_zv_v1",
+  "lcdfill_zv_v2",
+  "xml3x2_zv_v1",
+  "hdmi32v2"
+ ],
+ "stacking_notes": [
+  "Run read-only probe h15 first to confirm live *(uint16_t*)0x17f2728 values across 24p/25p/50p/60p/120p/stills/playback.",
+  "When SteadyShot Active is used at 24p/25p/30p, pair with an Active-aware ogsq step (e.g. X5 ogsq_zv_pal25a_v1 for PAL).",
+  "Zero byte/guard overlap with ddxbase, hevc25, ogfile2560_hs_s_zv_v2, dmm7slot, hbr, shutterangle3, cineei2, camid, avdec32, ftp_v2."
+ ],
+ "patches": [
+  {
+   "binary": "cpapp-b.bin",
+   "id": "CP-cave",
+   "file_off": "0xb07d80",
+   "ram_address": "0xc0fd80",
+   "length": 204,
+   "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "new": "3068c0f30c00b0f50c6f08d0b0f5026f05d040f60070c0f67000b7f4ffb640f60070c0f60020b7f4f9b600bf42f22870c0f27f10b0f80000c0f30c00b0f50c6f07d0b0f5026f04d04ff0090e1020e6f56c984ff0020e0320e6f56798022a10d1002b0ed142f22870c0f27f10b0f80000c0f30c00b0f50c6f07d0b0f5026f04d00020acf80000e6f56b984ff0020e0320e6f55098012a11d142f22870c0f27f10b0f80000c0f30c00b0f50c6f04d0b0f5026f01d0032070470020704745f68440c0f21f0050f82200704700bf",
+   "code": false,
+   "cave_code": true,
+   "note": "Step 1 (h16/h17): Thumb-2 trampolines in verified .text-tail zero cave (disjoint from ddxbase 0xc0ff30)"
+  },
+  {
+   "binary": "cpapp-b.bin",
+   "id": "CP-size3",
+   "file_off": "0x3bfb20",
+   "ram_address": "0x4c7b20",
+   "length": 4,
+   "old": "46f2c440",
+   "new": "48f32eb1",
+   "code": true,
+   "note": "Step 2 (j16/j17): single 4-byte-aligned atomic Thumb-2 branch commit"
+  },
+  {
+   "binary": "cpapp-b.bin",
+   "id": "CP-pict-ratio",
+   "file_off": "0xede90",
+   "ram_address": "0x1f5e90",
+   "length": 4,
+   "old": "4ff0090e",
+   "new": "19f28c9f",
+   "code": true,
+   "note": "Step 2 (j16/j17): single 4-byte-aligned atomic Thumb-2 branch commit"
+  },
+  {
+   "binary": "cpapp-b.bin",
+   "id": "CP-hdmi-pict",
+   "file_off": "0xededc",
+   "ram_address": "0x1f5edc",
+   "length": 4,
+   "old": "acf80000",
+   "new": "19f27e9f",
+   "code": true,
+   "note": "Step 2 (j16/j17): single 4-byte-aligned atomic Thumb-2 branch commit"
+  },
+  {
+   "binary": "cpapp-b.bin",
+   "id": "CP-lcdfill",
+   "file_off": "0xedc60",
+   "ram_address": "0x1f5c60",
+   "length": 4,
+   "old": "08a050f8",
+   "new": "1af2d898",
+   "code": true,
+   "note": "Step 2 (j16/j17): single 4-byte-aligned atomic Thumb-2 branch commit"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-00",
+   "file_off": "0x67400",
+   "va": "0x67400",
+   "old": "d8512e000000000001010000220b0000",
+   "new": "690b4079600f40793f013c71c1010054",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-01",
+   "file_off": "0x67410",
+   "va": "0x67410",
+   "old": "0000000000000000f0512e0000000000",
+   "new": "1fc02171600000541f00287141010054",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-02",
+   "file_off": "0x67420",
+   "va": "0x67420",
+   "old": "01010000440700000000000000000000",
+   "new": "897247b93f0d0071c8000054690e4179",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-03",
+   "file_off": "0x67430",
+   "va": "0x67430",
+   "old": "08522e000000000001010000ce0d0000",
+   "new": "3f790071680000540040815202000014",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-04",
+   "file_off": "0x67440",
+   "va": "0x67440",
+   "old": "000000000000000020522e0000000000",
+   "new": "000e8152fd880114690b4079600f4079",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-05",
+   "file_off": "0x67450",
+   "va": "0x67450",
+   "old": "01010000a80800000000000000000000",
+   "new": "3f013c71c10100541fc0217160000054",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-06",
+   "file_off": "0x67460",
+   "va": "0x67460",
+   "old": "38522e0000000000010100008a080000",
+   "new": "1f00287141010054898e47b93f0d0071",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-07",
+   "file_off": "0x67470",
+   "va": "0x67470",
+   "old": "000000000000000050522e0000000000",
+   "new": "c8000054690e41793f79007168000054",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-08",
+   "file_off": "0x67480",
+   "va": "0x67480",
+   "old": "010100007c0400000000000000000000",
+   "new": "0040815202000014000e815287890114",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-09",
+   "file_off": "0x67490",
+   "va": "0x67490",
+   "old": "68522e00000000000101000049020000",
+   "new": "a93641b9a27242793f05007142009f1a",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-10",
+   "file_off": "0x674a0",
+   "va": "0x674a0",
+   "old": "000000000000000080522e0000000000",
+   "new": "a18a0214ff003c71c1010054dfc02171",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-11",
+   "file_off": "0x674b0",
+   "va": "0x674b0",
+   "old": "010100009e0a00000000000000000000",
+   "new": "60000054df00287141010054291840b9",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-12",
+   "file_off": "0x674c0",
+   "va": "0x674c0",
+   "old": "98522e000000000001010000ea090000",
+   "new": "3f0d0071c8000054292840b93f790071",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-13",
+   "file_off": "0x674d0",
+   "va": "0x674d0",
+   "old": "0000000000000000b0522e0000000000",
+   "new": "680000540640815202000014060e8152",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-14",
+   "file_off": "0x674e0",
+   "va": "0x674e0",
+   "old": "01010000a50200000000000000000000",
+   "new": "068000794a82061480be407929008052",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-15",
+   "file_off": "0x674f0",
+   "va": "0x674f0",
+   "old": "c8522e000000000001010000b9090000",
+   "new": "1fc021716102005488ba40791f013c71",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-16",
+   "file_off": "0x67500",
+   "va": "0x67500",
+   "old": "0000000000000000e0522e0000000000",
+   "new": "010200548a5a40b9ca010034cb038052",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-17",
+   "file_off": "0x67510",
+   "va": "0x67510",
+   "old": "01010000610700000000000000000000",
+   "new": "885640b94a7dab9b1f010aeb28010054",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-18",
+   "file_off": "0x67520",
+   "va": "0x67520",
+   "old": "f8522e000000000001010000db090000",
+   "new": "8a5240b9aa000034884e40b94a7dab9b",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-19",
+   "file_off": "0x67530",
+   "va": "0x67530",
+   "old": "000000000000000010532e0000000000",
+   "new": "1f010aeb680000540040815209008052",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-20",
+   "file_off": "0x67540",
+   "va": "0x67540",
+   "old": "01010000ac0d00000000000000000000",
+   "new": "bf030239a07700b9bfa30239a9e30139",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-cave-21",
+   "file_off": "0x67550",
+   "va": "0x67550",
+   "old": "28532e00",
+   "new": "f4420714",
+   "code": true,
+   "note": "AArch64 cave chunk in post-relocation .rela.dyn"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "L2-lvl-avc",
+   "file_off": "0x20794c",
+   "va": "0x20794c",
+   "old": "20040054",
+   "new": "22040054",
+   "code": true,
+   "note": "Long-GOP AVC level b.eq -> b.hs (h >= 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-sq-norm",
+   "file_off": "0x109f20",
+   "va": "0x109f20",
+   "old": "a2724279",
+   "new": "5c75fd17",
+   "code": true,
+   "note": "Normalize RecAttributeParam+0x28 sq_capture_fps to 0 when is_sq != 1"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-comb-1",
+   "file_off": "0xc9834",
+   "va": "0xc9834",
+   "old": "600f4079",
+   "new": "f376fe17",
+   "code": true,
+   "note": "g_videoParamComb height consumer 1 (FrameRate<=3 & sq_fps<=30 -> 2560 else 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-comb-2",
+   "file_off": "0xc9aa4",
+   "va": "0xc9aa4",
+   "old": "600f4079",
+   "new": "6976fe17",
+   "code": true,
+   "note": "g_videoParamComb height consumer 2 (FrameRate<=3 & sq_fps<=30 -> 2560 else 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-l2-mp4",
+   "file_off": "0x207e08",
+   "va": "0x207e08",
+   "old": "06800079",
+   "new": "a77df917",
+   "code": true,
+   "note": "RecAttribute MP4 height (FramePerSec<=3 & norm sq_fps<=30 -> 2560 else 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "id": "MPR-nrt-xml",
+   "file_off": "0x238108",
+   "va": "0x238108",
+   "old": "80be4079",
+   "new": "f8bcf817",
+   "code": true,
+   "note": "NrtMetaWrapper::Init post-SetVideoFrame hook (formatFps<=30 & captureFps<=30 -> 2560/noasp)"
+  }
+ ],
+ "not_checked": [
+  "on a camera (live 0x17f2728 probe h15 required first)"
+ ]
+}

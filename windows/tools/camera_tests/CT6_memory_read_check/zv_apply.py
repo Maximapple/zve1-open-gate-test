@@ -135,6 +135,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
+         # HFR 50p/60p/120p 16:9 auto-fallback (hfr_fallback_zv_v2; offline-emulated only, run hfr-probe first to verify 0x17f2728 live)
+         "hfr-probe": ("h15",), "hfr-check": ("h15", "h36"),
+         "hfr-fallback": ("h15", "h36", "h16", "j16", "h37"), "hfr-fallback-putback": ("h38", "j17", "h17"),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
@@ -458,8 +461,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # steps that bring their own stricter read-only check (d36, h15/h36) skip the generic check, which only knows stock vs default apply
+    return (("check",) if applying and not any(k in steps for k in ("d36", "h15", "h36")) else ()) + tuple(steps)
 
 
 def offline(mode, plan, one, closing):
@@ -604,8 +607,8 @@ def main():
     any_nr = a.nr_off or a.nrs_off or a.lim28_off
     if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active):
         raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
-    if any_nr and a.what == "dsqmenu-check":
-        raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in ("dsqmenu-check", "hfr-probe", "hfr-check"):
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -622,7 +625,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "hfr-fallback", "nr-off")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -694,13 +697,18 @@ def main():
         say("  2.25:1, 2.39:1, 2.55:1 and 1.33x / 1.5x / 1.6x / 1.7x vertical), and the choices worked in stills and in video. Not yet tried on a camera: a custom key assigned to it, the put back, NTSC.")
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
+    if a.what in ("hfr-probe", "hfr-check", "hfr-fallback", "hfr-fallback-putback"):
+        say("HFR 50p/60p/120p 16:9 AUTO-FALLBACK (hfr_fallback_zv_v2, contrib/zv-e1/hfr_fallback): OFFLINE-EMULATED ONLY (NOT YET RUN ON A CAMERA).")
+        say("  Run hfr-probe (h15, READ-ONLY, zero writes) first across 24p/25p/50p/60p/120p/stills/playback to verify live *(uint16_t*)0x17f2728.")
+        say("  Replaces outsz2560 (L16), lcdfill (S16), xml3x2, and hdmi32v2; pair with an Active-aware ogsq step (e.g. X5) if using SteadyShot Active.")
+        say("  Put back (hfr-fallback-putback) restores libmpr.so (h38) and the 4 atomic cpapp hooks (j17) FIRST, then zeroes the cave (h17). Cold boot also restores stock.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if "V17" in steps:
         for line in CLEAR_NRV_LINES:
             say(line)
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES and a.what != "hfr-fallback":
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
@@ -790,7 +798,7 @@ def main():
     if a.what == "nr-off":
         for line in RESTARTED:
             say(line)
-    if applying and a.what not in NR_STATES:
+    if applying and a.what not in NR_STATES and a.what != "hfr-fallback":
         in_place = None
         if not movie:
             say(">>> Unplug USB. Then switch to MOVIE mode (Still/Movie/S&Q button; it does nothing while USB is connected).")

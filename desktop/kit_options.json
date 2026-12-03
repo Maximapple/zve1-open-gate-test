@@ -237,6 +237,27 @@
     "clear-temporal-nr-setting"
    ],
    "text": "For a camera that ever had noise reduction off from a kit before 1.0 (or from the phone app): that step switched temporal noise reduction off with a byte the camera SAVES, so taking the battery out does not undo it. This writes the camera's own 0 only if the byte reads 1 (V17). Then follow the saving steps it prints. Emulated only."
+  },
+  {
+   "name": "Probe 0x17f2728 for HFR fallback (read-only)",
+   "args": [
+    "hfr-probe"
+   ],
+   "text": "Read-only coprocessor RAM probe (h15, zero writes): dumps *(uint16_t*)0x17f2728 and surrounding Imager/core_log words to confirm live drive_mode values before applying HFR auto-fallback."
+  },
+  {
+   "name": "Apply HFR 50p/60p/120p 16:9 auto-fallback (not run)",
+   "args": [
+    "hfr-fallback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON A CAMERA): seamless 3:2 open gate (<=30p) with automatic 16:9 fallback at 50p/60p/100p/120p and high-rate S&Q, atomic 4B cpapp hooks (h16/j16) and S&Q/XML-fixed libmpr.so (h37). Run hfr-probe first. Replaces L16/S16/xml3x2/hdmi32v2."
+  },
+  {
+   "name": "Put back HFR 50p/60p/120p 16:9 auto-fallback",
+   "args": [
+    "hfr-fallback-putback"
+   ],
+   "text": "Put HFR auto-fallback back to stock (h38, j17, h17: hooks restored first, cave zeroed last)."
   }
  ],
  "boxes": [
