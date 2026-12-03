@@ -49,7 +49,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 CT6 = REPO / "windows/tools/camera_tests/CT6_memory_read_check"
 
-NAME = "hfr_fallback_zv_v2"
+NAME = "hfr_fallback_zv_v3"
 CP_BASE = 0x108000
 CP_SHA256 = "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
 LM_SHA256 = "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd"
@@ -61,14 +61,16 @@ CP_HOOK_SIZE3 = 0x4C7B20
 CP_HOOK_PICT = 0x1F5E90
 CP_HOOK_HDMI = 0x1F5EDC
 CP_HOOK_LCDFILL = 0x1F5C60
+CP_HOOK_50PMODE = 0x4B3D3C
 CP_IMAGER_DM = 0x17F2728
+CP_COL_820 = 0xDCDD50      # 0x0820 C-column map: 11 stock, 1 when PAL 25p open-gate (P5/X5) is applied
+CP_COL_8C0 = 0xDCDD60      # 0x08c0 C-column map: 11 stock, 1 when NTSC 24p open-gate (L5/H5/B5) is applied
 
 # libmpr.so addresses
 LM_CAVE = 0x67400
-LM_CAVE_RECS = 14
-LM_CAVE_WINDOW = LM_CAVE_RECS * 24  # 336 bytes (0x67400..0x67550); cave uses 320 bytes
 LM_HOOK_COMB1 = 0xC9834
 LM_HOOK_COMB2 = 0xC9AA4
+LM_HOOK_CLIPINFO = 0xCA0E0
 LM_HOOK_SQNORM = 0x109F20
 LM_SITE_LVL_AVC = 0x20794C
 LM_HOOK_L2MP4 = 0x207E08
@@ -115,163 +117,203 @@ def t2_bcond16(src: int, dst: int, cond: int) -> bytes:
     return b
 
 
+def t2_b16(src: int, dst: int) -> bytes:
+    off = dst - (src + 4)
+    assert off % 2 == 0 and -2048 <= off <= 2046, f"b16 out of range: {off}"
+    b = struct.pack("<H", 0xE000 | ((off >> 1) & 0x7FF))
+    d = next(MD32.disasm(b, src, 1))
+    assert d.mnemonic == "b" and int(d.op_str[1:], 16) == dst, (d.mnemonic, d.op_str, hex(dst))
+    return b
+
+
+def t2_movw(rd: int, imm16: int) -> bytes:
+    imm4 = (imm16 >> 12) & 0xF
+    i = (imm16 >> 11) & 1
+    imm3 = (imm16 >> 8) & 7
+    imm8 = imm16 & 0xFF
+    hw1 = 0xF240 | (i << 10) | imm4
+    hw2 = (imm3 << 12) | (rd << 8) | imm8
+    b = struct.pack("<HH", hw1, hw2)
+    d = next(MD32.disasm(b, 0, 1))
+    assert d.mnemonic == "movw", (d.mnemonic, d.op_str)
+    return b
+
+
+def t2_movt(rd: int, imm16: int) -> bytes:
+    imm4 = (imm16 >> 12) & 0xF
+    i = (imm16 >> 11) & 1
+    imm3 = (imm16 >> 8) & 7
+    imm8 = imm16 & 0xFF
+    hw1 = 0xF2C0 | (i << 10) | imm4
+    hw2 = (imm3 << 12) | (rd << 8) | imm8
+    b = struct.pack("<HH", hw1, hw2)
+    d = next(MD32.disasm(b, 0, 1))
+    assert d.mnemonic == "movt", (d.mnemonic, d.op_str)
+    return b
+
+
 def build_cp_cave() -> tuple[bytes, dict]:
-    """Assemble the Thumb-2 cpapp-b.bin cave at 0xc0fd80 and the 4 single-word hooks."""
+    """Assemble the Thumb-2 cpapp-b.bin cave at 0xc0fd80 and the 5 single-word atomic hooks."""
     buf = bytearray()
     def pc(): return CP_CAVE + len(buf)
     def pad4():
         if len(buf) % 4:
             buf.extend(b"\x00\xbf")  # nop
 
-    # 1. CP-size3 (hook at 0x4c7b20 -> 0xc0fd80)
+    def emit_dm_col_check(fb_target: int, og_target: int):
+        """Assuming r0 holds (drive_mode & 0x1fff): jump to og_target iff (0x820 and [0xdcdd50]==1) or (0x8c0 and [0xdcdd60]==1), else fall through to fb_target."""
+        # +0x00: cmp.w r0, #0x8c0 (4)
+        # +0x04: beq chk_8c0 (2)
+        # +0x06: cmp.w r0, #0x820 (4)
+        # +0x0a: bne fb_target (2)
+        # +0x0c: movw r0, #0xdd50 (4); movt r0, #0xdc (4); ldr r0, [r0] (2); cmp r0, #1 (2); beq og_target (2); b fb_target (2) -> 16B
+        # +0x1c (chk_8c0): movw r0, #0xdd60 (4); movt r0, #0xdc (4); ldr r0, [r0] (2); cmp r0, #1 (2); beq og_target (2) -> 14B
+        # total: 42 bytes (falls through directly into fb_target!)
+        chk_8c0 = pc() + 0x1C
+        assert pc() + 42 == fb_target, f"layout mismatch: {pc()+42:#x} != {fb_target:#x}"
+        buf.extend(bytes.fromhex("b0f50c6f"))                 # cmp.w r0, #0x8c0
+        buf.extend(t2_bcond16(pc(), chk_8c0, 0))              # beq chk_8c0
+        buf.extend(bytes.fromhex("b0f5026f"))                 # cmp.w r0, #0x820
+        buf.extend(t2_bcond16(pc(), fb_target, 1))            # bne fb_target
+        buf.extend(t2_movw(0, CP_COL_820 & 0xFFFF))           # movw r0, #0xdd50
+        buf.extend(t2_movt(0, CP_COL_820 >> 16))              # movt r0, #0xdc
+        buf.extend(bytes.fromhex("0068"))                     # ldr r0, [r0]
+        buf.extend(bytes.fromhex("0128"))                     # cmp r0, #1
+        buf.extend(t2_bcond16(pc(), og_target, 0))            # beq og_target
+        buf.extend(t2_b16(pc(), fb_target))                   # b fb_target
+        assert pc() == chk_8c0
+        buf.extend(t2_movw(0, CP_COL_8C0 & 0xFFFF))           # movw r0, #0xdd60
+        buf.extend(t2_movt(0, CP_COL_8C0 >> 16))              # movt r0, #0xdc
+        buf.extend(bytes.fromhex("0068"))                     # ldr r0, [r0]
+        buf.extend(bytes.fromhex("0128"))                     # cmp r0, #1
+        buf.extend(t2_bcond16(pc(), og_target, 0))            # beq og_target
+
+    # 1. CP-size3 (hook at 0x4c7b20 -> 0xc0fd80; uses ONLY r0!)
+    # Defense-in-depth: rejects movie FPS enum [r6,#0x88] == 2 (50p/60p) or >= 5 (100p/120p/200p/240p),
+    # AND checks live C-column map (0xdcdd50==1 for 0x820, 0xdcdd60==1 for 0x8c0).
     off_size3 = pc()
     assert off_size3 == CP_CAVE
-    # Target for og_size3:
-    # +0x00: ldr r0, [r6] (2)
-    # +0x02: ubfx r0, r0, #0, #0xd (4)
-    # +0x06: cmp.w r0, #0x8c0 (4)
-    # +0x0a: beq og_size3 (2)
-    # +0x0c: cmp.w r0, #0x820 (4)
-    # +0x10: beq og_size3 (2)
-    # +0x12: movw r0, #0xf00 (4)
-    # +0x16: movt r0, #0x870 (4)
-    # +0x1a: b.w 0x4c7b9c (4)
-    # +0x1e: og_size3:
-    og_size3 = off_size3 + 0x1E
-    buf.extend(bytes.fromhex("3068"))                   # ldr r0, [r6]
-    buf.extend(bytes.fromhex("c0f30c00"))               # ubfx r0, r0, #0, #0xd
-    buf.extend(bytes.fromhex("b0f50c6f"))               # cmp.w r0, #0x8c0
-    buf.extend(t2_bcond16(pc(), og_size3, 0))           # beq og_size3
-    buf.extend(bytes.fromhex("b0f5026f"))               # cmp.w r0, #0x820
-    buf.extend(t2_bcond16(pc(), og_size3, 0))           # beq og_size3
-    buf.extend(bytes.fromhex("40f60070"))               # movw r0, #0xf00 (3840)
-    buf.extend(bytes.fromhex("c0f67000"))               # movt r0, #0x870 (2160)
-    buf.extend(t2_bw(pc(), 0x4C7B9C))                   # b.w 0x4c7b9c
+    # Prefix: ldr.w r0,[r6,#0x88](4) + cmp r0,#2(2) + beq fb(2) + cmp r0,#5(2) + bhs fb(2) + ldr r0,[r6](2) + ubfx(4) = 18B
+    # dm_col_check: 42B -> fb at off_size3 + 60; fb body = 12B -> og at off_size3 + 72
+    fb_size3 = off_size3 + 60
+    og_size3 = fb_size3 + 12
+    buf.extend(bytes.fromhex("d6f88800"))                     # ldr.w r0, [r6, #0x88]
+    buf.extend(bytes.fromhex("0228"))                         # cmp r0, #2 (50p/60p)
+    buf.extend(t2_bcond16(pc(), fb_size3, 0))                 # beq fb_size3
+    buf.extend(bytes.fromhex("0528"))                         # cmp r0, #5 (100p/120p/200p/240p)
+    buf.extend(t2_bcond16(pc(), fb_size3, 2))                 # bhs fb_size3
+    buf.extend(bytes.fromhex("3068"))                         # ldr r0, [r6]
+    buf.extend(bytes.fromhex("c0f30c00"))                     # ubfx r0, r0, #0, #0xd
+    emit_dm_col_check(fb_size3, og_size3)
+    assert pc() == fb_size3
+    buf.extend(bytes.fromhex("40f60070"))                     # movw r0, #0xf00 (3840)
+    buf.extend(bytes.fromhex("c0f67000"))                     # movt r0, #0x870 (2160)
+    buf.extend(t2_bw(pc(), 0x4C7B9C))                         # b.w 0x4c7b9c
     assert pc() == og_size3
-    buf.extend(bytes.fromhex("40f60070"))               # movw r0, #0xf00 (3840)
-    buf.extend(bytes.fromhex("c0f60020"))               # movt r0, #0xa00 (2560)
-    buf.extend(t2_bw(pc(), 0x4C7B9C))                   # b.w 0x4c7b9c
+    buf.extend(bytes.fromhex("40f60070"))                     # movw r0, #0xf00 (3840)
+    buf.extend(bytes.fromhex("c0f60020"))                     # movt r0, #0xa00 (2560)
+    buf.extend(t2_bw(pc(), 0x4C7B9C))                         # b.w 0x4c7b9c
     pad4()
 
     # 2. CP-pict-ratio (hook at 0x1f5e90 under `it eq`)
     off_pict = pc()
-    # +0x00: movw r0, #0x2728 (4)
-    # +0x04: movt r0, #0x17f (4)
-    # +0x08: ldrh.w r0, [r0] (4)
-    # +0x0c: ubfx r0, r0, #0, #0xd (4)
-    # +0x10: cmp.w r0, #0x8c0 (4)
-    # +0x14: beq og_pict (2)
-    # +0x16: cmp.w r0, #0x820 (4)
-    # +0x1a: beq og_pict (2)
-    # +0x1c: mov.w lr, #9 (4)
-    # +0x20: movs r0, #0x10 (2)
-    # +0x22: b.w 0x1f5eaa (4)
-    # +0x26: og_pict:
-    og_pict = off_pict + 0x26
-    buf.extend(bytes.fromhex("42f22870"))               # movw r0, #0x2728
-    buf.extend(bytes.fromhex("c0f27f10"))               # movt r0, #0x17f
-    buf.extend(bytes.fromhex("b0f80000"))               # ldrh.w r0, [r0]
-    buf.extend(bytes.fromhex("c0f30c00"))               # ubfx r0, r0, #0, #0xd
-    buf.extend(bytes.fromhex("b0f50c6f"))               # cmp.w r0, #0x8c0
-    buf.extend(t2_bcond16(pc(), og_pict, 0))            # beq og_pict
-    buf.extend(bytes.fromhex("b0f5026f"))               # cmp.w r0, #0x820
-    buf.extend(t2_bcond16(pc(), og_pict, 0))            # beq og_pict
-    buf.extend(bytes.fromhex("4ff0090e"))               # mov.w lr, #9
-    buf.extend(bytes.fromhex("1020"))                   # movs r0, #0x10
-    buf.extend(t2_bw(pc(), 0x1F5EAA))                   # b.w 0x1f5eaa
+    # Prefix: movw/movt/ldrh/ubfx = 16B; dm_col_check = 42B -> fb at +58; fb body = 10B -> og at +68
+    fb_pict = off_pict + 58
+    og_pict = fb_pict + 10
+    buf.extend(bytes.fromhex("42f22870"))                     # movw r0, #0x2728
+    buf.extend(bytes.fromhex("c0f27f10"))                     # movt r0, #0x17f
+    buf.extend(bytes.fromhex("b0f80000"))                     # ldrh.w r0, [r0]
+    buf.extend(bytes.fromhex("c0f30c00"))                     # ubfx r0, r0, #0, #0xd
+    emit_dm_col_check(fb_pict, og_pict)
+    assert pc() == fb_pict
+    buf.extend(bytes.fromhex("4ff0090e"))                     # mov.w lr, #9
+    buf.extend(bytes.fromhex("1020"))                         # movs r0, #0x10
+    buf.extend(t2_bw(pc(), 0x1F5EAA))                         # b.w 0x1f5eaa
     assert pc() == og_pict
-    buf.extend(bytes.fromhex("4ff0020e"))               # mov.w lr, #2
-    buf.extend(bytes.fromhex("0320"))                   # movs r0, #3
-    buf.extend(t2_bw(pc(), 0x1F5EAA))                   # b.w 0x1f5eaa
+    buf.extend(bytes.fromhex("4ff0020e"))                     # mov.w lr, #2
+    buf.extend(bytes.fromhex("0320"))                         # movs r0, #3
+    buf.extend(t2_bw(pc(), 0x1F5EAA))                         # b.w 0x1f5eaa
     pad4()
 
     # 3. CP-hdmi-pict (atomic 4B-aligned hook at 0x1f5edc replacing `strh.w r0, [ip]`; r0==0 on entry!)
     off_hdmi = pc()
-    # +0x00: cmp r2, #2 (2)
-    # +0x02: bne hdmi_stock (2)
-    # +0x04: cmp r3, #0 (2)
-    # +0x06: bne hdmi_stock (2)
-    # +0x08: movw r0, #0x2728 (4)
-    # +0x0c: movt r0, #0x17f (4)
-    # +0x10: ldrh.w r0, [r0] (4)
-    # +0x14: ubfx r0, r0, #0, #0xd (4)
-    # +0x18: cmp.w r0, #0x8c0 (4)
-    # +0x1c: beq hdmi_og (2)
-    # +0x1e: cmp.w r0, #0x820 (4)
-    # +0x22: beq hdmi_og (2)
-    # +0x24: movs r0, #0 (2)         ; restore r0 = 0 (stock 0x1f5eda value)
-    # +0x26: hdmi_stock:
-    # +0x26: strh.w r0, [ip] (4)     ; replay 0x1f5edc
-    # +0x2a: b.w 0x1f5ee0 (4)        ; continue stock fall-back block
-    # +0x2e: hdmi_og:
-    hdmi_stock = off_hdmi + 0x26
-    hdmi_og = off_hdmi + 0x2E
-    buf.extend(bytes.fromhex("022a"))                   # cmp r2, #2
-    buf.extend(t2_bcond16(pc(), hdmi_stock, 1))         # bne hdmi_stock (r0 still 0!)
-    buf.extend(bytes.fromhex("002b"))                   # cmp r3, #0
-    buf.extend(t2_bcond16(pc(), hdmi_stock, 1))         # bne hdmi_stock (r0 still 0!)
-    buf.extend(bytes.fromhex("42f22870"))               # movw r0, #0x2728
-    buf.extend(bytes.fromhex("c0f27f10"))               # movt r0, #0x17f
-    buf.extend(bytes.fromhex("b0f80000"))               # ldrh.w r0, [r0]
-    buf.extend(bytes.fromhex("c0f30c00"))               # ubfx r0, r0, #0, #0xd
-    buf.extend(bytes.fromhex("b0f50c6f"))               # cmp.w r0, #0x8c0
-    buf.extend(t2_bcond16(pc(), hdmi_og, 0))            # beq hdmi_og
-    buf.extend(bytes.fromhex("b0f5026f"))               # cmp.w r0, #0x820
-    buf.extend(t2_bcond16(pc(), hdmi_og, 0))            # beq hdmi_og
-    buf.extend(bytes.fromhex("0020"))                   # movs r0, #0
+    # Prefix: cmp r2,#2(2) + bne stock(2) + cmp r3,#0(2) + bne stock(2) + movw/movt/ldrh/ubfx(16) = 24B
+    # dm_col_check: 42B -> fb_zero (movs r0,#0: 2B) at +66 -> hdmi_stock (strh.w r0,[ip] + b.w: 8B) at +68 -> hdmi_og at +76
+    hdmi_fb_zero = off_hdmi + 66
+    hdmi_stock = hdmi_fb_zero + 2
+    hdmi_og = hdmi_stock + 8
+    buf.extend(bytes.fromhex("022a"))                         # cmp r2, #2
+    buf.extend(t2_bcond16(pc(), hdmi_stock, 1))               # bne hdmi_stock (r0 still 0!)
+    buf.extend(bytes.fromhex("002b"))                         # cmp r3, #0
+    buf.extend(t2_bcond16(pc(), hdmi_stock, 1))               # bne hdmi_stock (r0 still 0!)
+    buf.extend(bytes.fromhex("42f22870"))                     # movw r0, #0x2728
+    buf.extend(bytes.fromhex("c0f27f10"))                     # movt r0, #0x17f
+    buf.extend(bytes.fromhex("b0f80000"))                     # ldrh.w r0, [r0]
+    buf.extend(bytes.fromhex("c0f30c00"))                     # ubfx r0, r0, #0, #0xd
+    emit_dm_col_check(hdmi_fb_zero, hdmi_og)
+    assert pc() == hdmi_fb_zero
+    buf.extend(bytes.fromhex("0020"))                         # movs r0, #0
     assert pc() == hdmi_stock
-    buf.extend(bytes.fromhex("acf80000"))               # strh.w r0, [ip]
-    buf.extend(t2_bw(pc(), 0x1F5EE0))                   # b.w 0x1f5ee0
+    buf.extend(bytes.fromhex("acf80000"))                     # strh.w r0, [ip]
+    buf.extend(t2_bw(pc(), 0x1F5EE0))                         # b.w 0x1f5ee0
     assert pc() == hdmi_og
-    buf.extend(bytes.fromhex("4ff0020e"))               # mov.w lr, #2
-    buf.extend(bytes.fromhex("0320"))                   # movs r0, #3
-    buf.extend(t2_bw(pc(), 0x1F5EB4))                   # b.w 0x1f5eb4
+    buf.extend(bytes.fromhex("4ff0020e"))                     # mov.w lr, #2
+    buf.extend(bytes.fromhex("0320"))                         # movs r0, #3
+    buf.extend(t2_bw(pc(), 0x1F5EB4))                         # b.w 0x1f5eb4
     pad4()
 
     # 4. CP-lcdfill (atomic 4B-aligned hook at 0x1f5c60)
     off_lcdfill = pc()
-    # +0x00: cmp r2, #1 (2)
-    # +0x02: bne lcdfill_stock (2)
-    # +0x04: movw r0, #0x2728 (4)
-    # +0x08: movt r0, #0x17f (4)
-    # +0x0c: ldrh.w r0, [r0] (4)
-    # +0x10: ubfx r0, r0, #0, #0xd (4)
-    # +0x14: cmp.w r0, #0x8c0 (4)
-    # +0x18: beq lcdfill_og (2)
-    # +0x1a: cmp.w r0, #0x820 (4)
-    # +0x1e: beq lcdfill_og (2)
-    # +0x20: movs r0, #3 (2)
-    # +0x22: bx lr (2)
-    # +0x24: lcdfill_og:
-    # +0x24: movs r0, #0 (2)
-    # +0x26: bx lr (2)
-    # +0x28: lcdfill_stock:
-    lcdfill_og = off_lcdfill + 0x24
-    lcdfill_stock = off_lcdfill + 0x28
-    buf.extend(bytes.fromhex("012a"))                   # cmp r2, #1
-    buf.extend(t2_bcond16(pc(), lcdfill_stock, 1))      # bne lcdfill_stock
-    buf.extend(bytes.fromhex("42f22870"))               # movw r0, #0x2728
-    buf.extend(bytes.fromhex("c0f27f10"))               # movt r0, #0x17f
-    buf.extend(bytes.fromhex("b0f80000"))               # ldrh.w r0, [r0]
-    buf.extend(bytes.fromhex("c0f30c00"))               # ubfx r0, r0, #0, #0xd
-    buf.extend(bytes.fromhex("b0f50c6f"))               # cmp.w r0, #0x8c0
-    buf.extend(t2_bcond16(pc(), lcdfill_og, 0))         # beq lcdfill_og
-    buf.extend(bytes.fromhex("b0f5026f"))               # cmp.w r0, #0x820
-    buf.extend(t2_bcond16(pc(), lcdfill_og, 0))         # beq lcdfill_og
-    buf.extend(bytes.fromhex("0320"))                   # movs r0, #3
-    buf.extend(bytes.fromhex("7047"))                   # bx lr
+    # Prefix: cmp r2,#1(2) + bne stock(2) + movw/movt/ldrh/ubfx(16) = 20B
+    # dm_col_check: 42B -> fb (movs r0,#3; bx lr: 4B) at +62 -> og (movs r0,#0; bx lr: 4B) at +66 -> stock at +70
+    lcdfill_fb = off_lcdfill + 62
+    lcdfill_og = lcdfill_fb + 4
+    lcdfill_stock = lcdfill_og + 4
+    buf.extend(bytes.fromhex("012a"))                         # cmp r2, #1
+    buf.extend(t2_bcond16(pc(), lcdfill_stock, 1))            # bne lcdfill_stock
+    buf.extend(bytes.fromhex("42f22870"))                     # movw r0, #0x2728
+    buf.extend(bytes.fromhex("c0f27f10"))                     # movt r0, #0x17f
+    buf.extend(bytes.fromhex("b0f80000"))                     # ldrh.w r0, [r0]
+    buf.extend(bytes.fromhex("c0f30c00"))                     # ubfx r0, r0, #0, #0xd
+    emit_dm_col_check(lcdfill_fb, lcdfill_og)
+    assert pc() == lcdfill_fb
+    buf.extend(bytes.fromhex("0320"))                         # movs r0, #3
+    buf.extend(bytes.fromhex("7047"))                         # bx lr
     assert pc() == lcdfill_og
-    buf.extend(bytes.fromhex("0020"))                   # movs r0, #0
-    buf.extend(bytes.fromhex("7047"))                   # bx lr
+    buf.extend(bytes.fromhex("0020"))                         # movs r0, #0
+    buf.extend(bytes.fromhex("7047"))                         # bx lr
     assert pc() == lcdfill_stock
-    buf.extend(bytes.fromhex("45f68440"))               # movw r0, #0x5c84
-    buf.extend(bytes.fromhex("c0f21f00"))               # movt r0, #0x1f
-    buf.extend(bytes.fromhex("50f82200"))               # ldr.w r0, [r0, r2, lsl #2]
-    buf.extend(bytes.fromhex("7047"))                   # bx lr
+    buf.extend(bytes.fromhex("45f68440"))                     # movw r0, #0x5c84
+    buf.extend(bytes.fromhex("c0f21f00"))                     # movt r0, #0x1f
+    buf.extend(bytes.fromhex("50f82200"))                     # ldr.w r0, [r0, r2, lsl #2]
+    buf.extend(bytes.fromhex("7047"))                         # bx lr
+    pad4()
+
+    # 5. CP-50p-mode (atomic 4B-aligned hook at 0x4b3d3c inside 0x4b3b70 4K 50p/60p drive-mode dispatch)
+    # On ZV-E1 2.02, 0x0880/0x2880 are absent from 0xdcc524, so stock 0x4b3b70 falls back to 0x0820/0x2820.
+    # If PAL 25p open-gate (P5/X5) patched 0x0820 ([0xdcdd50] == 1), redirect 4K 50p/60p (both Off/Std and Active)
+    # to Sony's untouched stock 16:9 50p/60p mode 0x0824 (already used by 0x4b3bc4 for Breathing Comp).
+    # If 0x0820 is unpatched ([0xdcdd50] != 1, e.g. NTSC L5 or stock), replay stock `cmp.w r8, #2; b.w 0x4b3d40` (0% crop!).
+    off_50pmode = pc()
+    # +0x00: movw r6,#0xdd50(4) + movt r6,#0xdc(4) + ldr r6,[r6](2) + cmp r6,#1(2) + bne stock_50p(2) = 14B
+    # +0x0e: movw r6,#0x824(4) + movw r1,#0x824(4) + b.w 0x4b3d7c(4) = 12B
+    # +0x1a (stock_50p): cmp.w r8,#2(4) + b.w 0x4b3d40(4) = 8B
+    stock_50p = off_50pmode + 26
+    buf.extend(t2_movw(6, CP_COL_820 & 0xFFFF))               # movw r6, #0xdd50
+    buf.extend(t2_movt(6, CP_COL_820 >> 16))                  # movt r6, #0xdc
+    buf.extend(bytes.fromhex("3668"))                         # ldr r6, [r6]
+    buf.extend(bytes.fromhex("012e"))                         # cmp r6, #1
+    buf.extend(t2_bcond16(pc(), stock_50p, 1))                # bne stock_50p
+    buf.extend(bytes.fromhex("40f62406"))                     # movw r6, #0x824
+    buf.extend(bytes.fromhex("40f62401"))                     # movw r1, #0x824
+    buf.extend(t2_bw(pc(), 0x4B3D7C))                         # b.w 0x4b3d7c (bl IsDriveModeSupported -> returns 0x0824!)
+    assert pc() == stock_50p
+    buf.extend(bytes.fromhex("b8f1020f"))                     # cmp.w r8, #2 (stock 0x4b3d3c)
+    buf.extend(t2_bw(pc(), 0x4B3D40))                         # b.w 0x4b3d40
     pad4()
 
     cave = bytes(buf)
-    assert len(cave) % 4 == 0 and CP_CAVE + len(cave) <= 0xC0FE70, f"cp cave too large: {len(cave)}"
+    assert len(cave) % 4 == 0 and CP_CAVE + len(cave) <= 0xC0FF00, f"cp cave too large: {len(cave)} (end {CP_CAVE+len(cave):#x})"
 
     # Verify full Thumb-2 disassembly cleanly
     dis = list(MD32.disasm(cave, CP_CAVE))
@@ -284,6 +326,7 @@ def build_cp_cave() -> tuple[bytes, dict]:
         "CP-pict-ratio": (CP_HOOK_PICT, t2_bw(CP_HOOK_PICT, off_pict)),
         "CP-hdmi-pict": (CP_HOOK_HDMI, t2_bw(CP_HOOK_HDMI, off_hdmi)),
         "CP-lcdfill": (CP_HOOK_LCDFILL, t2_bw(CP_HOOK_LCDFILL, off_lcdfill)),
+        "CP-50p-mode": (CP_HOOK_50PMODE, t2_bw(CP_HOOK_50PMODE, off_50pmode)),
     }
     return cave, hooks
 
@@ -399,10 +442,10 @@ def build_lm_cave() -> tuple[bytes, dict]:
             a64_cmp_imm32(0, 0xA00),
             a64_bcond(base + 7 * 4, done, 1),
             a64_ldr32(9, 20, fps_off),
-            a64_cmp_imm32(9, 3),
+            a64_cmp_imm32(9, 2),
             a64_bcond(base + 10 * 4, fb, 8),
             a64_ldrh(9, 19, 0x86),
-            a64_cmp_imm32(9, 30),
+            a64_cmp_imm32(9, 25),
             a64_bcond(base + 13 * 4, fb, 8),
             a64_movz32(0, 0xA00),
             a64_b(base + 15 * 4, done),
@@ -413,6 +456,29 @@ def build_lm_cave() -> tuple[bytes, dict]:
 
     off_comb1 = emit_comb(0x770, 0xC9838)
     off_comb2 = emit_comb(0x78C, 0xC9AA8)
+
+    # 2b. MPR-clip-info (hook at 0xca0e0 inside SetMediaProfileClipInfoParam: ldrh w0, [x26, #6] -> ret 0xca0e4)
+    # w1 already holds [x26, #4] (width) from 0xca0d8; [x22, #0x1d8] holds DefStruct::FrameRate (0=23.98p, 1=24p, 2=25p).
+    off_clipinfo = pc()
+    ci_chk = off_clipinfo + 7 * 4
+    ci_fb = off_clipinfo + 12 * 4
+    ci_done = off_clipinfo + 13 * 4
+    insns.extend([
+        bytes.fromhex("400f4079"),            # 0: ldrh w0, [x26, #6]
+        a64_cmp_imm32(1, 0xF00),              # 1: cmp w1, #0xf00
+        a64_bcond(off_clipinfo + 2 * 4, ci_done, 1),  # 2: b.ne done
+        a64_cmp_imm32(0, 0x870),              # 3: cmp w0, #0x870
+        a64_bcond(off_clipinfo + 4 * 4, ci_chk, 0),   # 4: b.eq chk
+        a64_cmp_imm32(0, 0xA00),              # 5: cmp w0, #0xa00
+        a64_bcond(off_clipinfo + 6 * 4, ci_done, 1),  # 6: b.ne done
+        a64_ldr32(9, 22, 0x1D8),              # 7 (chk): ldr w9, [x22, #0x1d8]
+        a64_cmp_imm32(9, 2),                  # 8: cmp w9, #2 (23.98p/24p/25p only; matches M19!)
+        a64_bcond(off_clipinfo + 9 * 4, ci_fb, 8),    # 9: b.hi fb
+        a64_movz32(0, 0xA00),                 # 10: mov w0, #0xa00
+        a64_b(off_clipinfo + 11 * 4, ci_done),# 11: b done
+        a64_movz32(0, 0x870),                 # 12 (fb): mov w0, #0x870
+        a64_b(off_clipinfo + 13 * 4, 0xCA0E4),# 13 (done): b 0xca0e4
+    ])
 
     # 3. MPR-sq-norm (hook at 0x109f20: ldrh w2, [x21, #0x138] -> normalize to 0 if [x21, #0x134] != 1)
     off_sqnorm = pc()
@@ -426,23 +492,6 @@ def build_lm_cave() -> tuple[bytes, dict]:
 
     # 4. MPR-l2-mp4 (hook at 0x207e08: strh w6, [x0, #0x40] -> ret 0x207e0c)
     off_l2mp4 = pc()
-    # 0: cmp w7, #0xf00
-    # 1: b.ne done
-    # 2: cmp w6, #0x870
-    # 3: b.eq chk
-    # 4: cmp w6, #0xa00
-    # 5: b.ne done
-    # 6 (chk): ldr w9, [x1, #0x18]    ; FramePerSec
-    # 7: cmp w9, #3
-    # 8: b.hi fb
-    # 9: ldr w9, [x1, #0x28]          ; normalized sq_capture_fps (0 outside S&Q!)
-    # 10: cmp w9, #30
-    # 11: b.hi fb
-    # 12: mov w6, #0xa00              ; 2560
-    # 13: b done
-    # 14 (fb): mov w6, #0x870         ; 2160
-    # 15 (done): strh w6, [x0, #0x40]
-    # 16: b 0x207e0c
     m_chk = off_l2mp4 + 6 * 4
     m_fb = off_l2mp4 + 14 * 4
     m_done = off_l2mp4 + 15 * 4
@@ -454,10 +503,10 @@ def build_lm_cave() -> tuple[bytes, dict]:
         a64_cmp_imm32(6, 0xA00),
         a64_bcond(off_l2mp4 + 5 * 4, m_done, 1),
         a64_ldr32(9, 1, 0x18),
-        a64_cmp_imm32(9, 3),
+        a64_cmp_imm32(9, 2),
         a64_bcond(off_l2mp4 + 8 * 4, m_fb, 8),
         a64_ldr32(9, 1, 0x28),
-        a64_cmp_imm32(9, 30),
+        a64_cmp_imm32(9, 25),
         a64_bcond(off_l2mp4 + 11 * 4, m_fb, 8),
         a64_movz32(6, 0xA00),
         a64_b(off_l2mp4 + 13 * 4, m_done),
@@ -469,33 +518,6 @@ def build_lm_cave() -> tuple[bytes, dict]:
     # 5. MPR-nrt-xml (post-SetVideoFrame hook at 0x238108 -> ret 0x238120)
     # Preserves FUN_00235628 (which already succeeded on stock 3840x2160) and <Device>/Gyroflow!
     off_nrt = pc()
-    # 0:  ldrh w0, [x20, #0x5e]      ; height
-    # 1:  mov w9, #1                 ; default b_aspectValid = 1
-    # 2:  cmp w0, #0x870             ; height == 2160?
-    # 3:  b.ne done
-    # 4:  ldrh w8, [x20, #0x5c]      ; width
-    # 5:  cmp w8, #0xf00             ; width == 3840?
-    # 6:  b.ne done
-    # 7:  ldr w10, [x20, #0x58]      ; formatFps_den
-    # 8:  cbz w10, done
-    # 9:  mov w11, #30
-    # 10: ldr w8, [x20, #0x54]       ; formatFps_num
-    # 11: umull x10, w10, w11        ; 30 * formatFps_den
-    # 12: cmp x8, x10                ; formatFps_num <= 30 * formatFps_den?
-    # 13: b.hi done
-    # 14: ldr w10, [x20, #0x50]      ; captureFps_den
-    # 15: cbz w10, set_og
-    # 16: ldr w8, [x20, #0x4c]       ; captureFps_num
-    # 17: umull x10, w10, w11        ; 30 * captureFps_den
-    # 18: cmp x8, x10                ; captureFps_num <= 30 * captureFps_den?
-    # 19: b.hi done
-    # 20 (set_og): mov w0, #0xa00    ; numOfVerticalLine = 2560
-    # 21: mov w9, #0                 ; b_aspectValid = 0
-    # 22 (done): strb wzr, [x29, #0x80]
-    # 23: str w0, [x29, #0x74]
-    # 24: strb wzr, [x29, #0xa8]
-    # 25: strb w9, [x29, #0x78]
-    # 26: b 0x238120
     n_setog = off_nrt + 20 * 4
     n_done = off_nrt + 22 * 4
     insns.extend([
@@ -508,7 +530,7 @@ def build_lm_cave() -> tuple[bytes, dict]:
         a64_bcond(off_nrt + 6 * 4, n_done, 1),# 6: b.ne done
         a64_ldr32(10, 20, 0x58),              # 7: ldr w10, [x20, #0x58]
         a64_cbz32(off_nrt + 8 * 4, n_done, 10), # 8: cbz w10, done
-        a64_movz32(11, 30),                   # 9: mov w11, #30
+        a64_movz32(11, 25),                   # 9: mov w11, #25 (23.98p/24p/25p only; matches M19!)
         a64_ldr32(8, 20, 0x54),               # 10: ldr w8, [x20, #0x54]
         a64_umull(10, 10, 11),                # 11: umull x10, w10, w11
         a64_cmp_reg64(8, 10),                 # 12: cmp x8, x10
@@ -529,9 +551,9 @@ def build_lm_cave() -> tuple[bytes, dict]:
     ])
 
     cave = b"".join(insns)
-    assert len(cave) == 85 * 4  # 340 bytes -> needs 15 ABS64 records (360 bytes: 0x67400..0x67568)
+    assert len(cave) == 99 * 4  # 396 bytes -> needs 17 ABS64 records (408 bytes: 0x67400..0x67598)
     dis = list(MD64.disasm(cave, LM_CAVE))
-    assert len(dis) == 85, f"decoded {len(dis)} != 85"
+    assert len(dis) == 99, f"decoded {len(dis)} != 99"
     for d in dis:
         assert d.mnemonic not in ("bl", "blr", "br", "ret", "svc", "msr", "mrs", "stp", "ldp"), d
         if d.mnemonic not in ("str", "strh", "strb", "b", "b.ne", "b.eq", "b.hi", "cbz", "cmp"):
@@ -541,6 +563,7 @@ def build_lm_cave() -> tuple[bytes, dict]:
     hooks = {
         "MPR-comb-1": (LM_HOOK_COMB1, a64_b(LM_HOOK_COMB1, off_comb1)),
         "MPR-comb-2": (LM_HOOK_COMB2, a64_b(LM_HOOK_COMB2, off_comb2)),
+        "MPR-clip-info": (LM_HOOK_CLIPINFO, a64_b(LM_HOOK_CLIPINFO, off_clipinfo)),
         "MPR-sq-norm": (LM_HOOK_SQNORM, a64_b(LM_HOOK_SQNORM, off_sqnorm)),
         "MPR-l2-mp4": (LM_HOOK_L2MP4, a64_b(LM_HOOK_L2MP4, off_l2mp4)),
         "MPR-nrt-xml": (LM_HOOK_NRT, a64_b(LM_HOOK_NRT, off_nrt)),
@@ -569,15 +592,17 @@ def gen_headers_and_json(cp: bytes, lm: bytes, lm_path: Path, out_dir: Path):
         assert (info & 0xFFFFFFFF) == 0x101 and add == 0, f"non-ABS64 at rec {k}"
 
     # Verify stock bytes in cpapp-b.bin
-    assert not any(cp[0xC0FD70 - CP_BASE : 0xC0FE80 - CP_BASE])
+    assert not any(cp[0xC0FD70 - CP_BASE : 0xC0FF20 - CP_BASE])
     assert cp[CP_HOOK_SIZE3 - CP_BASE : CP_HOOK_SIZE3 - CP_BASE + 4] == bytes.fromhex("46f2c440")
     assert cp[CP_HOOK_PICT - CP_BASE : CP_HOOK_PICT - CP_BASE + 4] == bytes.fromhex("4ff0090e")
     assert cp[CP_HOOK_HDMI - CP_BASE : CP_HOOK_HDMI - CP_BASE + 4] == bytes.fromhex("acf80000")
     assert cp[CP_HOOK_LCDFILL - CP_BASE : CP_HOOK_LCDFILL - CP_BASE + 4] == bytes.fromhex("08a050f8")
+    assert cp[CP_HOOK_50PMODE - CP_BASE : CP_HOOK_50PMODE - CP_BASE + 4] == bytes.fromhex("b8f1020f")
 
     # Verify stock bytes in libmpr.so
     assert lm[LM_HOOK_COMB1 : LM_HOOK_COMB1 + 4] == bytes.fromhex("600f4079")
     assert lm[LM_HOOK_COMB2 : LM_HOOK_COMB2 + 4] == bytes.fromhex("600f4079")
+    assert lm[LM_HOOK_CLIPINFO : LM_HOOK_CLIPINFO + 4] == bytes.fromhex("400f4079")
     assert lm[LM_HOOK_SQNORM : LM_HOOK_SQNORM + 4] == bytes.fromhex("a2724279")
     assert lm[LM_SITE_LVL_AVC : LM_SITE_LVL_AVC + 4] == bytes.fromhex("20040054")
     assert lm[LM_HOOK_L2MP4 : LM_HOOK_L2MP4 + 4] == bytes.fromhex("06800079")
@@ -592,12 +617,13 @@ def gen_headers_and_json(cp: bytes, lm: bytes, lm_path: Path, out_dir: Path):
         (va, cp[va - CP_BASE : va - CP_BASE + 4], new_b, f"COMMIT {name} (4B atomic)")
         for name, (va, new_b) in cp_hooks.items()
     ]
-    g_cp_cave = [0xC0FD70, 0xC0FE70]
+    g_cp_cave = [0xC0FD70, 0xC0FF00]
     g_cp_main = [
         0x4C7B10, 0x4C7B24,
         0x1F5E80, 0x1F5E94,
         0x1F5ECC, 0x1F5EE0,
         0x1F5C50, 0x1F5C64,
+        0x4B3D2C, 0x4B3D40,
     ]
     for g in g_cp_cave + g_cp_main:
         for a, *_ in rows_cp_cave + rows_cp_main:
@@ -620,7 +646,7 @@ def gen_headers_and_json(cp: bytes, lm: bytes, lm_path: Path, out_dir: Path):
         (out_dir / fname).write_text("\n".join(out + ["};"]) + "\n", encoding="ascii")
 
     write_words_h("expected_words_hfr_cp_cave.h", f"{NAME}_cp_cave", rows_cp_cave, g_cp_cave, "Step 1: dead Thumb-2 cave at 0xc0fd80.")
-    write_words_h("expected_words_hfr_cp_main.h", f"{NAME}_cp_main", rows_cp_main, g_cp_main, "Step 2: 4 atomic 4B-aligned branch commits.")
+    write_words_h("expected_words_hfr_cp_main.h", f"{NAME}_cp_main", rows_cp_main, g_cp_main, "Step 2: 5 atomic 4B-aligned branch commits.")
 
     # h15 probe + check header
     probe_code_pages = [
@@ -656,6 +682,8 @@ def gen_headers_and_json(cp: bytes, lm: bytes, lm_path: Path, out_dir: Path):
         (LM_HOOK_COMB1 + 4, 16, 0, lm[LM_HOOK_COMB1 + 4 : LM_HOOK_COMB1 + 20], b""),
         (LM_HOOK_COMB2 - 16, 16, 0, lm[LM_HOOK_COMB2 - 16 : LM_HOOK_COMB2], b""),
         (LM_HOOK_COMB2 + 4, 16, 0, lm[LM_HOOK_COMB2 + 4 : LM_HOOK_COMB2 + 20], b""),
+        (LM_HOOK_CLIPINFO - 16, 16, 0, lm[LM_HOOK_CLIPINFO - 16 : LM_HOOK_CLIPINFO], b""),
+        (LM_HOOK_CLIPINFO + 4, 16, 0, lm[LM_HOOK_CLIPINFO + 4 : LM_HOOK_CLIPINFO + 20], b""),
         (LM_HOOK_SQNORM - 16, 16, 0, lm[LM_HOOK_SQNORM - 16 : LM_HOOK_SQNORM], b""),
         (LM_HOOK_SQNORM + 4, 16, 0, lm[LM_HOOK_SQNORM + 4 : LM_HOOK_SQNORM + 20], b""),
         (LM_SITE_LVL_AVC - 16, 16, 0, lm[LM_SITE_LVL_AVC - 16 : LM_SITE_LVL_AVC], b""),
@@ -686,10 +714,11 @@ def gen_headers_and_json(cp: bytes, lm: bytes, lm_path: Path, out_dir: Path):
     ordered_hooks = [
         ("L2-lvl-avc", LM_SITE_LVL_AVC, bytes.fromhex("22040054"), "Long-GOP AVC level b.eq -> b.hs (h >= 2160)"),
         ("MPR-sq-norm", LM_HOOK_SQNORM, lm_hooks["MPR-sq-norm"][1], "Normalize RecAttributeParam+0x28 sq_capture_fps to 0 when is_sq != 1"),
-        ("MPR-comb-1", LM_HOOK_COMB1, lm_hooks["MPR-comb-1"][1], "g_videoParamComb height consumer 1 (FrameRate<=3 & sq_fps<=30 -> 2560 else 2160)"),
-        ("MPR-comb-2", LM_HOOK_COMB2, lm_hooks["MPR-comb-2"][1], "g_videoParamComb height consumer 2 (FrameRate<=3 & sq_fps<=30 -> 2560 else 2160)"),
-        ("MPR-l2-mp4", LM_HOOK_L2MP4, lm_hooks["MPR-l2-mp4"][1], "RecAttribute MP4 height (FramePerSec<=3 & norm sq_fps<=30 -> 2560 else 2160)"),
-        ("MPR-nrt-xml", LM_HOOK_NRT, lm_hooks["MPR-nrt-xml"][1], "NrtMetaWrapper::Init post-SetVideoFrame hook (formatFps<=30 & captureFps<=30 -> 2560/noasp)"),
+        ("MPR-comb-1", LM_HOOK_COMB1, lm_hooks["MPR-comb-1"][1], "g_videoParamComb height consumer 1 (FrameRate<=2 & sq_fps<=25 -> 2560 else 2160)"),
+        ("MPR-comb-2", LM_HOOK_COMB2, lm_hooks["MPR-comb-2"][1], "g_videoParamComb height consumer 2 (FrameRate<=2 & sq_fps<=25 -> 2560 else 2160)"),
+        ("MPR-clip-info", LM_HOOK_CLIPINFO, lm_hooks["MPR-clip-info"][1], "SetMediaProfileClipInfoParam height consumer (FrameRate<=2 -> 2560 else 2160)"),
+        ("MPR-l2-mp4", LM_HOOK_L2MP4, lm_hooks["MPR-l2-mp4"][1], "RecAttribute MP4 height (FramePerSec<=2 & norm sq_fps<=25 -> 2560 else 2160)"),
+        ("MPR-nrt-xml", LM_HOOK_NRT, lm_hooks["MPR-nrt-xml"][1], "NrtMetaWrapper::Init post-SetVideoFrame hook (formatFps<=25 & captureFps<=25 -> 2560/noasp)"),
     ]
     for hid, va, new_b, note in ordered_hooks:
         old_b = lm[va : va + 4]
@@ -785,7 +814,7 @@ def compile_libs(sen_path: Path, out_dir: Path) -> dict[str, Path]:
     )
     built["h15"] = h15
 
-    # h16/h17 (cpapp cave) and j16/j17 (cpapp 4 atomic branch commits)
+    # h16/h17 (cpapp cave) and j16/j17 (cpapp 5 atomic branch commits)
     for key, lvl, hdr in (
         ("h16", 16, "expected_words_hfr_cp_cave.h"),
         ("h17", 17, "expected_words_hfr_cp_cave.h"),
@@ -795,7 +824,7 @@ def compile_libs(sen_path: Path, out_dir: Path) -> dict[str, Path]:
         so = out_dir / f"libJit_zv_{key}.so"
         subprocess.run(
             base_flags + [
-                f"-DLEVEL={lvl}", f'-DWORDS_H="{hdr}"',
+                f"-DLEVEL={lvl}", f'-DWORDS_H="{out_dir / hdr}"',
                 "-I", str(out_dir), str(CT6 / "helper/readcheck.c"), str(sen_path), "-o", str(so),
             ],
             check=True, cwd=HERE, capture_output=True,
@@ -807,7 +836,7 @@ def compile_libs(sen_path: Path, out_dir: Path) -> dict[str, Path]:
         so = out_dir / f"libJit_zv_{key}.so"
         subprocess.run(
             base_flags + [
-                f"-DLEVEL={lvl}", f'-DPB_H="expected_pb_{NAME}.h"',
+                f"-DLEVEL={lvl}", f'-DPB_H="{out_dir / f"expected_pb_{NAME}.h"}"',
                 "-I", str(out_dir), str(CT6 / "helper/readcheck.c"), "-o", str(so),
             ],
             check=True, cwd=HERE, capture_output=True,
@@ -1128,10 +1157,15 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
     mu.mem_write(RET_TRAP, b"\x00\xbf\x00\xbf")
     n = 0
 
-    # 1. CP-size3
+    # 1. CP-size3 (with [r6,#0x88] FPS enum + live C-column map 0xdcdd50 / 0xdcdd60!)
     R6, SL = 0x3001000, 0x3002000
-    def run_size3(dm):
+    def set_cols(c820, c8c0):
+        mu.mem_write(CP_COL_820, struct.pack("<I", c820))
+        mu.mem_write(CP_COL_8C0, struct.pack("<I", c8c0))
+
+    def run_size3(dm, fps_enum=0):
         mu.mem_write(R6, struct.pack("<I", dm))
+        mu.mem_write(R6 + 0x88, struct.pack("<I", fps_enum))
         mu.mem_write(SL + 0x48, b"\x00\x00\x00\x00")
         mu.reg_write(A32.UC_ARM_REG_R6, R6)
         mu.reg_write(A32.UC_ARM_REG_R10, SL)
@@ -1145,14 +1179,42 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         assert mu.reg_read(A32.UC_ARM_REG_R7) == 0x77777777
         return struct.unpack("<HH", mu.mem_read(SL + 0x48, 4))
 
-    for dm, og in ((0x0820, True), (0x2820, True), (0x0AE0, False), (0x0B20, False), (0x0820, True),
-                   (0x08C0, True), (0x28C0, True), (0x0BC0, False), (0x08C0, True), (0x5000, False)):
+    # PAL 25p open-gate active (0xdcdd50=1, 0xdcdd60=11):
+    set_cols(1, 11)
+    for dm, fe, og in (
+        (0x0820, 0, True), (0x2820, 0, True),     # PAL 25p Std/Active -> 2560
+        (0x0820, 2, False), (0x2820, 2, False),   # Defense-in-depth: 50p/60p enum=2 -> 2160 even if dm=0x820!
+        (0x0820, 5, False), (0x0820, 6, False),   # Defense-in-depth: 100p/200p -> 2160
+        (0x0824, 2, False), (0x07E0, 5, False),   # 50p 0x0824 & 100p 0x07e0 -> 2160
+        (0x08C0, 3, False), (0x28C0, 3, False),   # 0x8c0 untouched (col=11) -> 2160
+        (0x0AE0, 5, False), (0x0B20, 0, False), (0x5000, 0, False),
+    ):
         want = (3840, 2160) if (expect_stock or not og) else (3840, 2560)
-        got = run_size3(dm)
-        assert got == want, f"CP-size3 dm={dm:#x}: got {got} != {want}"
+        got = run_size3(dm, fe)
+        assert got == want, f"CP-size3 PAL dm={dm:#x} fe={fe}: got {got} != {want}"
         n += 1
 
-    # 2. CP-pict-ratio & atomic CP-hdmi-pict
+    # NTSC 24p open-gate active (0xdcdd50=11, 0xdcdd60=1):
+    set_cols(11, 1)
+    for dm, fe, og in (
+        (0x08C0, 3, True), (0x28C0, 3, True),     # NTSC 23.98p Std/Active -> 2560
+        (0x08C0, 4, True),                        # Cinema 24p -> 2560
+        (0x0820, 0, False), (0x2820, 0, False),   # NTSC 29.97p (0x820 untouched col=11) -> 2160!
+        (0x0820, 2, False), (0x07E0, 5, False),   # NTSC 59.94p / 119.88p -> 2160!
+    ):
+        want = (3840, 2160) if (expect_stock or not og) else (3840, 2560)
+        got = run_size3(dm, fe)
+        assert got == want, f"CP-size3 NTSC dm={dm:#x} fe={fe}: got {got} != {want}"
+        n += 1
+
+    # Stock sensor tables (0xdcdd50=11, 0xdcdd60=11) -> EVERY mode stays 2160!
+    set_cols(11, 11)
+    for dm, fe in ((0x0820, 0), (0x2820, 0), (0x08C0, 3), (0x28C0, 3), (0x0824, 2), (0x07E0, 5)):
+        assert run_size3(dm, fe) == (3840, 2160), f"CP-size3 stock-cols dm={dm:#x}"
+        n += 1
+
+    # 2. CP-pict-ratio & atomic CP-hdmi-pict (both PAL and NTSC sensor states)
+    set_cols(1, 1)  # both patched to test full matrix, then also verify per-mode gating!
     def run_pict(dm, pw, ph, pt, pa, fm, f235=0):
         mu.mem_write(CP_IMAGER_DM, struct.pack("<H", dm))
         out_rect = 0x3003000
@@ -1174,6 +1236,8 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         (0x2820, 960, 640, 1, 2, 3, 0, (0, 0, 960, 640), (0, 50, 960, 540)),
         (0x08C0, 960, 640, 1, 2, 3, 0, (0, 0, 960, 640), (0, 50, 960, 540)),
         (0x28C0, 960, 640, 1, 2, 3, 0, (0, 0, 960, 640), (0, 50, 960, 540)),
+        (0x0824, 960, 640, 1, 2, 3, 0, (0, 50, 960, 540), (0, 50, 960, 540)),
+        (0x07E0, 960, 640, 1, 2, 3, 0, (0, 50, 960, 540), (0, 50, 960, 540)),
         (0x0AE0, 960, 640, 1, 2, 3, 0, (0, 50, 960, 540), (0, 50, 960, 540)),
         (0x0BC0, 960, 640, 1, 2, 3, 0, (0, 50, 960, 540), (0, 50, 960, 540)),
         (0x5000, 960, 640, 1, 2, 3, 0, (0, 50, 960, 540), (0, 50, 960, 540)),
@@ -1183,6 +1247,8 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         # HDMI 1920x1080 fit=0
         (0x0820, 1920, 1080, 2, 2, 0, 0, (150, 0, 1620, 1080), (0, 0, 1920, 1080)),
         (0x28C0, 1920, 1080, 2, 2, 0, 0, (150, 0, 1620, 1080), (0, 0, 1920, 1080)),
+        (0x0824, 1920, 1080, 2, 2, 0, 0, (0, 0, 1920, 1080), (0, 0, 1920, 1080)),
+        (0x07E0, 1920, 1080, 2, 2, 0, 0, (0, 0, 1920, 1080), (0, 0, 1920, 1080)),
         (0x0AE0, 1920, 1080, 2, 2, 0, 0, (0, 0, 1920, 1080), (0, 0, 1920, 1080)),
         (0x0BC0, 1920, 1080, 2, 2, 0, 0, (0, 0, 1920, 1080), (0, 0, 1920, 1080)),
         (0x5000, 1920, 1080, 2, 2, 0, 0, (0, 0, 1920, 1080), (0, 0, 1920, 1080)),
@@ -1197,7 +1263,14 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         assert got == want, f"CP-pict/hdmi dm={dm:#x} pt={pt} pa={pa} fm={fm} f235={f235}: got {got} != {want}"
         n += 1
 
+    # Verify NTSC-only column gating (0xdcdd50=11, 0xdcdd60=1): 0x0820 stays 16:9 on LCD & HDMI!
+    set_cols(11, 1)
+    assert run_pict(0x0820, 960, 640, 1, 2, 3, 0) == (0, 50, 960, 540)
+    assert run_pict(0x0820, 1920, 1080, 2, 2, 0, 0) == (0, 0, 1920, 1080)
+    n += 2
+
     # 3. CP-lcdfill
+    set_cols(1, 1)
     def run_lcdfill(dm, pt, pa):
         mu.mem_write(CP_IMAGER_DM, struct.pack("<H", dm))
         mu.reg_write(A32.UC_ARM_REG_R0, pt)
@@ -1212,6 +1285,8 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         (0x2820, 1, 2, 0, 3),
         (0x08C0, 1, 2, 0, 3),
         (0x28C0, 1, 2, 0, 3),
+        (0x0824, 1, 2, 3, 3),
+        (0x07E0, 1, 2, 3, 3),
         (0x0AE0, 1, 2, 3, 3),
         (0x0BC0, 1, 2, 3, 3),
         (0x5000, 1, 2, 3, 3),
@@ -1225,7 +1300,55 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         got = run_lcdfill(dm, pt, pa)
         assert got == want, f"CP-lcdfill dm={dm:#x} pt={pt} pa={pa}: got {got} != {want}"
         n += 1
+    set_cols(11, 1)
+    assert run_lcdfill(0x0820, 1, 2) == 3
+    n += 1
 
+    # 4. CP-50p-mode (0x4b3b70 4K 50p/60p drive-mode dispatch with real 39-mode table 0xdcc524!)
+    # Stub 0x96bce6 (returns non-zero Imager ptr) and 0x96be26 (checks real 39-mode table 0xdcc524!)
+    supported_modes = {struct.unpack_from("<I", cp_img, (0xDCC524 - CP_BASE) + 4 * i)[0] for i in range(39)}
+    assert 0x0824 in supported_modes and 0x0820 in supported_modes and 0x2820 in supported_modes
+    assert 0x0880 not in supported_modes and 0x2880 not in supported_modes
+
+    def hook_code_50p(uc, addr, _sz, _ud):
+        if addr == 0x96BCE6:
+            uc.reg_write(A32.UC_ARM_REG_R0, 0x17F21F4)
+            uc.reg_write(A32.UC_ARM_REG_PC, uc.reg_read(A32.UC_ARM_REG_LR))
+        elif addr == 0x96BE26:
+            dm = uc.reg_read(A32.UC_ARM_REG_R1)
+            uc.reg_write(A32.UC_ARM_REG_R0, 1 if dm in supported_modes else 0)
+            uc.reg_write(A32.UC_ARM_REG_PC, uc.reg_read(A32.UC_ARM_REG_LR))
+
+    hh = mu.hook_add(UC_HOOK_CODE, hook_code_50p, begin=0x96BCE6, end=0x96BE26)
+    def run_50p_dispatch(r5_aps, r4_size, r2_breath, r8_active):
+        mu.reg_write(A32.UC_ARM_REG_R0, r5_aps)
+        mu.reg_write(A32.UC_ARM_REG_R1, r4_size)
+        mu.reg_write(A32.UC_ARM_REG_R2, r2_breath)
+        mu.reg_write(A32.UC_ARM_REG_R3, r8_active)
+        mu.reg_write(A32.UC_ARM_REG_SP, 0x3010000)
+        mu.reg_write(A32.UC_ARM_REG_LR, RET_TRAP | 1)
+        mu.emu_start(0x4B3B70 | 1, RET_TRAP)
+        return mu.reg_read(A32.UC_ARM_REG_R0)
+
+    # PAL 25p open-gate active ([0xdcdd50]=1): 4K 50p/60p (Off/Std AND Active) MUST return 0x0824 (not 0x0820/0x2820)!
+    set_cols(1, 11)
+    for r8_act, stk_dm in ((0, 0x0820), (1, 0x0820), (2, 0x2820)):
+        got = run_50p_dispatch(0, 3, 0, r8_act)
+        want = stk_dm if expect_stock else 0x0824
+        assert got == want, f"CP-50p-mode PAL r8={r8_act}: got {got:#x} != {want:#x}"
+        n += 1
+    # Breathing Comp (r2=1) stays 0x0824 in both stock & applied:
+    assert run_50p_dispatch(0, 3, 1, 0) == 0x0824
+    n += 1
+    # NTSC 24p open-gate ([0xdcdd50]=11, [0xdcdd60]=1) & pure stock: 4K 59.94p stays 0x0820 / 0x2820 (0% crop!):
+    set_cols(11, 1)
+    assert run_50p_dispatch(0, 3, 0, 0) == 0x0820
+    assert run_50p_dispatch(0, 3, 0, 2) == 0x2820
+    n += 2
+    mu.hook_del(hh)
+
+    # Restore stock column bytes in emulator RAM
+    set_cols(11, 11)
     return n
 
 
@@ -1261,7 +1384,7 @@ def emulate_libmpr_behavior(lm_img: bytes) -> int:
         for row_h in (2160, 2560):
             for fe in range(12):
                 for sq_fps in (0, 24, 25, 30, 48, 50, 60, 100, 120):
-                    want = 2560 if (fe <= 3 and sq_fps <= 30) else 2160
+                    want = 2560 if (fe <= 2 and sq_fps <= 25) else 2160
                     got = run_comb(hva, rva, foff, 3840, row_h, fe, sq_fps)
                     assert got == want, f"comb@{hva:#x} row={row_h} fe={fe} sq={sq_fps}: got {got} != {want}"
                     n += 1
@@ -1269,6 +1392,30 @@ def emulate_libmpr_behavior(lm_img: bytes) -> int:
         assert run_comb(hva, rva, foff, 1920, 1080, 2, 0) == 1080
         assert run_comb(hva, rva, foff, 1920, 1080, 2, 100) == 1080
         n += 2
+
+    # 1b. MPR-clip-info (0xca0e0 inside SetMediaProfileClipInfoParam -> T_MPF_CLIP_INFO + 0x112)
+    def run_clipinfo(row_w, row_h, fps_enum):
+        x26, x19, x22 = 0x4001100, 0x4002100, 0x4003100
+        mu.mem_write(x26 + 4, struct.pack("<HH", row_w, row_h))
+        mu.mem_write(x22 + 0x1D8, struct.pack("<I", fps_enum))
+        mu.mem_write(x19 + 0x110, b"\xff" * 4)
+        mu.reg_write(X64(26), x26)
+        mu.reg_write(X64(19), x19)
+        mu.reg_write(X64(22), x22)
+        mu.reg_write(W64(1), row_w)
+        mu.reg_write(A64.UC_ARM64_REG_SP, 0x4030000)
+        mu.emu_start(LM_HOOK_CLIPINFO, 0xCA0EC)
+        return struct.unpack("<HH", mu.mem_read(x19 + 0x110, 4))
+
+    for row_h in (2160, 2560):
+        for fe in range(12):
+            want_h = 2560 if fe <= 2 else 2160
+            got = run_clipinfo(3840, row_h, fe)
+            assert got == (3840, want_h), f"clipinfo row={row_h} fe={fe}: got {got}"
+            n += 1
+    assert run_clipinfo(1920, 1080, 2) == (1920, 1080)
+    assert run_clipinfo(4096, 2160, 2) == (4096, 2160)
+    n += 2
 
     # 2. MPR-sq-norm (0x109f20) -> MPR-l2-mp4 (0x207d14..0x207e18) end-to-end!
     def run_sqnorm_and_l2mp4(vpc, fps_enum, is_sq, raw_cap_fps):
@@ -1308,14 +1455,14 @@ def emulate_libmpr_behavior(lm_img: bytes) -> int:
         for fe in range(12):
             # Normal mode with STALE default 60fps in [x21,#0x138] -> MUST NOT trigger S&Q fallback!
             w, h, fcc = run_sqnorm_and_l2mp4(vpc, fe, 0, 60)
-            want_h = 2560 if fe <= 3 else 2160
+            want_h = 2560 if fe <= 2 else 2160
             assert (w, h, fcc) == (3840, want_h, exp_fcc), f"normal stale60 vpc={vpc} fe={fe}: {(w,h,fcc)}"
             n += 1
         # S&Q cases into 24p (0), 25p (2), 29.97p (3), and 50p (5) containers
         for fe in (0, 2, 3, 5):
             for cap_fps in (1, 15, 24, 25, 30, 48, 50, 60, 100, 120):
                 w, h, fcc = run_sqnorm_and_l2mp4(vpc, fe, 1, cap_fps)
-                want_h = 2560 if (fe <= 3 and cap_fps <= 30) else 2160
+                want_h = 2560 if (fe <= 2 and cap_fps <= 25) else 2160
                 assert (w, h, fcc) == (3840, want_h, exp_fcc), f"S&Q vpc={vpc} fe={fe} cap={cap_fps}: {(w,h,fcc)}"
                 n += 1
     # FHD & DCI untouched
@@ -1380,7 +1527,7 @@ def emulate_libmpr_behavior(lm_img: bytes) -> int:
     for fe in range(12):
         fn, fd = get_fmt_fps(fe)
         got = run_nrt(3840, 2160, fn, fd, fn, fd)
-        want = (3840, 2560, 0) if fe <= 3 else (3840, 2160, 1)
+        want = (3840, 2560, 0) if fe <= 2 else (3840, 2160, 1)
         assert got == want, f"NRT normal fe={fe} ({fn}/{fd}): got {got} != {want}"
         n += 1
 
@@ -1393,7 +1540,7 @@ def emulate_libmpr_behavior(lm_img: bytes) -> int:
         fn, fd = get_fmt_fps(fe)
         for cap_label, cn, cd in sq_rationals:
             got = run_nrt(3840, 2160, fn, fd, cn, cd)
-            want = (3840, 2560, 0) if (fe <= 3 and cap_label <= 30) else (3840, 2160, 1)
+            want = (3840, 2560, 0) if (fe <= 2 and cap_label <= 25) else (3840, 2160, 1)
             assert got == want, f"NRT S&Q fe={fe} cap={cap_label}: got {got} != {want}"
             n += 1
 
@@ -1498,13 +1645,13 @@ def emulate_all(cp, lm, built, rows_cp_cave, rows_cp_main, g_cp_cave, g_cp_main,
             rect = struct.unpack("<HHHH", mu_chk.mem_read(0x3003000, 8))
             assert rect in ((0, 0, 1920, 1080), (150, 0, 1620, 1080))
 
-    # j16 apply (4 atomic 4-byte-aligned branch commits)
+    # j16 apply (5 atomic 4-byte-aligned branch commits)
     out, st = run_cp_write_elf(built["j16"], cp_ram)
-    assert "DONE: every site holds the target bytes (apply)" in out and len(st["writes"]) == 4, out
+    assert "DONE: every site holds the target bytes (apply)" in out and len(st["writes"]) == 5, out
     out_a, _ = run_h15_elf(built["h15"], cp_ram, extra_pages)
     assert "== level 15 verdict: APPLIED: all guards and sites target" in out_a, out_a
     n_cp = emulate_cpapp_behavior(bytes(cp_ram), expect_stock=False)
-    print(f"[4/12] j16 commit apply: 4 atomic 4B words written, h15 APPLIED, Thumb-2 suite {n_cp}/{n_cp} PASS")
+    print(f"[4/12] j16 commit apply: 5 atomic 4B words written, h15 APPLIED, Thumb-2 suite {n_cp}/{n_cp} PASS")
 
     # Idempotency (h16 + j16 -> 0 writes)
     out_h, st_h = run_cp_write_elf(built["h16"], cp_ram)
@@ -1515,7 +1662,7 @@ def emulate_all(cp, lm, built, rows_cp_cave, rows_cp_main, g_cp_cave, g_cp_main,
     # Putback (j17 FIRST -> h17 SECOND -> bit-exact stock!)
     cp_applied_snap = bytes(cp_ram)
     out, st = run_cp_write_elf(built["j17"], cp_ram)
-    assert "DONE: every site holds the target bytes (put back)" in out and len(st["writes"]) == 4, out
+    assert "DONE: every site holds the target bytes (put back)" in out and len(st["writes"]) == 5, out
     assert emulate_cpapp_behavior(bytes(cp_ram), expect_stock=True) == n_stk
     out, st = run_cp_write_elf(built["h17"], cp_ram)
     assert "DONE: every site holds the target bytes (put back)" in out and len(st["writes"]) == len(rows_cp_cave), out
@@ -1548,8 +1695,8 @@ def emulate_all(cp, lm, built, rows_cp_cave, rows_cp_main, g_cp_cave, g_cp_main,
     cp_rollbacks = 0
     for key, base_img, pts in (
         ("h16", cp, (1, len(rows_cp_cave) // 2, len(rows_cp_cave))),
-        ("j16", cp, (1, 2, 3, 4)),
-        ("j17", cp_applied_snap, (1, 2, 3, 4)),
+        ("j16", cp, (1, 2, 3, 4, 5)),
+        ("j17", cp_applied_snap, (1, 2, 3, 4, 5)),
         ("h17", cp_applied_snap, (1, len(rows_cp_cave) // 2, len(rows_cp_cave))),
     ):
         for k in pts:
@@ -1570,15 +1717,15 @@ def emulate_all(cp, lm, built, rows_cp_cave, rows_cp_main, g_cp_cave, g_cp_main,
     out, st = run_pb_elf(built["h37"], lm_mem)
     assert "DONE: every site holds the target bytes (apply)" in out and len(st["writes"]) == len(lm_sites), out
     write_vas = [w[0] for w in st["writes"]]
-    assert write_vas[-6:] == [LM_SITE_LVL_AVC, LM_HOOK_SQNORM, LM_HOOK_COMB1, LM_HOOK_COMB2, LM_HOOK_L2MP4, LM_HOOK_NRT], write_vas[-6:]
-    print(f"[9/12] h37 apply: {len(lm_sites)} sites written in strict atomic order (cave -> L2-lvl -> sq-norm -> comb/mp4/nrt)")
+    assert write_vas[-7:] == [LM_SITE_LVL_AVC, LM_HOOK_SQNORM, LM_HOOK_COMB1, LM_HOOK_COMB2, LM_HOOK_CLIPINFO, LM_HOOK_L2MP4, LM_HOOK_NRT], write_vas[-7:]
+    print(f"[9/12] h37 apply: {len(lm_sites)} sites written in strict atomic order (cave -> L2-lvl -> sq-norm -> comb/clip/mp4/nrt)")
 
     # h36 check on applied + FULL AArch64 behavioral suite on the ELF-patched libmpr.so!
     out, st = run_pb_elf(built["h36"], lm_mem)
     assert "== level 36 verdict: APPLIED:" in out and not st["writes"], out
     lm_full_patched = bytes(lm_mem) + lm[LM_LOAD0:]
     n_lm = emulate_libmpr_behavior(lm_full_patched)
-    print(f"[10/12] h36 APPLIED + Unicorn AArch64 full matrix (comb1/2 + sq-norm->l2-mp4 + NRT/Gyroflow + L2-lvl-avc): {n_lm}/{n_lm} PASS")
+    print(f"[10/12] h36 APPLIED + Unicorn AArch64 full matrix (comb1/2 + clip-info + sq-norm->l2-mp4 + NRT/Gyroflow + L2-lvl-avc): {n_lm}/{n_lm} PASS")
 
     # Idempotency + h38 putback (hooks restored FIRST in exact reverse order, cave LAST -> bit-exact stock!)
     out_id, st_id = run_pb_elf(built["h37"], lm_mem)
@@ -1587,7 +1734,7 @@ def emulate_all(cp, lm, built, rows_cp_cave, rows_cp_main, g_cp_cave, g_cp_main,
     out, st = run_pb_elf(built["h38"], lm_mem)
     assert "DONE: every site holds the target bytes (put back)" in out, out
     pb_vas = [w[0] for w in st["writes"]]
-    assert pb_vas[:6] == [LM_HOOK_NRT, LM_HOOK_L2MP4, LM_HOOK_COMB2, LM_HOOK_COMB1, LM_HOOK_SQNORM, LM_SITE_LVL_AVC], pb_vas[:6]
+    assert pb_vas[:7] == [LM_HOOK_NRT, LM_HOOK_L2MP4, LM_HOOK_CLIPINFO, LM_HOOK_COMB2, LM_HOOK_COMB1, LM_HOOK_SQNORM, LM_SITE_LVL_AVC], pb_vas[:7]
     assert bytes(lm_mem) == lm[:LM_LOAD0], "h38 putback not bit-exact stock!"
     out_r, _ = run_pb_elf(built["h36"], lm_mem)
     assert "== level 36 verdict: READY:" in out_r

@@ -698,10 +698,9 @@ def main():
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
     if a.what in ("hfr-probe", "hfr-check", "hfr-fallback", "hfr-fallback-putback"):
-        say("HFR 50p/60p/120p 16:9 AUTO-FALLBACK (hfr_fallback_zv_v2, contrib/zv-e1/hfr_fallback): OFFLINE-EMULATED ONLY (NOT YET RUN ON A CAMERA).")
-        say("  Run hfr-probe (h15, READ-ONLY, zero writes) first across 24p/25p/50p/60p/120p/stills/playback to verify live *(uint16_t*)0x17f2728.")
+        say("HFR 50p/60p/120p 16:9 AUTO-FALLBACK (hfr_fallback_zv_v3, contrib/zv-e1/hfr_fallback): OFFLINE-EMULATED ONLY (v3 50p fix NOT YET HARDWARE-TESTED).")
         say("  Replaces outsz2560 (L16), lcdfill (S16), xml3x2, and hdmi32v2; pair with an Active-aware ogsq step (e.g. X5) if using SteadyShot Active.")
-        say("  Put back (hfr-fallback-putback) restores libmpr.so (h38) and the 4 atomic cpapp hooks (j17) FIRST, then zeroes the cave (h17). Cold boot also restores stock.")
+        say("  Put back (hfr-fallback-putback) restores libmpr.so (h38) and the 5 atomic cpapp hooks (j17) FIRST, then zeroes the cave (h17). Cold boot also restores stock.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if "V17" in steps:

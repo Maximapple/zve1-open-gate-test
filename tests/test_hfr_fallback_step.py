@@ -40,10 +40,10 @@ class HfrFallbackStep(unittest.TestCase):
 
     def test_sources_and_emulation_log_present(self):
         base = ROOT / "contrib/zv-e1/hfr_fallback"
-        for name in ("build_hfr_fallback.py", "hfr_probe_check.c", "hfr_fallback_zv_v2.json", "emulation_result_hfr_fallback.txt", "README.md"):
+        for name in ("build_hfr_fallback.py", "hfr_probe_check.c", "hfr_fallback_zv_v3.json", "emulation_result_hfr_fallback.txt", "README.md"):
             self.assertTrue((base / name).is_file(), name)
         hdrs = ROOT / "windows/tools/camera_tests/CT6_memory_read_check/helper"
-        for name in ("expected_hfr_probe_check.h", "expected_words_hfr_cp_cave.h", "expected_words_hfr_cp_main.h", "expected_pb_hfr_fallback_zv_v2.h"):
+        for name in ("expected_hfr_probe_check.h", "expected_words_hfr_cp_cave.h", "expected_words_hfr_cp_main.h", "expected_pb_hfr_fallback_zv_v3.h"):
             self.assertTrue((hdrs / name).is_file(), name)
 
 
