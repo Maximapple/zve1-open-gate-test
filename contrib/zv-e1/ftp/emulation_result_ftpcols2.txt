@@ -1,0 +1,72 @@
+PASS  model: all 80 data entries equal the firmware file's bytes (differing: 0)
+PASS  design: 15 sites of 2 bytes
+PASS  apply: DONE, no forbidden system call, no fault 
+PASS  apply: the range equals stock with exactly the 15 words changed (bit exact, 1855488 bytes compared)
+PASS  apply: exactly 15 pwrite64 of 2 bytes to /proc/self/mem, at the sites, with the target bytes
+PASS  re-apply: NOTHING TO DO, no write, memory unchanged
+PASS  put back after apply: DONE, the range equals stock bit for bit
+PASS  put back: exactly 15 pwrite64, with the stock bytes
+PASS  put back at stock: NOTHING TO DO, no write
+PASS  result file already present: nothing written, nothing happens
+PASS  one site already at its target: the others are written, DONE, final range == applied state
+PASS  refusal: a one-bit change of any of 696 guarded plain bytes (leaf descriptor head and class words, the 14 condition objects' word arrays) writes nothing (696 refused)
+PASS  refusal: a one-bit change of any of 112 bytes of the 14 relocated pointer words writes nothing (112 refused)
+PASS  refusal: a site byte that makes the word neither stock nor target (30 cases) writes nothing (30 refused)
+PASS  refusal: a one-bit change of any of 112 code / constant guard bytes (ELF header, menu_item getter, menu list builder, class column function, descriptor validity function, class column map, FTP wrapper) writes nothing (112 refused)
+PASS  refusal: a one-bit change of any of the 32 av-cam.bin guard bytes writes nothing (32 refused)
+PASS  refusal: the relocated word at 0x558de40 set to zero
+PASS  refusal: the relocated word at 0x558de40 set to another address inside the image
+PASS  refusal: the relocated word at 0x558de40 set to outside the image
+PASS  refusal: the relocated word at 0x558de40 set to the file's addend without the load base
+PASS  put back: refused when a guarded byte differs
+PASS  refusal: the data mapping's file offset is not the site's file offset
+PASS  refusal: no readable data mapping of appFw.so
+PASS  refusal: appFw.so is not mapped in the process
+PASS  apply, write #1 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 2)
+PASS  apply, write #2 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 4)
+PASS  apply, write #3 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 6)
+PASS  apply, write #4 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 8)
+PASS  apply, write #5 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 10)
+PASS  apply, write #6 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 12)
+PASS  apply, write #7 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 14)
+PASS  apply, write #8 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 16)
+PASS  apply, write #9 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 18)
+PASS  apply, write #10 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 20)
+PASS  apply, write #11 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 22)
+PASS  apply, write #12 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 24)
+PASS  apply, write #13 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 26)
+PASS  apply, write #14 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 28)
+PASS  apply, write #15 fails: NOT DONE, every touched site put back, range == stock bit for bit (writes: 30)
+PASS  put back, write #1 fails: NOT DONE, range == applied state bit for bit (writes: 2)
+PASS  put back, write #2 fails: NOT DONE, range == applied state bit for bit (writes: 4)
+PASS  put back, write #3 fails: NOT DONE, range == applied state bit for bit (writes: 6)
+PASS  put back, write #4 fails: NOT DONE, range == applied state bit for bit (writes: 8)
+PASS  put back, write #5 fails: NOT DONE, range == applied state bit for bit (writes: 10)
+PASS  put back, write #6 fails: NOT DONE, range == applied state bit for bit (writes: 12)
+PASS  put back, write #7 fails: NOT DONE, range == applied state bit for bit (writes: 14)
+PASS  put back, write #8 fails: NOT DONE, range == applied state bit for bit (writes: 16)
+PASS  put back, write #9 fails: NOT DONE, range == applied state bit for bit (writes: 18)
+PASS  put back, write #10 fails: NOT DONE, range == applied state bit for bit (writes: 20)
+PASS  put back, write #11 fails: NOT DONE, range == applied state bit for bit (writes: 22)
+PASS  put back, write #12 fails: NOT DONE, range == applied state bit for bit (writes: 24)
+PASS  put back, write #13 fails: NOT DONE, range == applied state bit for bit (writes: 26)
+PASS  put back, write #14 fails: NOT DONE, range == applied state bit for bit (writes: 28)
+PASS  put back, write #15 fails: NOT DONE, range == applied state bit for bit (writes: 30)
+PASS  apply, write #1 is accepted but not seen: NOT DONE, range == stock (writes: 2)
+PASS  apply, write #2 is accepted but not seen: NOT DONE, range == stock (writes: 4)
+PASS  apply, write #3 is accepted but not seen: NOT DONE, range == stock (writes: 6)
+PASS  apply, write #4 is accepted but not seen: NOT DONE, range == stock (writes: 8)
+PASS  apply, write #5 is accepted but not seen: NOT DONE, range == stock (writes: 10)
+PASS  apply, write #6 is accepted but not seen: NOT DONE, range == stock (writes: 12)
+PASS  apply, write #7 is accepted but not seen: NOT DONE, range == stock (writes: 14)
+PASS  apply, write #8 is accepted but not seen: NOT DONE, range == stock (writes: 16)
+PASS  apply, write #9 is accepted but not seen: NOT DONE, range == stock (writes: 18)
+PASS  apply, write #10 is accepted but not seen: NOT DONE, range == stock (writes: 20)
+PASS  apply, write #11 is accepted but not seen: NOT DONE, range == stock (writes: 22)
+PASS  apply, write #12 is accepted but not seen: NOT DONE, range == stock (writes: 24)
+PASS  apply, write #13 is accepted but not seen: NOT DONE, range == stock (writes: 26)
+PASS  apply, write #14 is accepted but not seen: NOT DONE, range == stock (writes: 28)
+PASS  apply, write #15 is accepted but not seen: NOT DONE, range == stock (writes: 30)
+PASS  every pwrite64 of apply and put back lies on one of the sites
+
+70 checks passed, 0 failed

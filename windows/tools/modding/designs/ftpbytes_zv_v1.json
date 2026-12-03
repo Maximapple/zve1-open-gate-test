@@ -1,0 +1,292 @@
+{
+ "design": "ftpbytes_zv_v1",
+ "generated_by": "gen_ftpbytes_zv.py",
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "rows": [
+  {
+   "name": "item 0x270",
+   "byte": "0x7e4c8e4",
+   "function": "0x1ceb72c",
+   "getter": "0x28b1f40"
+  },
+  {
+   "name": "item 0x270 choice 0 (option 2638)",
+   "byte": "0x7e4c8e5",
+   "function": "0x1ceb79c",
+   "getter": "0x28b1f40"
+  },
+  {
+   "name": "item 0x270 choice 1 (option 2639)",
+   "byte": "0x7e4c8e6",
+   "function": "0x1ceb764",
+   "getter": "0x28b1f40"
+  },
+  {
+   "name": "item 0x272",
+   "byte": "0x7e4c92c",
+   "function": "0x1ced16c",
+   "getter": "0x28b1f90"
+  },
+  {
+   "name": "item 0x276",
+   "byte": "0x7e4c94c",
+   "function": "0x1ceb4c4",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x276 choice 0 (option 2645)",
+   "byte": "0x7e4c94d",
+   "function": "0x1ceb6bc",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x276 choice 1 (option 2646)",
+   "byte": "0x7e4c94e",
+   "function": "0x1ceb684",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x276 choice 2 (option 2647)",
+   "byte": "0x7e4c94f",
+   "function": "0x1ceb64c",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x276 choice 3 (option 2648)",
+   "byte": "0x7e4c950",
+   "function": "0x1ceb614",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x276 choice 4 (option 2649)",
+   "byte": "0x7e4c951",
+   "function": "0x1ceb5dc",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x276 choice 5 (option 2650)",
+   "byte": "0x7e4c952",
+   "function": "0x1ceb5a4",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x276 choice 6 (option 2651)",
+   "byte": "0x7e4c953",
+   "function": "0x1ceb56c",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x276 choice 7 (option 2652)",
+   "byte": "0x7e4c954",
+   "function": "0x1ceb534",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x276 choice 8 (option 2653)",
+   "byte": "0x7e4c955",
+   "function": "0x1ceb4fc",
+   "getter": "0x28b1fb8"
+  },
+  {
+   "name": "item 0x27f",
+   "byte": "0x7e4c994",
+   "function": "0x1ceb25c",
+   "getter": "0x28b2008"
+  },
+  {
+   "name": "item 0x27f choice 0 (option 2657)",
+   "byte": "0x7e4c995",
+   "function": "0x1ceb2cc",
+   "getter": "0x28b2008"
+  },
+  {
+   "name": "item 0x27f choice 1 (option 2658)",
+   "byte": "0x7e4c996",
+   "function": "0x1ceb294",
+   "getter": "0x28b2008"
+  },
+  {
+   "name": "item 0x281",
+   "byte": "0x7e4c9d4",
+   "function": "0x1ceaf4c",
+   "getter": "0x28b2058"
+  },
+  {
+   "name": "item 0x281 choice 0 (option 2661)",
+   "byte": "0x7e4c9d5",
+   "function": "0x1ceaff4",
+   "getter": "0x28b2058"
+  },
+  {
+   "name": "item 0x281 choice 1 (option 2662)",
+   "byte": "0x7e4c9d6",
+   "function": "0x1ceafbc",
+   "getter": "0x28b2058"
+  },
+  {
+   "name": "item 0x281 choice 2 (option 2663)",
+   "byte": "0x7e4c9d7",
+   "function": "0x1ceaf84",
+   "getter": "0x28b2058"
+  },
+  {
+   "name": "item 0x282",
+   "byte": "0x7e4c9f4",
+   "function": "0x1ceae6c",
+   "getter": "0x28b2080"
+  },
+  {
+   "name": "item 0x282 choice 0 (option 2664)",
+   "byte": "0x7e4c9f5",
+   "function": "0x1ceaedc",
+   "getter": "0x28b2080"
+  },
+  {
+   "name": "item 0x282 choice 1 (option 2665)",
+   "byte": "0x7e4c9f6",
+   "function": "0x1ceaea4",
+   "getter": "0x28b2080"
+  },
+  {
+   "name": "item 0x283",
+   "byte": "0x7e4ca14",
+   "function": "0x1cead8c",
+   "getter": "0x28b20a8"
+  },
+  {
+   "name": "item 0x283 choice 0 (option 2666)",
+   "byte": "0x7e4ca15",
+   "function": "0x1ceadfc",
+   "getter": "0x28b20a8"
+  },
+  {
+   "name": "item 0x283 choice 1 (option 2667)",
+   "byte": "0x7e4ca16",
+   "function": "0x1ceadc4",
+   "getter": "0x28b20a8"
+  },
+  {
+   "name": "item 0x284",
+   "byte": "0x7e4ca34",
+   "function": "0x1ceac74",
+   "getter": "0x28b20d0"
+  },
+  {
+   "name": "item 0x284 choice 0 (option 2668)",
+   "byte": "0x7e4ca35",
+   "function": "0x1cead1c",
+   "getter": "0x28b20d0"
+  },
+  {
+   "name": "item 0x284 choice 1 (option 2669)",
+   "byte": "0x7e4ca36",
+   "function": "0x1ceace4",
+   "getter": "0x28b20d0"
+  },
+  {
+   "name": "item 0x284 choice 2 (option 2670)",
+   "byte": "0x7e4ca37",
+   "function": "0x1ceacac",
+   "getter": "0x28b20d0"
+  },
+  {
+   "name": "item 0x285",
+   "byte": "0x7e4ca54",
+   "function": "0x1ceab94",
+   "getter": "0x28b20f8"
+  },
+  {
+   "name": "item 0x285 choice 0 (option 2671)",
+   "byte": "0x7e4ca55",
+   "function": "0x1ceac04",
+   "getter": "0x28b20f8"
+  },
+  {
+   "name": "item 0x285 choice 1 (option 2672)",
+   "byte": "0x7e4ca56",
+   "function": "0x1ceabcc",
+   "getter": "0x28b20f8"
+  },
+  {
+   "name": "item 0x286",
+   "byte": "0x7e4ca74",
+   "function": "0x1ceaab4",
+   "getter": "0x28b2120"
+  },
+  {
+   "name": "item 0x286 choice 0 (option 2673)",
+   "byte": "0x7e4ca75",
+   "function": "0x1ceab24",
+   "getter": "0x28b2120"
+  },
+  {
+   "name": "item 0x286 choice 1 (option 2674)",
+   "byte": "0x7e4ca76",
+   "function": "0x1ceaaec",
+   "getter": "0x28b2120"
+  }
+ ],
+ "skipped": [
+  [
+   "item 0x271",
+   "0x7e4c904",
+   "left out (held by real rules)"
+  ],
+  [
+   "item 0x271 choice 0 (option 2640)",
+   "0x7e4c905",
+   "left out (held by real rules)"
+  ],
+  [
+   "item 0x271 choice 1 (option 2641)",
+   "0x7e4c906",
+   "left out (held by real rules)"
+  ],
+  [
+   "item 0x271 choice 2 (option 2642)",
+   "0x7e4c907",
+   "left out (held by real rules)"
+  ],
+  [
+   "item 0x271 choice 3 (option 2643)",
+   "0x7e4c907",
+   "left out (held by real rules)"
+  ],
+  [
+   "item 0x271 choice 4 (option 2644)",
+   "0x7e4c908",
+   "left out (held by real rules)"
+  ],
+  [
+   "item 0x273",
+   "0x7e4c92c",
+   "shared byte"
+  ],
+  [
+   "item 0x277",
+   "0x7e4c974",
+   "live byte 0"
+  ],
+  [
+   "item 0x278 (+0xb0)",
+   "0x821dd08",
+   "live byte None"
+  ],
+  [
+   "item 0x27e (+0xb0)",
+   "0x821dd0d",
+   "live byte None"
+  ],
+  [
+   "item 0x280",
+   "0x7e4c9b4",
+   "live byte 0"
+  ]
+ ],
+ "not_checked": [
+  "that FTP works end to end: the settings UI was usable on one PAL ZV-E1 (2.02) with Wi-Fi Connect on, no transfer to a server was tested",
+  "that the page then looks enabled"
+ ]
+}

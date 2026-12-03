@@ -237,6 +237,20 @@
     "clear-temporal-nr-setting"
    ],
    "text": "For a camera that ever had noise reduction off from a kit before 1.0 (or from the phone app): that step switched temporal noise reduction off with a byte the camera SAVES, so taking the battery out does not undo it. This writes the camera's own 0 only if the byte reads 1 (V17). Then follow the saving steps it prints. Emulated only."
+  },
+  {
+   "name": "Wi-Fi FTP Transfer UI (v2, Backup-clamped)",
+   "args": [
+    "ftp"
+   ],
+   "text": "Apply the hardened Wi-Fi-only FTP Transfer settings UI in one USB session (f36/f37 ftpbkclamp first, then o19 ftpinhibit4, g19 ftpbytes, X19 ftpsub, n19/s19 ftp2). Turn Wi-Fi Connect ON in Network first. Verified on one PAL ZV-E1 2.02 (2026-12-03): clean apply with zero SD-mount crash, FTP Function ungreyed and toggled ON cleanly, battery pull while ON boots clean stock with no stuck FTP! icon, and clean reverse putback. End-to-end FTP/FTPES/SFTP upload and Auto FTP Transfer while recording not yet hardware-tested."
+  },
+  {
+   "name": "Put back Wi-Fi FTP Transfer UI",
+   "args": [
+    "ftp-putback"
+   ],
+   "text": "Put the Wi-Fi FTP Transfer UI stack back to stock in reverse order (s20, n20, X20, g20, o20, f38 last). Turn FTP Function Off in the menu first."
   }
  ],
  "boxes": [

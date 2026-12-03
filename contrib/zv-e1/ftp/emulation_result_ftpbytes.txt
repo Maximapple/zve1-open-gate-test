@@ -1,0 +1,15 @@
+PASS  design: 37 single-byte sites, all kind 4
+PASS  model: every site's stock byte (1) equals the live state, its target is 0
+PASS  apply: DONE, no forbidden call, no fault 
+PASS  apply: range equals live range with exactly the 37 bytes cleared (bit exact, 4046848 bytes)
+PASS  apply: exactly one 1-byte pwrite64 per site
+PASS  re-apply: NOTHING TO DO
+PASS  put back: DONE, range back to the live range bit for bit
+PASS  put back at start state: NOTHING TO DO
+PASS  refusal: 133 cases (a cell holding neither 0 nor 1; every code guard byte flipped) all refused, no write, memory unchanged []
+PASS  refusal: anonymous mapping read-only
+PASS  refusal: no anonymous mapping
+PASS  rollback: 148 cases (every write fails or is accepted but not seen, apply and put back) all end NOT DONE with the range back to its start []
+PASS  every write lies on a site
+
+13 passed, 0 failed

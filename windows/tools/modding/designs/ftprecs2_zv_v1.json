@@ -1,0 +1,380 @@
+{
+ "design": "ftprecs2_zv_v1",
+ "title": "ZV-E1 2.02: class-column flag of column 13 for leaf 0x558de20 (recs), copied from column 6",
+ "generated_by": "gen_pageunhide_zv.py",
+ "library": "appFw.so",
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "build": "zve1_202",
+ "mechanism": "readcheck.c levels 19 / 20 with MP_LD",
+ "class_column": {
+  "column": 13,
+  "copied_from_column": 6,
+  "leaf_descriptor": "0x558de20",
+  "mode": "recs"
+ },
+ "code_guards": [
+  {
+   "va": "0x0",
+   "len": 16,
+   "stock": "7f454c46020101030000000000000000"
+  },
+  {
+   "va": "0x19149ac",
+   "len": 16,
+   "stock": "40eb01f0018084b9e0e200b000603991"
+  },
+  {
+   "va": "0x1ca1788",
+   "len": 16,
+   "stock": "fd7bbfa9fd03009187ccf19702040051"
+  },
+  {
+   "va": "0x1cae51c",
+   "len": 16,
+   "stock": "fd7baca9fd030091f35301a9f30300aa"
+  },
+  {
+   "va": "0x1cb4798",
+   "len": 16,
+   "stock": "fd7bbea9fd030091f30b00f9f30300aa"
+  },
+  {
+   "va": "0x1d6c0a0",
+   "len": 16,
+   "stock": "6d592d94f70300aa70592d94020440f9"
+  },
+  {
+   "va": "0x3a64bc0",
+   "len": 16,
+   "stock": "11100f0e0d0c0b0a0908071212121212"
+  }
+ ],
+ "not_checked": [
+  "that FTP works end to end: the settings UI was usable on one PAL ZV-E1 (2.02) with Wi-Fi Connect on, no transfer to a server was tested",
+  "against a live dump (the library checks the live bytes before writing)"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5528e3e",
+   "va": "0x5538e3e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55914c0 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5528ef6",
+   "va": "0x5538ef6",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55914c0 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5528fae",
+   "va": "0x5538fae",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55914c0 record 2"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5529066",
+   "va": "0x5539066",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55914c0 record 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x552911e",
+   "va": "0x553911e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55914c0 record 4"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x55291d6",
+   "va": "0x55391d6",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55914c0 record 5"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x552928e",
+   "va": "0x553928e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55914c0 record 6"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5529346",
+   "va": "0x5539346",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55914c0 record 7"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x55293fe",
+   "va": "0x55393fe",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55914c0 record 8"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x551b7d6",
+   "va": "0x552b7d6",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x559aff8 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x551b88e",
+   "va": "0x552b88e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x559aff8 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5528cce",
+   "va": "0x5538cce",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55a4bd0 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5528d86",
+   "va": "0x5538d86",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55a4bd0 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5544306",
+   "va": "0x5554306",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55ac968 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x55443be",
+   "va": "0x55543be",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55ac968 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x556f616",
+   "va": "0x557f616",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55af408 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x556f6ce",
+   "va": "0x557f6ce",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55af408 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x556f786",
+   "va": "0x557f786",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55af408 record 2"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x556933e",
+   "va": "0x557933e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55b4d88 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x55693f6",
+   "va": "0x55793f6",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55b4d88 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x55694ae",
+   "va": "0x55794ae",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55b4d88 record 2"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x554a846",
+   "va": "0x555a846",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55b7538 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x554a8fe",
+   "va": "0x555a8fe",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55b7538 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x554a9b6",
+   "va": "0x555a9b6",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55b75f8 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x554aa6e",
+   "va": "0x555aa6e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55b75f8 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x55367ce",
+   "va": "0x55467ce",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55b9ec8 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5536886",
+   "va": "0x5546886",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55b9ec8 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x559c26e",
+   "va": "0x55ac26e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55bd140 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x559c326",
+   "va": "0x55ac326",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55bd140 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5569116",
+   "va": "0x5579116",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55bd800 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x55691ce",
+   "va": "0x55791ce",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55bd800 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5569286",
+   "va": "0x5579286",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x55bd800 record 2"
+  }
+ ]
+}

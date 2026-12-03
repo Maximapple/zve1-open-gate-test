@@ -1,0 +1,152 @@
+{
+ "design": "ftpbkclamp_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "FTP Backup-only clamp: flash Backup_write of FTP_FUNCTION (0x02cf03e0) and AUTO_FTP_TRANSFER (0x02cf03e8) with low byte 0x00 (ON) is stored as 0x01 (OFF); caller buffers and live RAM state are never written; 0 bytes of BSS RAM; composes cleanly with bkclamp3 in either order",
+ "source": "own design",
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "hooks": [
+  "0x2f13244",
+  "0x2f13df4",
+  "0x2f24ebc",
+  "0x2faa4ec",
+  "0x2faa860",
+  "0x3479228"
+ ],
+ "ram": [],
+ "window": [
+  "0x17d4208",
+  "0x17d4268"
+ ],
+ "bkids": [
+  "0x2cf03e0",
+  "0x2cf03e8"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4208",
+   "va": "0x17d4208",
+   "old": "88bf22050000000001010000cb010000",
+   "new": "0f7c8052ef59a0720e781c12df010f6b",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4218",
+   "va": "0x17d4218",
+   "old": "000000000000000058c1220500000000",
+   "new": "a1000054810000b42e0040394e000035",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4228",
+   "va": "0x17d4228",
+   "old": "01010000cb0100000000000000000000",
+   "new": "81010010209472140f7c8052ef59a072",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4238",
+   "va": "0x17d4238",
+   "old": "28c322050000000001010000cb010000",
+   "new": "8e781c12df010f6b81000054bf1c0072",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4248",
+   "va": "0x17d4248",
+   "old": "0000000000000000f8c4220500000000",
+   "new": "41000054a50040b2a41703a9f6937214",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4258",
+   "va": "0x17d4258",
+   "old": "01010000cb0100000000000000000000",
+   "new": "01000000000000000000000000000000",
+   "code": true,
+   "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x2f13244",
+   "va": "0x2f13244",
+   "old": "1a981594",
+   "new": "f103a397",
+   "code": true,
+   "note": "hook_ftpbkclamp_wrapper_caller_0x2f13244"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x2f13df4",
+   "va": "0x2f13df4",
+   "old": "2e951594",
+   "new": "0501a397",
+   "code": true,
+   "note": "hook_ftpbkclamp_wrapper_caller_0x2f13df4"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x2f24ebc",
+   "va": "0x2f24ebc",
+   "old": "fc501594",
+   "new": "d3bca297",
+   "code": true,
+   "note": "hook_ftpbkclamp_wrapper_caller_0x2f24ebc"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x2faa4ec",
+   "va": "0x2faa4ec",
+   "old": "703b1394",
+   "new": "47a7a097",
+   "code": true,
+   "note": "hook_ftpbkclamp_wrapper_caller_0x2faa4ec"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x2faa860",
+   "va": "0x2faa860",
+   "old": "933a1394",
+   "new": "6aa6a097",
+   "code": true,
+   "note": "hook_ftpbkclamp_wrapper_caller_0x2faa860"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x3479228",
+   "va": "0x3479228",
+   "old": "a41703a9",
+   "new": "026c8d17",
+   "code": true,
+   "note": "hook_ftpbkclamp_backup_thread_stp"
+  }
+ ],
+ "not_checked": [
+  "on a camera"
+ ]
+}

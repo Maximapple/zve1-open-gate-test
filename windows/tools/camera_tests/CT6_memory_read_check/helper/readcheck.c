@@ -1928,6 +1928,49 @@ __attribute__((noinline)) static int mp_ld_mapped(u64 at, u64 len, u64 foff_want
     sys_close((int)fd);
     return found && perms[0] == 'r' && foff == foff_want;
 }
+
+/* kind 4 (ftpinhibit4_zv_v1 / ftpbytes_zv_v1): a site in the anonymous read-write mapping that directly follows MP_LIB's own read-write mapping (its .bss: the file has no bytes there,
+ * so there is no file offset to check). Accepted only if one mapping is readable and writable, private, anonymous (no path, offset 0), holds the whole site, and starts where a read-write
+ * mapping of MP_LIB ends. */
+static int mp_ld_anon_line(const char *s, u64 n, u64 at, u64 len, u64 *lib_rw_end)
+{
+    static const char want[] = "/" MP_LIB;
+    u64 w = sizeof want - 1, a, b, off;
+    const char *p = s;
+    char perms[8];
+    int lib = 1;
+    if (!mp_hex(&p, &a) || *p++ != '-' || !mp_hex(&p, &b) || *p++ != ' ') return 0;
+    for (int k = 0; k < 4; k++) { if (!*p) return 0; perms[k] = *p++; }
+    perms[4] = 0;
+    if (*p++ != ' ' || !mp_hex(&p, &off)) return 0;
+    if (n < w) lib = 0;
+    else for (u64 k = 0; k < w; k++) if (s[n - w + k] != want[k]) lib = 0;
+    if (lib) { if (perms[0] == 'r' && perms[1] == 'w') *lib_rw_end = b; return 0; }
+    for (u64 k = 0; k < n; k++) if (s[k] == '/' || s[k] == '[') return 0;                 /* it has a path or a name: not anonymous */
+    return perms[0] == 'r' && perms[1] == 'w' && perms[3] == 'p' && off == 0 && *lib_rw_end && a == *lib_rw_end && b > a && at >= a && at < b && len <= b - at;
+}
+
+__attribute__((noinline)) static int mp_ld_anon(u64 at, u64 len)
+{
+    static u8 buf[4096];
+    static char line[512];
+    u64 n = 0, lib_rw_end = 0; int found = 0, over = 0;
+    i64 fd = sys_open(TEST_ROOT "/proc/self/maps", F_RDONLY, 0);
+    if (fd < 0) return 0;
+    for (;;) {
+        i64 r = sys_read((int)fd, buf, sizeof buf);
+        if (r <= 0) break;
+        for (i64 i = 0; i < r; i++) {
+            char c = (char)buf[i];
+            if (c != '\n') { if (n + 1 < sizeof line) line[n++] = c; else over = 1; continue; }
+            line[n] = 0;
+            if (!over && mp_ld_anon_line(line, n, at, len, &lib_rw_end)) found = 1;
+            n = 0; over = 0;
+        }
+    }
+    sys_close((int)fd);
+    return found;
+}
 #endif
 
 #if LEVEL == 18
@@ -2596,12 +2639,28 @@ static int mp_pass1(const char *tag, const struct mp_site *t, u64 n, u8 *todo, c
 }
 
 #ifdef MP_LD
+/* kind 2 (ftpsub / ftpcols2 / ftprecs2): a pointer word that the loader relocated. In memory it holds the library's load base plus the addend, and the file
+ * holds that addend: `stock` carries the addend (8 bytes, little endian). The word is read only inside a mapping mp_ld_mapped has accepted. */
+__attribute__((noinline)) static int mp_ld_reloc_ok(u64 base, const struct mp_site *e)
+{
+    const volatile u8 *w = (const volatile u8 *)(base + e->off);
+    u64 live = 0, addend = 0;
+    for (int k = 7; k >= 0; k--) { live = (live << 8) | w[k]; addend = (addend << 8) | e->stock[k]; }
+    return live == base + addend;
+}
+
 __attribute__((noinline)) static int mp_ld_pass1(u64 base, u32 *n_todo)
 {
     const struct mp_site *e = mp_ld;                     /* stepped as a pointer: no table stride is kept in a register across the checks */
     for (u64 i = 0; i < sizeof mp_ld / sizeof mp_ld[0]; i++, e++) {
         mp_do_ld[i] = 0;
-        if (e->len > 16 || !mp_ld_mapped(base + e->off, e->len, mp_ld_foff[i])) return mp_refuse("ld", e, "is not in a readable mapping of " MP_LIB " at its file offset");
+        if (e->kind == 4) {
+            if (e->len > 16 || !mp_ld_anon(base + e->off, e->len)) return mp_refuse("ld", e, "is not in the anonymous read-write mapping that follows the data mapping of " MP_LIB);
+        } else if (e->len > 16 || !mp_ld_mapped(base + e->off, e->len, mp_ld_foff[i])) return mp_refuse("ld", e, "is not in a readable mapping of " MP_LIB " at its file offset");
+        if (e->kind == 2) {
+            if (e->len != 8 || !mp_ld_reloc_ok(base, e)) return mp_refuse("ld", e, "is not the load base plus the file's pointer value");
+            continue;
+        }
         if (!mp_pass1("ld", e, 1, &mp_do_ld[i], (const volatile u8 *)(base + e->off), e->off, e->len, -1, n_todo)) return 0;
     }
     return 1;

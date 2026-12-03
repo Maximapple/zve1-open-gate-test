@@ -1,0 +1,21 @@
+PASS  design: 12 sites (6 cave chunks + 6 hooks) all hold stock bytes in the simulated process
+PASS  check at stock (f36): READY, nothing written, no forbidden call
+PASS  apply (f37): DONE, 12 writes
+PASS  apply (f37): cave chunks written first (in order), 6 hooks last
+PASS  apply (f37): memory equals stock with exactly the design's bytes across 5 pages (bit exact)
+PASS  check after apply (f36): APPLIED
+PASS  re-apply (f37): NOTHING TO DO, nothing written
+PASS  put back (f38): DONE, 12 writes
+PASS  put back (f38): 6 hooks restored first, then 6 cave chunks, in reverse order
+PASS  put back (f38): memory equals stock again (bit exact)
+PASS  put back at stock (f38): NOTHING TO DO
+PASS  refusal (1-bit flip): 63 cases (all 12 sites + all 9 guards) refused, nothing written, memory unchanged []
+PASS  rollback: 48 cases (every write fails or unseen, apply and put back) all end NOT DONE with memory back to start []
+PASS  live appFw.so Backup clamp at base 0x0 (solo): 38/38 checks passed
+PASS  live appFw.so Backup clamp at base 0x7f80000000 (solo): 38/38 checks passed
+PASS  live appFw.so Backup clamp at base 0x5555000000 (solo): 38/38 checks passed
+PASS  live appFw.so Backup clamp at base 0x0 (co-resident with bkclamp3): 40/40 checks passed
+PASS  live appFw.so Backup clamp at base 0x7f80000000 (co-resident with bkclamp3): 40/40 checks passed
+PASS  live appFw.so Backup clamp at base 0x5555000000 (co-resident with bkclamp3): 40/40 checks passed
+
+19 passed, 0 failed

@@ -1,0 +1,29 @@
+PASS  design: 42 sites of 4 bytes, all kind 4 (anonymous .bss words)
+PASS  design: rule-held ID 23097 (0x7e0e4f4) and unrelated ID 16620 (0x7e07fc0) excluded
+PASS  model: every site's stock bytes equal the live dump, its target is the live counter minus 1
+PASS  simulated memory holds the live counters before any library runs
+PASS  apply: DONE, no forbidden system call, no fault 
+PASS  apply: the range equals the live range with exactly the 42 counters minus 1 (bit exact, 110592 bytes compared)
+PASS  apply: exactly one pwrite64 of 4 bytes per site, at the sites, with the new values
+PASS  apply: no write outside the sites
+PASS  re-apply: NOTHING TO DO, no write
+PASS  put back after apply: DONE, the range equals the live range bit for bit
+PASS  put back: exactly one pwrite64 per site, with the old values
+PASS  put back at live state: NOTHING TO DO, no write
+PASS  result file already present: nothing written
+PASS  one counter already at its target: the others are written, DONE
+PASS  refusal: 164 cases (a counter that holds neither value: 2 per site; every byte of the 80 code guards flipped) are all refused with no write and the memory unchanged []
+PASS  refusal: the anonymous mapping is read-only
+PASS  refusal: the anonymous mapping is shared
+PASS  refusal: the mapping has a name
+PASS  refusal: the mapping has a path
+PASS  refusal: the mapping has a file offset
+PASS  refusal: a gap between the data mapping and the anonymous mapping
+PASS  refusal: the anonymous mapping ends before the sites
+PASS  refusal: no anonymous mapping follows
+PASS  refusal: the data mapping of appFw.so is read-only
+PASS  refusal: appFw.so is not mapped in the process
+PASS  rollback: 168 cases (apply and put back, every write fails or is accepted but not seen): every run ends NOT DONE with the range back to its start bit for bit []
+PASS  every pwrite64 of apply and put back lies on a site
+
+27 passed, 0 failed
