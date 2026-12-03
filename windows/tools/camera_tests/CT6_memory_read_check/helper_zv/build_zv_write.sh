@@ -110,5 +110,10 @@ for P in "V nrvoff" "Y nrsoff" "U lim28off" "Z nrslim28off"; do
     "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$2_zv_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_zv_$1$L.so"
   done
 done
+# Levels 29/30: in-camera 3:2 playback fix (avdec32_zv_v2: 10 code words across 6 pages + 4 data guards of av-cam.bin,
+# including native 3:2 get_aspect_ratio fix for 3840x2560), with the instruction-cache handling of readcheck.c levels 29 and 30. Optional (P29 / P30).
+for L in 29 30; do
+  "${CC[@]}" -DLEVEL=$L '-DAD_H="expected_ad_avdec32_zv_v2.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_P$L.so"
+done
 cd "$H"
-for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 W16 W17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
+for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 W16 W17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20 P29 P30; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done

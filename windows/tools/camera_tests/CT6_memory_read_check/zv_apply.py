@@ -135,6 +135,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
+         # in-camera 3:2 playback fix for 3840x2560 10-bit clips (avdec32_zv_v2; hardware-verified on one PAL ZV-E1 2.02 on 2026-12-03)
+         "playback": ("P29",), "playback-putback": ("P30",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
@@ -166,6 +168,7 @@ CLEAR_BURST_LINES = [
 BURST_SAVE_LINES = save_lines("burst interval", "T17", "burst80_putback", "another saved block")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
+PLAYBACK_STATES = ("playback", "playback-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -538,7 +541,7 @@ def one_session_apply(what, plan, applying, new_state):
         say("STOPPED at step %d (%s): %s." % (n, k, res.get("one_session_stop") or "see the lines above"))
         say("The %d step(s) before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
             % (written, "applied" if applying else "put back"))
-        if new_state:
+        if new_state and what in APPLIES:
             say("(To undo the steps that passed without a cold boot: zv_apply.py %s; a step with nothing to undo says NOTHING TO DO.)" % APPLIES[what])
         if k in ("L5", "H5", "B5") and text == "NOTHING WRITTEN":
             say("The sensor step wrote nothing. One cause: the camera is set to PAL (Setup, NTSC/PAL Selector). Its 4K is 25p (drive mode 0x820), not")
@@ -572,6 +575,8 @@ def main():
     ap.add_argument("--screen", action="store_true", help="accepted and ignored: the screen steps are part of apply and putback now")
     ap.add_argument("--hevc", action="store_true", help="with an open-gate apply or put back: also the HEVC step (H19 / H20: the menu entry XAVC S 4K 25p 100M 4:2:0 8-bit records HEVC 4:2:0 10-bit; "
                                                         "it ran on a PAL camera with the default state) in the same session. Put back an apply made with --hevc with --hevc")
+    ap.add_argument("--playback", action="store_true", help="with an open-gate apply or put back: also the in-camera 3:2 playback fix (P29 / P30, avdec32_zv_v2: 3840x2560 10-bit playback at native 3:2; "
+                                                            "verified on one PAL ZV-E1 2.02 on 2026-12-03) in the same session. Put back an apply made with --playback with --playback")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
@@ -593,11 +598,13 @@ def main():
     state = a.what in APPLIES or a.what in APPLIES.values()          # an open-gate state or its put back (not the screen steps alone)
     if a.hevc and not state:
         raise SystemExit("--hevc goes with an open-gate apply or its put back (hevc25 / hevc25-putback are the HEVC step on its own). Nothing was sent.")
-    if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES:
+    if a.playback and not state:
+        raise SystemExit("--playback goes with an open-gate apply or its put back (playback / playback-putback are the playback step on its own). Nothing was sent.")
+    if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES + PLAYBACK_STATES:
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
-    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES:
+    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES + PLAYBACK_STATES:
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
@@ -609,6 +616,8 @@ def main():
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
+    if a.playback:                                   # independent of every encoder step (code pages in av-cam.bin outside ogfile's sites)
+        steps = steps + ("P29",) if a.what in APPLIES else ("P30",) + steps
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
     if a.si:
@@ -622,14 +631,14 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "playback", "dsqmenu", "nr-off")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
         extra_nr = nr_steps(applying, a.nr_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
     closing = a.what in APPLIES or a.what == "screen"
-    new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
+    new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.what in PLAYBACK_STATES or a.hevc or a.playback
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
     pal = a.what.endswith("pal25")
     fps = "25p (25.00p)" if a.what.endswith("pal25") else "24p (23.98p)"
@@ -694,6 +703,11 @@ def main():
         say("  2.25:1, 2.39:1, 2.55:1 and 1.33x / 1.5x / 1.6x / 1.7x vertical), and the choices worked in stills and in video. Not yet tried on a camera: a custom key assigned to it, the put back, NTSC.")
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
+    if a.what in PLAYBACK_STATES or a.playback:
+        say("IN-CAMERA 3:2 PLAYBACK FIX (P29 / P30, avdec32_zv_v2): verified on one PAL ZV-E1 2.02 (2026-12-03: P29 apply/re-apply, smooth 3:2 rear-LCD playback of a 3840x2560 clip, P30 putback/re-putback, stock check READY).")
+        say("  Changes 10 instructions across 6 code pages of av-cam.bin in memory (10-bit 5/4 EBC YC output in 4K 0x369/0x488 pools +")
+        say("  get_aspect_ratio 3840x2560 -> 1 for native 3:2 on the 3:2 rear LCD and 3:2 pillarbox on 16:9 HDMI) with 4 decode-table data guards.")
+        say("  Not yet hardware-tested: NTSC 24p/30p clips, HEVC 4:2:0/4:2:2 3:2 clips, HDMI playback output. For 3840x2560 clips only (4224x2816 clips remain unsupported). Cold boot (battery out 10 s) or playback-putback restores stock.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if "V17" in steps:
@@ -703,7 +717,7 @@ def main():
         if not new_state and a.what not in NR_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
-        if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
+        if with_screen and a.what not in ("hevc25", "burst80", "playback") + NR_STATES:
             say("If screen steps of an earlier kit are still in the camera's memory: pull the battery first.")
     elif a.what not in NR_STATES + (CLEAR_NRV,):
         say("It has to follow an apply of this kit.")
@@ -713,7 +727,7 @@ def main():
         say("(One exception: the camera keeps the temporal noise reduction switch, whatever you do with the battery. See above.)")
     if "T17" in steps:
         say("(One exception: the camera may keep an 80 ms interval that a kit before 1.1 wrote. See above.)")
-    if a.what in APPLIES or a.what in ("hevc25", "burst80"):
+    if a.what in APPLIES or a.what in ("hevc25", "burst80", "playback"):
         say("Before you go on: shooting mode stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
@@ -754,7 +768,7 @@ def main():
                 raise SystemExit(1)
             say("STOPPED at step %d (%s): %s" % (n, k, "the session did not finish" if rc or which != k or not f else "outcome " + f["outcome"]))
             say("Steps before it are %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
-            if new_state:
+            if new_state and a.what in APPLIES:
                 say("(To undo the steps that passed without a cold boot: zv_apply.py %s; a step with nothing to undo says NOTHING TO DO.)" % APPLIES[a.what])
             say("If the camera restarted by itself: plug USB in and run dump_info BEFORE you switch it off or take the battery out. Either can clear the camera's log.")
             say("Please send the newest folders in camera_private.")
@@ -790,7 +804,12 @@ def main():
     if a.what == "nr-off":
         for line in RESTARTED:
             say(line)
-    if applying and a.what not in NR_STATES:
+    if a.what == "playback":
+        say("In-camera 3:2 playback fix (P29, avdec32_zv_v2) applied.")
+        say("Unplug USB to play back 3840x2560 3:2 clips on the rear LCD (HDMI playback not yet hardware-tested). Put back with playback-putback or battery out for 10 seconds.")
+    if a.playback and applying:
+        say("In-camera 3:2 playback fix (P29, avdec32_zv_v2) is also applied.")
+    if applying and a.what not in NR_STATES + PLAYBACK_STATES:
         in_place = None
         if not movie:
             say(">>> Unplug USB. Then switch to MOVIE mode (Still/Movie/S&Q button; it does nothing while USB is connected).")

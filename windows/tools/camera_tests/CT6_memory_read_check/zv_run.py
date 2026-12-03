@@ -149,6 +149,10 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # In-camera 3:2 playback fix for 3840x2560 10-bit clips (avdec32_zv_v2: 10 code words across 6 pages + 4 data guards of av-cam.bin).
+    # Verified on one PAL ZV-E1 2.02 (2026-12-03): P29 DONE, re-apply NOTHING TO DO, smooth 3:2 rear-LCD playback of a 3840x2560 clip, P30 DONE, re-putback NOTHING TO DO, check VERDICT READY.
+    "P29": ("libJit_zv_P29.so", "091102f0f6bc6ef76db491b44f7329806b2ec64ee8c1d557e19aabedb628d39d", "apply in-camera 3:2 playback fix avdec32_zv_v2 (10 code words across 6 pages + 4 data guards of av-cam.bin: 10-bit 5/4 EBC YC in 4K pools + get_aspect_ratio 3840x2560 -> 1)"),
+    "P30": ("libJit_zv_P30.so", "57548f9cae8b3037c110a4c2c2e922cb58ac131e512452f82aabc9239a47d35e", "put back in-camera 3:2 playback fix avdec32_zv_v2"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})

@@ -1,0 +1,152 @@
+{
+ "design": "avdec32_zv_v2",
+ "build": "zve1_202",
+ "camera": "ZV-E1 (firmware 2.02)",
+ "kind": "avcam_code_data_multipage",
+ "ported_from": {
+  "design": "avdec32_fx3_v2",
+  "build": "fx3_702",
+  "source": "ArcaneLantern/fx3-open-gate-test PR #12 & PR #22"
+ },
+ "title": "In-camera playback of 3840 x 2560 10-bit clips at native 3:2 aspect ratio: 10-bit 5/4 EBC YC output in 4K 0x369/0x488 pools + get_aspect_ratio 3840x2560 -> 1 (3:2) (stock ZV-E1 already has 8K 0x47c/0x47e decode channel and 7690x4320 row 0)",
+ "status": "Hardware-verified on one PAL ZV-E1 2.02 (2026-12-03): P29 apply (DONE), re-apply (NOTHING TO DO), smooth in-camera 3:2 rear-LCD playback of a 3840x2560 clip with zero glitches/freezes, P30 putback (DONE), re-putback (NOTHING TO DO), and stock preflight check (VERDICT READY). Also emulated offline in Unicorn ARM64 (compiled P29/P30 ELFs + all 6 patched av-cam.bin code pages + all 10 sites + data guards) and ARMv7-Thumb (cpapp-b.bin fit_mode/pic_ratio). Not yet hardware-tested: NTSC 24p/30p clips, HEVC 4:2:0/4:2:2 3:2 clips, HDMI playback output; 4224x2816 clips remain unsupported by 4K pools.",
+ "artifact": "av-cam.bin",
+ "artifact_sha256": "36b49addab28db7010966b2ac2b89b75a0c99e8a8fa0e33c331f2733d15eb455",
+ "kernel_va_base": "0xffffffc001000000",
+ "avcam_phys": "0x401000000",
+ "already_stock_in_zve1_202": {
+  "note": "Unlike FX3 7.02, stock ZV-E1 2.02 av-cam.bin already ships with the 8K decode channel (0x47c/0x47e) and 7690x4320 decode size table row 0 enabled (matching A7 IV), so FX3's 4 alloc1/2 code sites (page 0x218000) and 1 decode-table data site (0xbf8e70) require zero writes on ZV-E1. The decode table at 0xbee2d8..0xbee314 is kept as runtime data_guards.",
+  "alloc1_id_off": "0x213b88",
+  "alloc1_log_off": "0x213b94",
+  "alloc1_pool_id": "0x47c",
+  "alloc2_id_off": "0x213c04",
+  "alloc2_log_off": "0x213c10",
+  "alloc2_pool_id": "0x47e",
+  "decode_table_row0_off": "0xbee2d8",
+  "decode_table_row0_bytes": "0a1ee010"
+ },
+ "code_pages": [
+  "0x1c4000",
+  "0x215000",
+  "0x233000",
+  "0x236000",
+  "0x238000",
+  "0x23a000"
+ ],
+ "code_sites": [
+  {
+   "file_off": "0x1c4264",
+   "kernel_address": "0xffffffc0011c4264",
+   "old": "49515911",
+   "new": "49015e11",
+   "asm_old": "add w9, w10, #1620, lsl #12",
+   "asm_new": "add w9, w10, #1920, lsl #12",
+   "what": "vdt_flow_pcie_read_image.cpp: raise 4K->8K YC cutoff from 4096*2160 (8,847,360) to 10,076,160 so 3840x2560 uses 0x488 (4 units x 13.27 MB on ZV-E1 Main) instead of starved 0x489 (1 unit)"
+  },
+  {
+   "file_off": "0x2153a0",
+   "kernel_address": "0xffffffc0012153a0",
+   "old": "e80b1f32",
+   "new": "a8018052",
+   "asm_old": "orr w8, wzr, #0xe",
+   "asm_new": "mov w8, #0xd",
+   "what": "imola_common_api_dec_handler.cpp: 10-bit OutputFormat 14 (6/4 = 14.06 MiB) -> 13 (5/4 EBC = 12,288,000 B = 11.72 MiB <= 13,271,040 B in 0x369/0x488); 8-bit OutputFormat 10 (0x215360) untouched"
+  },
+  {
+   "file_off": "0x23307c",
+   "kernel_address": "0xffffffc00123307c",
+   "old": "e9525911",
+   "new": "e9025e11",
+   "asm_old": "add w9, w23, #1620, lsl #12",
+   "asm_new": "add w9, w23, #1920, lsl #12",
+   "what": "imola_dec_state.cpp extent query: raise 4K->8K cutoff from 8,847,361 to 10,076,161 so 3840x2560 uses 0x369 (4 Main + 8 Coproc = 12 units x 13.27 MB) instead of starved 0x498 (1 Main + 3 Coproc)"
+  },
+  {
+   "file_off": "0x233140",
+   "kernel_address": "0xffffffc001233140",
+   "old": "e9525911",
+   "new": "e9025e11",
+   "asm_old": "add w9, w23, #1620, lsl #12",
+   "asm_new": "add w9, w23, #1920, lsl #12",
+   "what": "imola_dec_state.cpp extent log: matching 4K->8K cutoff -> 10,076,161"
+  },
+  {
+   "file_off": "0x2334c8",
+   "kernel_address": "0xffffffc0012334c8",
+   "old": "4a515911",
+   "new": "4a015e11",
+   "asm_old": "add w10, w10, #1620, lsl #12",
+   "asm_new": "add w10, w10, #1920, lsl #12",
+   "what": "imola_dec_state.cpp yc_unit_type helper (0x23349c): matching 4K->8K cutoff -> 10,076,161"
+  },
+  {
+   "file_off": "0x2369ac",
+   "kernel_address": "0xffffffc0012369ac",
+   "old": "09535911",
+   "new": "09035e11",
+   "asm_old": "add w9, w24, #1620, lsl #12",
+   "asm_new": "add w9, w24, #1920, lsl #12",
+   "what": "imola_dec_state.cpp live yc_unit_type: matching 4K->8K cutoff -> 10,076,161 (0x369, max_bufs=15)"
+  },
+  {
+   "file_off": "0x238754",
+   "kernel_address": "0xffffffc001238754",
+   "old": "e00317aa",
+   "new": "17000014",
+   "asm_old": "mov x0, x23",
+   "asm_new": "b 0x2387b0",
+   "what": "imola_dec_state.cpp PLAY_PROPERTY_NOTIFY: 10-bit sets ycCompress = 5 (5/4, handled natively by table 0x322490) matching OutputFormat 13; 8-bit stays ycCompress = 6"
+  },
+  {
+   "file_off": "0x23aad8",
+   "kernel_address": "0xffffffc00123aad8",
+   "old": "081c8252",
+   "new": "08408152",
+   "asm_old": "mov w8, #0x10e0",
+   "asm_new": "mov w8, #0xa00",
+   "what": "imola_dec_state::get_aspect_ratio (0x23aaa8): repurpose unused 4,320-row (8K) check to 2,560 rows (0x10e0 -> 0xa00)"
+  },
+  {
+   "file_off": "0x23aae8",
+   "kernel_address": "0xffffffc00123aae8",
+   "old": "e90f1732",
+   "new": "09e08152",
+   "asm_old": "mov w9, #0x1e00",
+   "asm_new": "mov w9, #0xf00",
+   "what": "imola_dec_state::get_aspect_ratio (0x23aaa8): repurpose 7,680-column check to 3,840 columns (0x1e00 -> 0xf00)"
+  },
+  {
+   "file_off": "0x23aaf4",
+   "kernel_address": "0xffffffc00123aaf4",
+   "old": "e9031f32",
+   "new": "29008052",
+   "asm_old": "mov w9, #2",
+   "asm_new": "mov w9, #1",
+   "what": "imola_dec_state::get_aspect_ratio (0x23aaa8): return native 3:2 aspect code 1 (was 2 = 16:9; stock returns 6 = unsupported) so VDF renders true 3:2 fill on ZV-E1 3:2 LCD and true 3:2 pillarbox on 16:9 HDMI independently of S16"
+  }
+ ],
+ "data_page": "0xbee000",
+ "data_sites": [],
+ "data_guards": [
+  {
+   "file_off": "0xbee2d8",
+   "bytes": "0a1ee010010200000200000003000708",
+   "what": "decode size table row 0 (bytes 0..15): already 7690x4320 (0a1ee010) in stock ZV-E1 2.02"
+  },
+  {
+   "file_off": "0xbee2e8",
+   "bytes": "01000000001070080102000002000000",
+   "what": "decode size table row 0 tail + row 1 (4096x2160)"
+  },
+  {
+   "file_off": "0xbee2f8",
+   "bytes": "03000703010000008007400401020000",
+   "what": "decode size table row 1 tail + row 2 (1920x1088)"
+  },
+  {
+   "file_off": "0xbee308",
+   "bytes": "020000000300070301000000",
+   "what": "decode size table row 2 tail"
+  }
+ ]
+}

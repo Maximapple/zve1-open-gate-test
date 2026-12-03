@@ -237,6 +237,20 @@
     "clear-temporal-nr-setting"
    ],
    "text": "For a camera that ever had noise reduction off from a kit before 1.0 (or from the phone app): that step switched temporal noise reduction off with a byte the camera SAVES, so taking the battery out does not undo it. This writes the camera's own 0 only if the byte reads 1 (V17). Then follow the saving steps it prints. Emulated only."
+  },
+  {
+   "name": "In-camera 3:2 playback fix (3840 x 2560)",
+   "args": [
+    "playback"
+   ],
+   "text": "Apply in-camera 3:2 playback fix (P29, avdec32_zv_v2: 10-bit 5/4 EBC YC output in 4K pools + native 3:2 get_aspect_ratio for 3840x2560 clips). Verified on one PAL ZV-E1 2.02 (2026-12-03): smooth 3:2 rear-LCD playback of a 3840x2560 clip, clean re-apply and P30 putback. NTSC 24p/30p, HEVC 4:2:0/4:2:2 3:2 clips, and HDMI playback not yet hardware-tested; 4224x2816 clips remain unsupported. Independent of the open-gate states (or combine via --playback)."
+  },
+  {
+   "name": "Put back in-camera 3:2 playback fix",
+   "args": [
+    "playback-putback"
+   ],
+   "text": "Put the in-camera 3:2 playback fix (P30, avdec32_zv_v2) back to stock."
   }
  ],
  "boxes": [
@@ -287,11 +301,20 @@
    ],
    "default": false,
    "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
+  },
+  {
+   "name": "Add in-camera 3:2 playback fix",
+   "args": [
+    "--playback"
+   ],
+   "default": false,
+   "text": "With an open-gate apply or put back: also the in-camera 3:2 playback fix (P29/P30, avdec32_zv_v2; verified on one PAL ZV-E1 2.02 for 3840x2560 rear-LCD playback) in the same session. Put back an apply made with it with it ticked."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
+  "--playback",
   "--nr-off",
   "--nrs-off",
   "--lim28-off"

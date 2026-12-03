@@ -301,6 +301,64 @@ def mp_appfw_header(name="lcdcycle_zv_v1"):
     return {"sites": len(sites), "hooks": len(hooks), "guards": len(g_lib), "mapped": hex(mapped), "cave": hex(cave0)}
 
 
+def ad_header(name="avdec32_zv_v2"):
+    """Multi-page av-cam.bin code/data design (levels 29/30 with AD_NPAGES): embeds every touched 4 KB code page verbatim."""
+    d = json.loads((DES / f"{name}.json").read_text(encoding="utf8"))
+    av = (EX / "nflasha3/av-cam.bin").read_bytes()
+    assert d["build"] == "zve1_202" and d["artifact_sha256"] == hashlib.sha256(av).hexdigest()
+    code_pages = [int(p, 16) for p in d["code_pages"]]
+    data_page = int(d["data_page"], 16)
+    kva = int(d["kernel_va_base"], 16)
+    assert code_pages == sorted(set(code_pages)) and all((p & 0xFFF) == 0 for p in code_pages)
+    assert (data_page & 0xFFF) == 0 and data_page not in code_pages
+    sites_by_page = {p: [] for p in code_pages}
+    for s in d["code_sites"]:
+        off, old_b, new_b = int(s["file_off"], 16), bytes.fromhex(s["old"]), bytes.fromhex(s["new"])
+        assert len(old_b) == len(new_b) == 4 and old_b != new_b and (off & 3) == 0 and av[off:off + 4] == old_b
+        sites_by_page[off & ~0xFFF].append((off, old_b, new_b))
+    code_rows, cpage_rows = [], []
+    for p in code_pages:
+        slist = sorted(sites_by_page[p], key=lambda x: x[0])
+        assert slist and all(a[0] + 4 <= b[0] for a, b in zip(slist, slist[1:]))
+        cpage_rows.append((p, len(code_rows), len(slist)))
+        code_rows.extend(slist)
+    data_rows = []
+    for s in d["data_sites"]:
+        off, old_b, new_b = int(s["file_off"], 16), bytes.fromhex(s["old"]), bytes.fromhex(s["new"])
+        assert len(old_b) == len(new_b) == 4 and old_b != new_b and (off & 3) == 0 and av[off:off + 4] == old_b
+        data_rows.append((off, 4, 1, old_b, new_b))
+    for g in d["data_guards"]:
+        off, gb = int(g["file_off"], 16), bytes.fromhex(g["bytes"])
+        assert 1 <= len(gb) <= 16 and data_page <= off and off + len(gb) <= data_page + 0x1000 and av[off:off + len(gb)] == gb
+        data_rows.append((off, len(gb), 0, gb, b""))
+    data_rows.sort(key=lambda x: x[0])
+    assert all(a[0] + a[1] <= b[0] for a, b in zip(data_rows, data_rows[1:]))
+    h16 = lambda b: hx(b.ljust(16, b"\0"))
+    out = [HEAD % name,
+           "/* av-cam.bin %s... (2.02): %d code sites across %d pages, %d data sites, %d data guards. */" % (
+               d["artifact_sha256"][:16], len(code_rows), len(code_pages), len(d["data_sites"]), len(d["data_guards"])),
+           '#define AD_DESIGN "%s"' % name,
+           "#define AD_KVA 0x%xUL" % kva, "#define AD_DATA_PAGE 0x%xUL" % data_page,
+           "#define AD_ALIGN 0x200000UL", "#define AD_NPAGES %dU" % len(code_pages), "",
+           "struct ad_cpage { u64 page; u32 start; u32 count; };",
+           "static const struct ad_cpage ad_cpages[AD_NPAGES] = {"]
+    out += ["    { 0x%x, %d, %d }," % (p, st, cnt) for p, st, cnt in cpage_rows]
+    out += ["};", "", "struct ad_site { u32 off; u8 len; u8 kind; u8 stock[16]; u8 changed[16]; };",
+            "static const struct ad_site ad_code[] = {"]
+    out += ["    { 0x%x, 4, 1, { %s }, { %s } }," % (off, h16(o), h16(n)) for off, o, n in code_rows]
+    out += ["};", "static const struct ad_site ad_data[] = {"]
+    out += ["    { 0x%x, %d, %d, { %s }, { %s } }," % (off, ln, k, h16(o), h16(n)) for off, ln, k, o, n in data_rows]
+    out += ["};", "static const u8 ad_code_files[AD_NPAGES][4096] = {"]
+    for p in code_pages:
+        blob = av[p:p + 4096]
+        out.append("    {")
+        out += ["        " + hx(blob[k:k + 16]) + "," for k in range(0, 4096, 16)]
+        out.append("    },")
+    out.append("};")
+    (OUT / f"expected_ad_{name}.h").write_text("\n".join(out) + "\n", encoding="utf8", newline="\n")
+    return len(code_pages), len(code_rows), len(d["data_sites"]), len(d["data_guards"])
+
+
 if __name__ == "__main__":
     print("dmm header dmmwb_zv_v1", dmm_header())
     print("sites header ogsq_zv_v2", sites_header("ogsq_zv_v2"))
@@ -316,3 +374,4 @@ if __name__ == "__main__":
         print("   mp header %s:" % n, mp_header(n))
     for n in ("nrvoff_zv_v1", "nrsoff_zv_v1", "lim28off_zv_v1", "nrslim28off_zv_v1"):
         print("   words header, NR %s:" % n, words_header(n))
+    print("   ad header, playback avdec32_zv_v2:", ad_header("avdec32_zv_v2"))
