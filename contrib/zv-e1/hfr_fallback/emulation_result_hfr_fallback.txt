@@ -1,10 +1,10 @@
 [1/12] h15 probe_17f2728 on stock: READY, val_17f2728=0x2820 decoded, 0 writes, O_RDONLY
 [2/12] h15 code-page mismatch refusal: PASS (0 data read)
-[3/12] h16 cave apply: 93 words written, Thumb-2 still 100% stock (68/68), h15 flags partial
-[4/12] j16 commit apply: 5 atomic 4B words written, h15 APPLIED, Thumb-2 suite 68/68 PASS
+[3/12] h16 cave apply: 108 words written, Thumb-2 still 100% stock (76/76), h15 flags partial
+[4/12] j16 commit apply: 6 atomic 4B words written, h15 APPLIED, Thumb-2 suite 76/76 PASS
 [5/12] cpapp idempotency: re-running h16 + j16 writes 0 bytes
 [6/12] cpapp putback (j17 FIRST, h17 SECOND): bit-exact stock restored
-[7/12] cpapp refusals (268/268) & rollbacks (16/16): PASS
+[7/12] cpapp refusals (312/312) & rollbacks (18/18): PASS
 [8/12] h36 check on stock: READY (0 writes, O_RDONLY)
 [9/12] h37 apply: 32 sites written in strict atomic order (cave -> L2-lvl -> sq-norm -> comb/clip/mp4/nrt)
 [10/12] h36 APPLIED + Unicorn AArch64 full matrix (comb1/2 + clip-info + sq-norm->l2-mp4 + NRT/Gyroflow + L2-lvl-avc): 745/745 PASS
@@ -12,13 +12,13 @@
 [12/12] libmpr refusals (166/166) & rollbacks (64/64): PASS
 
 Built libraries:
-  libJit_zv_h15.so     18544 B  sha256=c0987a3faa8d8a5d2a496a894214ae2e9663d01f1a007bcccf3c265e8d1dce44
-  libJit_zv_h16.so     17488 B  sha256=ff44064320066e4a57f744c2e1d9ed34903e3b3a26e92a095425038ec6e41518
-  libJit_zv_h17.so     17504 B  sha256=d531a76bb578e21e58e4f4b4a50fed183e0f9b1c0bf326487dd45607b1a456eb
-  libJit_zv_j16.so     16624 B  sha256=8eb7074ec683a6666d2ab0c146d2310e67d7c060bbfdaaefb01c28c3c4efb66c
-  libJit_zv_j17.so     16624 B  sha256=eeb21ce6a0a347ad070f4e00c735bf469b9ad79cb721fac291a52c718df1f143
+  libJit_zv_h15.so     18784 B  sha256=7f1aff34cbdafd0ac5b31340f71d70e6cdf5ca6514d85fd3a8e6e40a5f1af2d9
+  libJit_zv_h16.so     17664 B  sha256=785f029267848ca7f1d06206822ce1f820a08e5d03fd6b0432c34663c74e1887
+  libJit_zv_h17.so     17680 B  sha256=4b2f56652b8fdb6113f5898893ac3f3f3d339c15be884a0d53d0b3e3878b91f3
+  libJit_zv_j16.so     16672 B  sha256=249eb86005cd819af384d28bfc49dcd4435c74fe85aa72f9b9932c3de99cdaa0
+  libJit_zv_j17.so     16688 B  sha256=b97b322ed8f85ad33ff74bdc1d76f20243b993451d810ef99ba73d13567551c8
   libJit_zv_h36.so     17256 B  sha256=050df7e2aa4c4540dc28c2a15fc561df06de653cd54aca8f0bf851c9ade62872
   libJit_zv_h37.so     18824 B  sha256=e8245879c7c24f6cec058009d8a138208fcce9f346e0a8e8e57fc7440c9f1a10
   libJit_zv_h38.so     18904 B  sha256=35fc76b460820a89fc3e49f16992f71e8fff4aba5d9f7520c920871601cf45cb
 
-SUMMARY: 12/12 ELF stages PASS | Thumb-2: 68/68 PASS | AArch64: 745/745 PASS | Refusals: 434/434 | Rollbacks: 80/80 | 0 failed
+SUMMARY: 12/12 ELF stages PASS | Thumb-2: 76/76 PASS | AArch64: 745/745 PASS | Refusals: 478/478 | Rollbacks: 82/82 | 0 failed
