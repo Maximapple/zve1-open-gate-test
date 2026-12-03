@@ -114,9 +114,12 @@ ADDR_FOOTER_TOUCH_RET     = 0x02493EB0  # stock epilogue of 0x02493e1c
 
 ADDR_WIDGET_GET_MODE     = 0x017DD820
 ADDR_WIDGET_SET_MODE     = 0x017E0310
+ADDR_MEMSET_PLT          = 0x017DD2F0  # PLT stub for memset (called by ADDR_BUILD_VALID_LIST)
 ADDR_BUILD_VALID_LIST    = 0x02D13E28
-ADDR_IS_MANUAL_A         = 0x01CAC648
-ADDR_IS_MANUAL_B         = 0x01CAC670
+ADDR_BUILD_VALID_LIST_RET= 0x02D13EE8
+# Note: 0x01CAC648 (is_2398p) and 0x01CAC670 (is_24p) are deliberately NOT passed as w3/w4
+# to ADDR_BUILD_VALID_LIST: on ZV-E1 2.02, w3|w4 != 0 inserts cinema speeds 1/24, 1/48, 1/96
+# (f1a==1 in table 0x045b0f98), which ZV-E1's 23.98p stepper does not step through.
 ADDR_GET_FLEX_TV_MANUAL  = 0x028B05B8  # pure leaf: returns &flex_tv_manual (0x7e4b238)
 ADDR_GET_SYSMODE         = 0x028BF4A8  # pure leaf: returns &sysmode (0x7e5b370)
 ADDR_SYSMODE_IS_SQ       = 0x02D0E364
@@ -722,11 +725,11 @@ def build_cave() -> Tuple[bytes, Dict[str, int]]:
     a.add_imm("x27", "x0", 10)
     a.label("cur_norm_done")
 
-    a.bl(ADDR_IS_MANUAL_A)
-    a.mov_reg("w23", "w0")
-    a.bl(ADDR_IS_MANUAL_B)
-    a.mov_reg("w4", "w0")
-    a.mov_reg("w3", "w23")
+    # Pass w3=0, w4=0 to ADDR_BUILD_VALID_LIST (0x02d13e28): 0x01cac648 (is_2398p) and 0x01cac670
+    # (is_24p) are cinema-shutter flags that insert 1/24, 1/48, 1/96 (f1a==1 in table 0x045b0f98),
+    # which ZV-E1's 23.98p shutter stepper does not step through.
+    a.movz("w3", 0)
+    a.movz("w4", 0)
     a.mov_reg("w1", "w25")
     a.mov_reg("w2", "w26")
     a.mov_reg("x8", "sp")
@@ -1371,7 +1374,6 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
         (0x01953000, 0x00002000),  # ADDR_OSD_TOKEN_SET_STR
         (0x01990000, 0x00004000),  # view_mp_shutter_speed + fill_mp_descriptor + send_rect_if_changed
         (0x019AC000, 0x00002000),  # ADDR_OSD_TOKEN_SLOT
-        (0x01CAC000, 0x00002000),  # ADDR_IS_MANUAL_A/B
         (0x01F7C000, 0x00002000),  # ADDR_KEY_REMAP_BL
         (0x02244000, 0x00002000),  # LV1
         (0x02249000, 0x00003000),  # LV2
@@ -1386,8 +1388,9 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
         (0x026F4000, 0x00002000),  # ADDR_FILE_FORMAT_SYNC
         (0x028A9000, 0x00018000),  # pure leaf getters (0x028a9b60..0x028bf4b8)
         (0x028D4000, 0x00002000),  # ADDR_GET_LIMIT_MODE (0x028d4ddc)
-        (0x02D0E000, 0x00008000),  # sysmode_is_sq + build_valid_list
+        (0x02D0E000, 0x00008000),  # sysmode_is_sq + real ADDR_BUILD_VALID_LIST
         (0x02DBA000, 0x00002000),  # lock acquire/release
+        (0x045B0000, 0x00002000),  # real ZV-E1 2.02 shutter table (0x045b0f98)
     ]
     for base, sz in code_regions:
         mu.mem_map(base, sz)
@@ -1407,23 +1410,44 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     # Exact global addresses returned by pure leaf getters:
     G_SYSMODE = 0x07E5B370       # 0x7e2b000 + 0x9e8 + 0x2f000 + 0x988
     G_FLEX_TV = 0x07E4B238       # 0x7e2b000 + 0x9e8 + 0x1f000 + 0x850
+    G_EXP_MODE = 0x07E4B328      # 0x7e2b000 + 0x9e8 + 0x1f000 + 0x940 (1 = 1/3 EV, 0 = 1/2 EV)
+    G_LIMIT_MODE = 0x07EC80E8    # 0x7e2b000 + 0x9e8 + 0x9c000 + 0x700 (1 = no BULB)
     G_CUR_SHUT = 0x07E43A80      # 0x7e2b000 + 0x9e8 + 0x18000 + 0x98
     G_FF = 0x07E47EA0            # 0x7e2b000 + 0x9e8 + 0x1c000 + 0x4b8
     G_FF_ATTR = 0x07E47EA8       # +0x4c0
     G_MOVIE_FPS_BASE = 0x07E47EF0 # +0x508
     G_SQ_FPS = 0x07E42BF0        # 0x7e2b000 + 0x9e8 + 0x17000 + 0x208
 
-    # Realistic 1/3-stop shutter table (u64 = (numer << 32) | denom)
-    SHUTTER_LIST = [
-        (1, 25), (1, 30), (1, 40), (1, 48), (1, 50), (1, 60),
-        (1, 80), (1, 100), (1, 120), (1, 125), (1, 160), (1, 200),
-        (1, 250), (1, 320), (1, 400), (1, 500), (1, 640), (1, 800), (1, 1000),
-    ]
+    # Extract ZV-E1's real hardware stepper lists directly from appFw.so table 0x045b0f98
+    # (1/4 .. 1/8000, excluding cinema-only f1a==1 entries 1/24, 1/48, 1/96).
+    def extract_hw_shutters(exp_mode: int) -> List[Tuple[int, int]]:
+        out = []
+        in_range = False
+        for i in range(0x5B):
+            off = 0x045B0F98 + i * 0x20
+            w0, w4, _, _, q10 = struct.unpack_from("<IIIIQ", z, off)
+            f18, f19, f1a = z[off + 0x18], z[off + 0x19], z[off + 0x1A]
+            if (w0, w4) == (1, 4):
+                in_range = True
+            if not in_range:
+                continue
+            step_ok = (f18 != 0) if exp_mode != 0 else (f19 != 0)
+            if (w0, w4) in ((1, 4), (1, 8000)) or (step_ok and f1a == 0):
+                out.append((q10 >> 32, q10 & 0xFFFFFFFF))
+            if (w0, w4) == (1, 8000):
+                break
+        return out
+
+    HW_SHUTTERS = {1: extract_hw_shutters(1), 0: extract_hw_shutters(0)}
+    for em in (0, 1):
+        for phantom in ((1, 24), (1, 48), (1, 96)):
+            assert phantom not in HW_SHUTTERS[em]
 
     events = {
         "locks": 0, "unlocks": 0, "notifies": [], "stock_shut_calls": [],
         "key_remap_calls": 0, "token_str": None, "set_mode": [], "get_mode_calls": 0,
         "stock_fps_calls": 0, "stock_ff_calls": 0, "stock_sq_calls": 0,
+        "valid_list_calls": [], "last_valid_list": [],
     }
 
     def ret_stub(uc, val=None):
@@ -1437,7 +1461,7 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
             out.append(b)
         return out.decode("utf-8")
 
-    # Stub external Sony runtime functions
+    # Stub external Sony runtime functions (ADDR_BUILD_VALID_LIST runs REAL appFw.so code!)
     def on_code(uc, addr, sz, _):
         if addr == ADDR_LOCK_ACQUIRE:
             events["locks"] += 1
@@ -1448,17 +1472,28 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
         elif addr == ADDR_MODEL_NOTIFY:
             events["notifies"].append(uc.reg_read(W(0)))
             ret_stub(uc, 0)
-        elif addr == ADDR_IS_MANUAL_A or addr == ADDR_IS_MANUAL_B:
-            ret_stub(uc, 0)
+        elif addr == ADDR_MEMSET_PLT:
+            dst, val, n = uc.reg_read(X(0)), uc.reg_read(W(1)) & 0xFF, uc.reg_read(X(2))
+            uc.mem_write(dst, bytes([val]) * n)
+            ret_stub(uc, dst)
         elif addr == ADDR_SYSMODE_IS_SQ:
             m = uc.reg_read(W(0))
             ret_stub(uc, 1 if m in (17, 18, 19, 20, 21, 28) else 0)
         elif addr == ADDR_BUILD_VALID_LIST:
-            buf = uc.reg_read(X(8))
-            uc.mem_write(buf + 8, struct.pack("<Q", len(SHUTTER_LIST)))
-            for i, (n, d) in enumerate(SHUTTER_LIST):
-                uc.mem_write(buf + 0x158 + 8 * i, struct.pack("<Q", (n << 32) | d))
-            ret_stub(uc)
+            # Observe real call arguments (do NOT stub — let real appFw.so code run!)
+            events["valid_list_calls"].append((
+                uc.reg_read(W(1)), uc.reg_read(W(2)),
+                uc.reg_read(W(3)), uc.reg_read(W(4)),
+                uc.reg_read(X(8)),
+            ))
+        elif addr == ADDR_BUILD_VALID_LIST_RET:
+            buf = uc.reg_read(X(0))
+            cnt = struct.unpack("<Q", uc.mem_read(buf + 8, 8))[0]
+            items = []
+            for i in range(cnt):
+                q = struct.unpack("<Q", uc.mem_read(buf + 0x158 + 8 * i, 8))[0]
+                items.append((q >> 32, q & 0xFFFFFFFF))
+            events["last_valid_list"] = items
         elif addr == ADDR_SET_SHUT_SEQ + 4:
             # Reached stock set_shut_seq body! Undo the stp x29, x30, [sp, #-0x70]! from tramp
             delta = struct.unpack("<i", struct.pack("<I", uc.reg_read(W(1))))[0]
@@ -1469,11 +1504,13 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
             uc.reg_write(A.UC_ARM64_REG_X29, x29)
             uc.reg_write(A.UC_ARM64_REG_LR, lr)
             uc.reg_write(A.UC_ARM64_REG_SP, sp + 0x70)
-            # Advance cur_shutter in G_CUR_SHUT
+            # Advance cur_shutter in G_CUR_SHUT along ZV-E1's real hardware stepper list
+            em = 1 if struct.unpack("<I", uc.mem_read(G_EXP_MODE, 4))[0] != 0 else 0
+            hw_list = HW_SHUTTERS[em]
             cn, cd = struct.unpack("<II", uc.mem_read(G_CUR_SHUT, 8))
-            if (cn, cd) in SHUTTER_LIST:
-                idx = max(0, min(len(SHUTTER_LIST) - 1, SHUTTER_LIST.index((cn, cd)) + delta))
-                uc.mem_write(G_CUR_SHUT, struct.pack("<II", *SHUTTER_LIST[idx]))
+            if (cn, cd) in hw_list:
+                idx = max(0, min(len(hw_list) - 1, hw_list.index((cn, cd)) + delta))
+                uc.mem_write(G_CUR_SHUT, struct.pack("<II", *hw_list[idx]))
             ret_stub(uc, 1)
         elif addr == ADDR_KEY_REMAP_FN:
             events["key_remap_calls"] += 1
@@ -1517,8 +1554,9 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
 
     stub_addrs = [
         ADDR_LOCK_ACQUIRE, ADDR_LOCK_RELEASE, ADDR_MODEL_NOTIFY,
-        ADDR_IS_MANUAL_A, ADDR_IS_MANUAL_B, ADDR_SYSMODE_IS_SQ,
-        ADDR_BUILD_VALID_LIST, ADDR_SET_SHUT_SEQ + 4, ADDR_KEY_REMAP_FN,
+        ADDR_MEMSET_PLT, ADDR_SYSMODE_IS_SQ,
+        ADDR_BUILD_VALID_LIST, ADDR_BUILD_VALID_LIST_RET,
+        ADDR_SET_SHUT_SEQ + 4, ADDR_KEY_REMAP_FN,
         ADDR_OSD_TOKEN_SLOT, ADDR_OSD_TOKEN_SET_STR, ADDR_WIDGET_SET_MODE,
         ADDR_WIDGET_GET_MODE, ADDR_MOVIE_FPS_SYNC + 4, ADDR_FILE_FORMAT_SYNC + 4,
         ADDR_SQ_FPS_SYNC + 4,
@@ -1533,16 +1571,21 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
         events["set_mode"].clear()
         events["token_str"] = None
         events["stock_fps_calls"] = events["stock_ff_calls"] = events["stock_sq_calls"] = 0
+        events["valid_list_calls"].clear()
+        events["last_valid_list"] = []
 
-    def set_cam(sysmode=16, flex_tv=0, ff=7, movie_fps_idx=3, sq_fps_idx=7, cur=(1, 50)):
-        # ff=7 -> table index 2 (XAVC S 4K); movie_fps_idx=3 -> 25.00p (PAL)
+    def set_cam(sysmode=16, flex_tv=0, ff=7, movie_fps_idx=3, sq_fps_idx=7, cur=(1, 50), exp_mode=1, limit_mode=1):
+        # ff=7 -> table index 2 (XAVC S 4K); movie_fps_idx=3 -> 25.00p (PAL), 4 -> 23.98p (NTSC)
         mu.mem_write(G_SYSMODE, struct.pack("<I", sysmode))
         mu.mem_write(G_FLEX_TV, struct.pack("<I", flex_tv))
+        mu.mem_write(G_EXP_MODE, struct.pack("<I", exp_mode))
+        mu.mem_write(G_LIMIT_MODE, struct.pack("<I", limit_mode))
         mu.mem_write(G_FF, struct.pack("<I", ff))
         mu.mem_write(G_MOVIE_FPS_BASE + 2 * 0x28, struct.pack("<I", movie_fps_idx))
         mu.mem_write(G_SQ_FPS, struct.pack("<I", sq_fps_idx))
         mu.mem_write(G_SQ_FPS + 0x28, struct.pack("<I", sq_fps_idx))
-        mu.mem_write(G_CUR_SHUT, struct.pack("<II", *cur))
+        # G_CUR_SHUT layout: +0x00 cur, +0x10 fastest (1/8000), +0x18 slowest (1/4)
+        mu.mem_write(G_CUR_SHUT, struct.pack("<IIIIIIII", cur[0], cur[1], 0, 0, 1, 8000, 1, 4))
 
     # --- A1: Lock-free mode gate across all modes (0 locks!) ---
     for sm, fl, want in [
@@ -1606,19 +1649,66 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
         assert struct.unpack("<I", mu.mem_read(RW_STATE_BASE + OFF_ANGLE_IDX, 4))[0] == 6
     log.append("PASS A2 set_shut_seq: 180°@25p->1/50, +4->120°(1/80), -4->180°(1/50), 3 internal bypasses pass through")
 
-    # --- A3: FPS / Format / S&Q sync hooks (PAL 50p -> 1/100, NTSC 23.98p -> 1/48, S&Q 100fps -> 1/200) ---
+    # --- A3: FPS / Format / S&Q sync hooks against REAL appFw.so ADDR_BUILD_VALID_LIST (0x02d13e28) ---
     for label, sm, fps_i, sq_i, hook_va, exp_shut in [
-        ("movie 50p",   16, 1, 7, ADDR_MOVIE_FPS_SYNC,   (1, 100)),
-        ("movie 23.98p",16, 4, 7, ADDR_FILE_FORMAT_SYNC, (1, 48)),
-        ("S&Q 100fps",  21, 3, 3, ADDR_SQ_FPS_SYNC,      (1, 200)),
+        ("movie 25p",     16, 3, 7, ADDR_MOVIE_FPS_SYNC,   (1, 50)),
+        ("movie 29.97p",  16, 2, 7, ADDR_MOVIE_FPS_SYNC,   (1, 60)),
+        ("movie 50p",     16, 1, 7, ADDR_MOVIE_FPS_SYNC,   (1, 100)),
+        ("movie 59.94p",  16, 0, 7, ADDR_MOVIE_FPS_SYNC,   (1, 125)),
+        ("movie 119.88p", 16, 5, 7, ADDR_MOVIE_FPS_SYNC,   (1, 250)),
+        ("movie 23.98p",  16, 4, 7, ADDR_FILE_FORMAT_SYNC, (1, 50)),
+        ("S&Q 100fps",    21, 3, 3, ADDR_SQ_FPS_SYNC,      (1, 200)),
     ]:
-        set_cam(sysmode=sm, ff=7, movie_fps_idx=fps_i, sq_fps_idx=sq_i, cur=(1, 50))
+        set_cam(sysmode=sm, ff=7, movie_fps_idx=fps_i, sq_fps_idx=sq_i, cur=(1, 80))
         reset_events()
         mu.reg_write(A.UC_ARM64_REG_SP, STACK)
         mu.reg_write(A.UC_ARM64_REG_LR, STOP)
-        mu.emu_start(hook_va, STOP, count=50000)
-        assert struct.unpack("<II", mu.mem_read(G_CUR_SHUT, 8)) == exp_shut, (label, struct.unpack("<II", mu.mem_read(G_CUR_SHUT, 8)))
-    log.append("PASS A3 FPS/Format/S&Q sync: 50p->1/100, 23.98p->1/48, S&Q 100fps->1/200 (all 180°)")
+        mu.emu_start(hook_va, STOP, count=200000)
+        assert struct.unpack("<II", mu.mem_read(G_CUR_SHUT, 8)) == exp_shut, (
+            label, struct.unpack("<II", mu.mem_read(G_CUR_SHUT, 8)), events["stock_shut_calls"]
+        )
+        assert len(events["valid_list_calls"]) == 1
+        assert events["valid_list_calls"][0][2:4] == (0, 0), events["valid_list_calls"]
+        for phantom in ((1, 24), (1, 48), (1, 96)):
+            assert phantom not in events["last_valid_list"], (label, phantom)
+
+    # NTSC 23.98p regression matrix: 180° from 1/40, 1/50, 1/60, 1/80, 1/100 must always land on 1/50
+    for start_cur, exp_deltas in [
+        ((1, 40),  [(+1, 0)]),
+        ((1, 50),  []),
+        ((1, 60),  [(-1, 0)]),
+        ((1, 80),  [(-2, 0)]),
+        ((1, 100), [(-3, 0)]),
+    ]:
+        mu.mem_write(RW_STATE_BASE + OFF_ANGLE_IDX, struct.pack("<I", DEFAULT_ANGLE_IDX))  # 180°
+        set_cam(sysmode=16, ff=7, movie_fps_idx=4, cur=start_cur)
+        reset_events()
+        mu.reg_write(A.UC_ARM64_REG_SP, STACK)
+        mu.reg_write(A.UC_ARM64_REG_LR, STOP)
+        mu.emu_start(labels["fn_apply_shutter"], STOP, count=200000)
+        assert events["stock_shut_calls"] == exp_deltas, (start_cur, events["stock_shut_calls"], exp_deltas)
+        assert struct.unpack("<II", mu.mem_read(G_CUR_SHUT, 8)) == (1, 50), (start_cur, struct.unpack("<II", mu.mem_read(G_CUR_SHUT, 8)))
+        for phantom in ((1, 24), (1, 48), (1, 96)):
+            assert phantom not in events["last_valid_list"]
+
+    # NTSC 23.98p other angles (360°->1/25, 172.8°->1/50, 90°->1/100) + 1/2 EV mode (180°->1/45)
+    for ang_idx, exp_mode, start_cur, exp_shut in [
+        (0,  1, (1, 50), (1, 25)),   # 360° @ 23.98p (1/3 EV)
+        (7,  1, (1, 60), (1, 50)),   # 172.8° @ 23.98p (1/3 EV)
+        (11, 1, (1, 50), (1, 100)),  # 90° @ 23.98p (1/3 EV)
+        (6,  0, (1, 60), (1, 45)),   # 180° @ 23.98p (1/2 EV)
+    ]:
+        mu.mem_write(RW_STATE_BASE + OFF_ANGLE_IDX, struct.pack("<I", ang_idx))
+        set_cam(sysmode=16, ff=7, movie_fps_idx=4, cur=start_cur, exp_mode=exp_mode)
+        reset_events()
+        mu.reg_write(A.UC_ARM64_REG_SP, STACK)
+        mu.reg_write(A.UC_ARM64_REG_LR, STOP)
+        mu.emu_start(labels["fn_apply_shutter"], STOP, count=200000)
+        assert struct.unpack("<II", mu.mem_read(G_CUR_SHUT, 8)) == exp_shut, (ang_idx, exp_mode, struct.unpack("<II", mu.mem_read(G_CUR_SHUT, 8)))
+        for phantom in ((1, 24), (1, 48), (1, 96)):
+            assert phantom not in events["last_valid_list"]
+    mu.mem_write(RW_STATE_BASE + OFF_ANGLE_IDX, struct.pack("<I", DEFAULT_ANGLE_IDX))
+    log.append("PASS A3 real ADDR_BUILD_VALID_LIST FPS/NTSC 23.98p sync: 23.98p@180°->1/50 (deltas +1/0/-1/-2/-3 from 1/40..1/100, no 1/24/48/96), 90°->1/100, 360°->1/25, 172.8°->1/50, 25p->1/50, 29.97p->1/60, 50p->1/100, 59.94p->1/125, 119.88p->1/250, S&Q 100fps->1/200")
 
     # --- A4: Key remap (C1 toggles & suppresses, C2 / Still pass through) ---
     set_cam(sysmode=16, ff=7, movie_fps_idx=3, cur=(1, 50))

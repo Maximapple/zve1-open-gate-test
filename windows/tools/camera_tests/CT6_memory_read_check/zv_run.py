@@ -150,10 +150,10 @@ WRITE_STEPS = {
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
     # u36 / u37 / u38: Shutter Angle (shutterangle3_zv_v1, contrib/zv-e1/shutter3).
-    # Hardware-proven on one PAL ZV-E1 2.02 (2026-12-02): centered '180°' dual-plane OSD (94 px Landscape Movie box), C1 toggle, clicky wheel stepping & exposure change, live FPS sync, clean disappear in Still mode.
-    "u36": ("libJit_zv_u36.so", "9f564a7453c02cbbb5190f6d5b8d4ae2455459095e1b7a572d1931eb642d6620", "check (read-only) shutterangle3_zv_v1: ELF guard, cave, and 14 hooks; no write"),
-    "u37": ("libJit_zv_u37.so", "0e4a3d59d9e5280eaeb891f7ed971f02bc1052ec766a1497c6ae9a721c5332af", "apply shutterangle3_zv_v1 (lock-free centered dual-plane '180°' OSD + unified shutter hook + C1 toggle; cave first, 14 hooks last)"),
-    "u38": ("libJit_zv_u38.so", "8fd48a63b858e874296efe6657237f999349a6375aec985978166374f376cbc7", "put back shutterangle3_zv_v1 (14 hooks first, cave last)"),
+    # Hardware-proven on one PAL ZV-E1 2.02 (2026-12-02); NTSC 23.98p step-list fix (w3=0, w4=0 -> 1/50 at 180°) offline-emulated against ZV-E1 2.02 appFw.so.
+    "u36": ("libJit_zv_u36.so", "a2ab16e9ec8fdc3effb3af56ed97165737b595e69a5488ea970dffcca04fb2ab", "check (read-only) shutterangle3_zv_v1: ELF guard, cave, and 14 hooks; no write"),
+    "u37": ("libJit_zv_u37.so", "02e451b8cfecbe74dbf18b9cd8e10407890ce843b852595b7a5e216d2d4f19f2", "apply shutterangle3_zv_v1 (lock-free centered dual-plane '180°' OSD + unified shutter hook + C1 toggle; cave first, 14 hooks last)"),
+    "u38": ("libJit_zv_u38.so", "b91eb1faa41b8ef9074538f25f4008bc72b1d3fa12a553690024ebabfb5b5605", "put back shutterangle3_zv_v1 (14 hooks first, cave last)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "u": 4400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
