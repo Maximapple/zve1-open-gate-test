@@ -237,6 +237,20 @@
     "clear-temporal-nr-setting"
    ],
    "text": "For a camera that ever had noise reduction off from a kit before 1.0 (or from the phone app): that step switched temporal noise reduction off with a byte the camera SAVES, so taking the battery out does not undo it. This writes the camera's own 0 only if the byte reads 1 (V17). Then follow the saving steps it prints. Emulated only."
+  },
+  {
+   "name": "Video NR native menu + 2560p playback (offline-emulated)",
+   "args": [
+    "nrmenu"
+   ],
+   "text": "Add Video NR menu item (5 presets), Custom Key binding, and 3840x2560 4K playback support in RAM only (n36, n37; offline-emulated only, not yet tested on physical hardware)."
+  },
+  {
+   "name": "Put back Video NR menu + 2560p playback",
+   "args": [
+    "nrmenu-putback"
+   ],
+   "text": "Put the Video NR menu, Custom Key, and 2560p playback classifier back to stock (n38; code block stays mapped until battery pull)."
   }
  ],
  "boxes": [
@@ -287,6 +301,14 @@
    ],
    "default": false,
    "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
+  },
+  {
+   "name": "Add Video NR native menu + 2560p playback (offline-emulated)",
+   "args": [
+    "--nr-menu"
+   ],
+   "default": false,
+   "text": "Also install the RAM-only Video NR native menu, Custom Key binding, and 3840x2560 playback height classifier (n36/n37 on apply, n38 on put back; offline-emulated only, not yet tested on physical hardware)."
   }
  ],
  "extra": [
@@ -294,7 +316,8 @@
   "--no-meta",
   "--nr-off",
   "--nrs-off",
-  "--lim28-off"
+  "--lim28-off",
+  "--nr-menu"
  ],
  "modes": [
   {
