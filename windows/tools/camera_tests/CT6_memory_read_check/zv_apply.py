@@ -135,6 +135,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
+         # non-InfoLITHIUM battery percentage display + caution bypass (battpct_zv_v1; offline-emulated only)
+         "battpct-check": ("b36",), "battpct": ("b36", "b37"), "battpct-putback": ("b38",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
@@ -164,6 +166,7 @@ CLEAR_BURST_LINES = [
     "  (read from the firmware; nobody has checked it on a camera): a camera that ever had that step may still shoot at 80 ms.",
     "  T17 writes the camera's own 100 ms back, and only if the table holds that step's 80. If it holds 100 already it says NOTHING TO DO."]
 BURST_SAVE_LINES = save_lines("burst interval", "T17", "burst80_putback", "another saved block")
+BATTPCT_STATES = ("battpct-check", "battpct", "battpct-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
@@ -458,8 +461,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # d36 / standalone b36 bring their own stricter read-only check of their target sites
+    return (("check",) if applying and "d36" not in steps and tuple(steps) != ("b36", "b37") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one, closing):
@@ -583,6 +586,7 @@ def main():
     ap.add_argument("--nr-off", action="store_true", help="disable spatial NR (Y16/Y17) in video; with a put back also the put back of the temporal step of kits before 1.0 (V17)")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
+    ap.add_argument("--batt-pct", action="store_true", help="also unlock third-party battery percentage and skip repeated #0x430 caution (b36/b37/b38; offline-emulated only)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -597,15 +601,17 @@ def main():
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
-    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES:
+    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES + BATTPCT_STATES:
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     any_nr = a.nr_off or a.nrs_off or a.lim28_off
-    if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active):
+    if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active or a.batt_pct):
         raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
-    if any_nr and a.what == "dsqmenu-check":
-        raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if (any_nr or a.batt_pct) and a.what in ("dsqmenu-check", "battpct-check"):
+        raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
+    if a.batt_pct and a.what in BATTPCT_STATES:
+        raise SystemExit("--batt-pct is redundant with %s. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -622,7 +628,9 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "battpct", "nr-off")
+    if a.batt_pct:
+        steps = steps + ("b36", "b37") if applying else ("b38",) + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -694,16 +702,18 @@ def main():
         say("  2.25:1, 2.39:1, 2.55:1 and 1.33x / 1.5x / 1.6x / 1.7x vertical), and the choices worked in stills and in video. Not yet tried on a camera: a custom key assigned to it, the put back, NTSC.")
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
+    if a.what == "battpct":
+        say("BATTERY PERCENTAGE UNLOCK (b37): offline-emulated only (NOT YET TESTED ON PHYSICAL HARDWARE). Unlocks percentage display and skips repeated #0x430 cautions for third-party batteries in appFw.so.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if "V17" in steps:
         for line in CLEAR_NRV_LINES:
             say(line)
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES + BATTPCT_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
-        if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
+        if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES + BATTPCT_STATES:
             say("If screen steps of an earlier kit are still in the camera's memory: pull the battery first.")
     elif a.what not in NR_STATES + (CLEAR_NRV,):
         say("It has to follow an apply of this kit.")
@@ -718,7 +728,7 @@ def main():
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
         say("Step 1 refuses if a movie buffer is open (the camera was in movie mode since it was switched on): then pull the battery and start again.")
-    elif a.what in NR_STATES + (CLEAR_NRV,):
+    elif a.what in NR_STATES + (CLEAR_NRV,) + BATTPCT_STATES:
         say("Before you go on: shooting mode stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Press C2 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
@@ -790,7 +800,7 @@ def main():
     if a.what == "nr-off":
         for line in RESTARTED:
             say(line)
-    if applying and a.what not in NR_STATES:
+    if applying and a.what not in NR_STATES + BATTPCT_STATES:
         in_place = None
         if not movie:
             say(">>> Unplug USB. Then switch to MOVIE mode (Still/Movie/S&Q button; it does nothing while USB is connected).")
