@@ -237,6 +237,96 @@
     "clear-temporal-nr-setting"
    ],
    "text": "For a camera that ever had noise reduction off from a kit before 1.0 (or from the phone app): that step switched temporal noise reduction off with a byte the camera SAVES, so taking the battery out does not undo it. This writes the camera's own 0 only if the byte reads 1 (V17). Then follow the saving steps it prints. Emulated only."
+  },
+  {
+   "name": "Preset: NTSC 4K Open Gate (3840x2560) + NR Off (Cinema)",
+   "args": [
+    "apply",
+    "--nr-off"
+   ],
+   "text": "One-click preset: 3840x2560 open gate (23.98p, 3:2 headers, screen + C2 cycle) with spatial NR disabled (Y16; temporal NR left alone since kit 1.0)."
+  },
+  {
+   "name": "Put back Preset: NTSC 3840x2560 + NR Off",
+   "args": [
+    "putback",
+    "--nr-off"
+   ],
+   "text": "Put back the NTSC 3840x2560 + NR Off preset in one USB session (press C2 until the screen is back at 3:2 first)."
+  },
+  {
+   "name": "Preset: NTSC 4K Open Gate (3840x2560) + XAVC S-I + NR Off",
+   "args": [
+    "apply",
+    "--si",
+    "--nr-off"
+   ],
+   "text": "One-click preset: 3840x2560 open gate + XAVC S-I 4K All-Intra 4:2:2 10-bit (I19, 23.98p only, V90/V60 card) + spatial NR Off (Y16; temporal NR left alone since kit 1.0)."
+  },
+  {
+   "name": "Put back Preset: NTSC 3840x2560 + XAVC S-I + NR Off",
+   "args": [
+    "putback",
+    "--si",
+    "--nr-off"
+   ],
+   "text": "Put back the NTSC 3840x2560 + XAVC S-I + NR Off preset in one USB session."
+  },
+  {
+   "name": "Preset: NTSC 4224x2816 + Active + 300M + NR Off (not run on NTSC)",
+   "args": [
+    "apply4224",
+    "--active",
+    "--rate300",
+    "--nr-off"
+   ],
+   "text": "One-click preset (NTSC 24p, NOT RUN ON AN NTSC CAMERA YET): 4224x2816 pixel-1:1 open gate covering SteadyShot Active, 300 Mbps 100M slot, screen + C2, and NR Off."
+  },
+  {
+   "name": "Put back Preset: NTSC 4224x2816 + Active + 300M + NR Off",
+   "args": [
+    "putback4224",
+    "--active",
+    "--rate300",
+    "--nr-off"
+   ],
+   "text": "Put back the NTSC 4224x2816 + Active + 300M + NR Off preset in one USB session."
+  },
+  {
+   "name": "Preset: PAL 25p Open Gate (3840x2560) + HEVC 10-bit + NR Off",
+   "args": [
+    "applypal25",
+    "--hevc",
+    "--nr-off"
+   ],
+   "text": "One-click preset (PAL 25p): 3840x2560 open gate + HEVC 4:2:0 10-bit in 25p 100M (H19) + screen + C2 + spatial NR Off (Y16; temporal NR left alone since kit 1.0)."
+  },
+  {
+   "name": "Put back Preset: PAL 3840x2560 + HEVC 10-bit + NR Off",
+   "args": [
+    "putbackpal25",
+    "--hevc",
+    "--nr-off"
+   ],
+   "text": "Put back the PAL 3840x2560 + HEVC 10-bit + NR Off preset in one USB session."
+  },
+  {
+   "name": "Preset: PAL 25p 4224x2816 + 300M + NR Off",
+   "args": [
+    "apply4224pal25",
+    "--rate300",
+    "--nr-off"
+   ],
+   "text": "One-click preset (PAL 25p): 4224x2816 pixel-1:1 open gate (all SteadyShot modes, 300 Mbps, screen + C2) + spatial NR Off (Y16; temporal NR left alone since kit 1.0)."
+  },
+  {
+   "name": "Put back Preset: PAL 4224x2816 + 300M + NR Off",
+   "args": [
+    "putback4224pal25",
+    "--rate300",
+    "--nr-off"
+   ],
+   "text": "Put back the PAL 4224x2816 + 300M + NR Off preset in one USB session."
   }
  ],
  "boxes": [
