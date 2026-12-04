@@ -1,0 +1,71 @@
+{
+ "schema_version": 1,
+ "design": "brightmag_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Unlock Focus Magnifier during Bright Monitoring (volatile RAM)",
+ "status": "offline-emulated only, not yet tested on physical hardware",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "patches": [
+  {
+   "id": "FM-bright-mag",
+   "binary": "appFw.so",
+   "kind": "FM-rodata",
+   "function": "feature_manager::exclusive_focus_mag_during_bright_monitoring",
+   "getter_va": "0x1915174",
+   "caller_va": "0x1c404d8",
+   "file_off": "0x3574404",
+   "va": "0x3574404",
+   "length": 4,
+   "old": "01000000",
+   "new": "00000000",
+   "note": "Clear TYPE_EXCLUSION (1 -> 0) so caller at 0x1c404d8 skips Bright Monitoring exclusion and opens Focus Magnifier directly."
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "length": 16,
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1915170",
+   "va": "0x1915170",
+   "length": 16,
+   "bytes": "c0035fd640eb01d0018084b9e0e200f0",
+   "note": "exclusive_focus_mag_during_bright_monitoring getter"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1c404d4",
+   "va": "0x1c404d4",
+   "length": 16,
+   "bytes": "58d025942753f39780000035e00314aa",
+   "note": "Focus Magnifier caller decision sequence"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x35743f0",
+   "va": "0x35743f0",
+   "length": 16,
+   "bytes": "00000000000000000000000000000000",
+   "note": "pre-site 16B zero row"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3574410",
+   "va": "0x3574410",
+   "length": 16,
+   "bytes": "00000000000000000000000000000000",
+   "note": "post-site 16B zero row"
+  }
+ ]
+}

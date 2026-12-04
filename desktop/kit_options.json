@@ -200,6 +200,23 @@
    "text": "Puts the menu rows back to stock."
   },
   {
+   "name": "Focus Magnifier during Bright Monitoring",
+   "args": [
+    "brightmag"
+   ],
+   "text": "Unlocks Focus Magnifier while Bright Monitoring is active (volatile RAM only, in appFw.so). Offline-emulated only (not yet tested on physical hardware)."
+  },
+  {
+   "name": "Put back Focus Magnifier during Bright Monitoring",
+   "args": [
+    "brightmag-putback"
+   ],
+   "text": "Restores the stock Bright Monitoring Focus Magnifier exclusion."
+  },
+  {
+   "name": "Noise reduction off (temporal + spatial)",
+  },
+  {
    "name": "Noise reduction off (spatial)",
    "args": [
     "nr-off"
