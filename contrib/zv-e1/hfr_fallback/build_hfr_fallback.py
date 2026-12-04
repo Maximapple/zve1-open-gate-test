@@ -4,7 +4,7 @@
   libJit_zv_h16.so  cpapp-b.bin step 1 apply: dead zero cave at 0xc0fd80 (disjoint from ddxbase 0xc0ff30)
   libJit_zv_h17.so  cpapp-b.bin step 2 putback: zero cave at 0xc0fd80 back to stock
   libJit_zv_j16.so  cpapp-b.bin step 2 apply: 4 single 4-byte-aligned atomic branch hooks
-                      (0x4c7b20 CP-size3, 0x1f5e90 CP-pict-ratio, 0x1f5edc CP-hdmi-pict, 0x1f5c60 CP-lcdfill)
+                      (0x4c7b20 CP-size3, 0x1f5c60 CP-lcdfill, 0x4b3d3c CP-50p-mode, 0xb0ba60 CP-30p-mode)
   libJit_zv_j17.so  cpapp-b.bin step 1 putback: restore 4 atomic branch hooks back to stock
   libJit_zv_h36.so  libmpr.so level 36: read-only check (15 guards + 26 write sites, 0 writes)
   libJit_zv_h37.so  libmpr.so level 37: apply (.rela.dyn cave 0x67400 FIRST, L2-lvl-avc, MPR-sq-norm,
@@ -16,9 +16,9 @@ Fixes over the baseline design:
      aborting before SetVideoLayout and <Device>/Gyroflow), drops 0x238114, drops L2-lvl-hevc (0x207aa8,
      collides with hevc25), drops L4-play-w/h (no-op) and Opt-vprf-si (breaks 50p/60p VPRF). Uses the
      post-SetVideoFrame hook at 0x238108 gated on formatFps <= 30 AND captureFps <= 30.
-  2. Atomic 4-byte-aligned CP-hdmi-pict: moves hook from 2-byte-aligned 0x1f5eda (split torn-write hazard)
-     to 4-byte-aligned 0x1f5edc (`strh.w r0, [ip]`), and splits cpapp writes into 2-step cave (h16/h17) +
-     4 single-word aligned hooks (j16/j17).
+  2. No live-view picture-ratio hooks (0x1f5e90 / 0x1f5edc stay stock): changing the live-view rectangle
+     from 16:9 to 3:2 inside movie mode crashed the camera on every switch back into 24p. cpapp writes are a
+     2-step cave (h16/h17) + 4 single-word aligned hooks (j16/j17).
   3. S&Q capture-rate gating everywhere: gates MPR-comb-1 (0xc9834) & MPR-comb-2 (0xc9aa4) on [x19,#0x86] <= 30
      (guaranteed 0 outside S&Q), normalizes [x21,#0x138] via is_sq [x21,#0x134]==1 at 0x109f20 so stale
      default 60fps never leaks into MPR-l2-mp4 (0x207e08), and gates 0x238108 on both formatFps and captureFps.
@@ -56,7 +56,7 @@ LM_SHA256 = "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd"
 LM_LOAD0 = 0x2C7EE4
 
 # cpapp-b.bin addresses
-CP_CAVE = 0xC0FCC0
+CP_CAVE = 0xC0FD80
 CP_HOOK_SIZE3 = 0x4C7B20
 CP_HOOK_PICT = 0x1F5E90
 CP_HOOK_HDMI = 0x1F5EDC
@@ -154,7 +154,7 @@ def t2_movt(rd: int, imm16: int) -> bytes:
 
 
 def build_cp_cave() -> tuple[bytes, dict]:
-    """Assemble the Thumb-2 cpapp-b.bin cave at 0xc0fd80 and the 5 single-word atomic hooks."""
+    """Assemble the Thumb-2 cpapp-b.bin cave at 0xc0fd80 and the 4 single-word atomic hooks."""
     buf = bytearray()
     def pc(): return CP_CAVE + len(buf)
     def pad4():
@@ -216,52 +216,10 @@ def build_cp_cave() -> tuple[bytes, dict]:
     buf.extend(t2_bw(pc(), 0x4C7B9C))                         # b.w 0x4c7b9c
     pad4()
 
-    # 2. CP-pict-ratio (hook at 0x1f5e90 under `it eq`)
-    off_pict = pc()
-    # Prefix: movw/movt/ldrh/ubfx = 16B; dm_col_check = 42B -> fb at +58; fb body = 10B -> og at +68
-    fb_pict = off_pict + 58
-    og_pict = fb_pict + 10
-    buf.extend(bytes.fromhex("42f22870"))                     # movw r0, #0x2728
-    buf.extend(bytes.fromhex("c0f27f10"))                     # movt r0, #0x17f
-    buf.extend(bytes.fromhex("b0f80000"))                     # ldrh.w r0, [r0]
-    buf.extend(bytes.fromhex("c0f30c00"))                     # ubfx r0, r0, #0, #0xd
-    emit_dm_col_check(fb_pict, og_pict)
-    assert pc() == fb_pict
-    buf.extend(bytes.fromhex("4ff0090e"))                     # mov.w lr, #9
-    buf.extend(bytes.fromhex("1020"))                         # movs r0, #0x10
-    buf.extend(t2_bw(pc(), 0x1F5EAA))                         # b.w 0x1f5eaa
-    assert pc() == og_pict
-    buf.extend(bytes.fromhex("4ff0020e"))                     # mov.w lr, #2
-    buf.extend(bytes.fromhex("0320"))                         # movs r0, #3
-    buf.extend(t2_bw(pc(), 0x1F5EAA))                         # b.w 0x1f5eaa
-    pad4()
-
-    # 3. CP-hdmi-pict (atomic 4B-aligned hook at 0x1f5edc replacing `strh.w r0, [ip]`; r0==0 on entry!)
-    off_hdmi = pc()
-    # Prefix: cmp r2,#2(2) + bne stock(2) + cmp r3,#0(2) + bne stock(2) + movw/movt/ldrh/ubfx(16) = 24B
-    # dm_col_check: 42B -> fb_zero (movs r0,#0: 2B) at +66 -> hdmi_stock (strh.w r0,[ip] + b.w: 8B) at +68 -> hdmi_og at +76
-    hdmi_fb_zero = off_hdmi + 66
-    hdmi_stock = hdmi_fb_zero + 2
-    hdmi_og = hdmi_stock + 8
-    buf.extend(bytes.fromhex("022a"))                         # cmp r2, #2
-    buf.extend(t2_bcond16(pc(), hdmi_stock, 1))               # bne hdmi_stock (r0 still 0!)
-    buf.extend(bytes.fromhex("002b"))                         # cmp r3, #0
-    buf.extend(t2_bcond16(pc(), hdmi_stock, 1))               # bne hdmi_stock (r0 still 0!)
-    buf.extend(bytes.fromhex("42f22870"))                     # movw r0, #0x2728
-    buf.extend(bytes.fromhex("c0f27f10"))                     # movt r0, #0x17f
-    buf.extend(bytes.fromhex("b0f80000"))                     # ldrh.w r0, [r0]
-    buf.extend(bytes.fromhex("c0f30c00"))                     # ubfx r0, r0, #0, #0xd
-    emit_dm_col_check(hdmi_fb_zero, hdmi_og)
-    assert pc() == hdmi_fb_zero
-    buf.extend(bytes.fromhex("0020"))                         # movs r0, #0
-    assert pc() == hdmi_stock
-    buf.extend(bytes.fromhex("acf80000"))                     # strh.w r0, [ip]
-    buf.extend(t2_bw(pc(), 0x1F5EE0))                         # b.w 0x1f5ee0
-    assert pc() == hdmi_og
-    buf.extend(bytes.fromhex("4ff0020e"))                     # mov.w lr, #2
-    buf.extend(bytes.fromhex("0320"))                         # movs r0, #3
-    buf.extend(t2_bw(pc(), 0x1F5EB4))                         # b.w 0x1f5eb4
-    pad4()
+    # CP-pict-ratio (0x1f5e90) and CP-hdmi-pict (0x1f5edc) are deliberately NOT hooked: switching the live-view
+    # picture rectangle between 16:9 (960x540) and 3:2 (960x640) while staying in movie mode crashed the camera on
+    # every switch back into 24p (30p->24p, 120p->24p). Like the kit (L16 + S16), the picture stays coded 16:9 and
+    # CP-lcdfill stretches it over the 3:2 panel in the open-gate modes only.
 
     # 4. CP-lcdfill (atomic 4B-aligned hook at 0x1f5c60)
     off_lcdfill = pc()
@@ -362,8 +320,6 @@ def build_cp_cave() -> tuple[bytes, dict]:
 
     hooks = {
         "CP-size3": (CP_HOOK_SIZE3, t2_bw(CP_HOOK_SIZE3, off_size3)),
-        "CP-pict-ratio": (CP_HOOK_PICT, t2_bw(CP_HOOK_PICT, off_pict)),
-        "CP-hdmi-pict": (CP_HOOK_HDMI, t2_bw(CP_HOOK_HDMI, off_hdmi)),
         "CP-lcdfill": (CP_HOOK_LCDFILL, t2_bw(CP_HOOK_LCDFILL, off_lcdfill)),
         "CP-50p-mode": (CP_HOOK_50PMODE, t2_bw(CP_HOOK_50PMODE, off_50pmode)),
         "CP-30p-mode": (CP_HOOK_30PMODE, t2_bw(CP_HOOK_30PMODE, off_30pmode)),
@@ -658,11 +614,9 @@ def gen_headers_and_json(cp: bytes, lm: bytes, lm_path: Path, out_dir: Path):
         (va, cp[va - CP_BASE : va - CP_BASE + 4], new_b, f"COMMIT {name} (4B atomic)")
         for name, (va, new_b) in cp_hooks.items()
     ]
-    g_cp_cave = [0xC0FCB0, 0xC0FF00]
+    g_cp_cave = [0xC0FD70, 0xC0FF00]
     g_cp_main = [
         0x4C7B10, 0x4C7B24,
-        0x1F5E80, 0x1F5E94,
-        0x1F5ECC, 0x1F5EE0,
         0x1F5C50, 0x1F5C64,
         0x4B3D2C, 0x4B3D40,
         0xB0BA50, 0xB0BA64,
@@ -688,7 +642,7 @@ def gen_headers_and_json(cp: bytes, lm: bytes, lm_path: Path, out_dir: Path):
         (out_dir / fname).write_text("\n".join(out + ["};"]) + "\n", encoding="ascii")
 
     write_words_h("expected_words_hfr_cp_cave.h", f"{NAME}_cp_cave", rows_cp_cave, g_cp_cave, "Step 1: dead Thumb-2 cave at 0xc0fd80.")
-    write_words_h("expected_words_hfr_cp_main.h", f"{NAME}_cp_main", rows_cp_main, g_cp_main, "Step 2: 5 atomic 4B-aligned branch commits.")
+    write_words_h("expected_words_hfr_cp_main.h", f"{NAME}_cp_main", rows_cp_main, g_cp_main, "Step 2: 4 atomic 4B-aligned branch commits.")
 
     # h15 probe + check header
     probe_code_pages = [
@@ -1255,7 +1209,7 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         assert run_size3(dm, fe) == (3840, 2160), f"CP-size3 stock-cols dm={dm:#x}"
         n += 1
 
-    # 2. CP-pict-ratio & atomic CP-hdmi-pict (both PAL and NTSC sensor states)
+    # 2. Picture-ratio & HDMI rectangle must stay stock in every state (no CP-pict / CP-hdmi hooks!)
     set_cols(1, 1)  # both patched to test full matrix, then also verify per-mode gating!
     def run_pict(dm, pw, ph, pt, pa, fm, f235=0):
         mu.mem_write(CP_IMAGER_DM, struct.pack("<H", dm))
@@ -1299,8 +1253,8 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         # HDMI non-zero fit_mode fall-back (r2=2, r3=1 -> must replay stock strh.w r0,[ip] with r0=0!)
         (0x0820, 1920, 1080, 2, 2, 1, 0, (0, 0, 1920, 1080), (0, 0, 1920, 1080)),
     ]
-    for dm, pw, ph, pt, pa, fm, f235, exp_app, exp_stk in pict_cases:
-        want = exp_stk if expect_stock else exp_app
+    for dm, pw, ph, pt, pa, fm, f235, _exp_3x2, exp_stk in pict_cases:
+        want = exp_stk  # picture-ratio / HDMI rectangle must stay 100% stock (never changes in movie mode)
         got = run_pict(dm, pw, ph, pt, pa, fm, f235)
         assert got == want, f"CP-pict/hdmi dm={dm:#x} pt={pt} pa={pa} fm={fm} f235={f235}: got {got} != {want}"
         n += 1
@@ -1722,13 +1676,13 @@ def emulate_all(cp, lm, built, rows_cp_cave, rows_cp_main, g_cp_cave, g_cp_main,
             rect = struct.unpack("<HHHH", mu_chk.mem_read(0x3003000, 8))
             assert rect in ((0, 0, 1920, 1080), (150, 0, 1620, 1080))
 
-    # j16 apply (6 atomic 4-byte-aligned branch commits)
+    # j16 apply (4 atomic 4-byte-aligned branch commits)
     out, st = run_cp_write_elf(built["j16"], cp_ram)
-    assert "DONE: every site holds the target bytes (apply)" in out and len(st["writes"]) == 6, out
+    assert "DONE: every site holds the target bytes (apply)" in out and len(st["writes"]) == 4, out
     out_a, _ = run_h15_elf(built["h15"], cp_ram, extra_pages)
     assert "== level 15 verdict: APPLIED: all guards and sites target" in out_a, out_a
     n_cp = emulate_cpapp_behavior(bytes(cp_ram), expect_stock=False)
-    print(f"[4/12] j16 commit apply: 6 atomic 4B words written, h15 APPLIED, Thumb-2 suite {n_cp}/{n_cp} PASS")
+    print(f"[4/12] j16 commit apply: 4 atomic 4B words written, h15 APPLIED, Thumb-2 suite {n_cp}/{n_cp} PASS")
 
     # Idempotency (h16 + j16 -> 0 writes)
     out_h, st_h = run_cp_write_elf(built["h16"], cp_ram)
@@ -1739,7 +1693,7 @@ def emulate_all(cp, lm, built, rows_cp_cave, rows_cp_main, g_cp_cave, g_cp_main,
     # Putback (j17 FIRST -> h17 SECOND -> bit-exact stock!)
     cp_applied_snap = bytes(cp_ram)
     out, st = run_cp_write_elf(built["j17"], cp_ram)
-    assert "DONE: every site holds the target bytes (put back)" in out and len(st["writes"]) == 6, out
+    assert "DONE: every site holds the target bytes (put back)" in out and len(st["writes"]) == 4, out
     assert emulate_cpapp_behavior(bytes(cp_ram), expect_stock=True) == n_stk
     out, st = run_cp_write_elf(built["h17"], cp_ram)
     assert "DONE: every site holds the target bytes (put back)" in out and len(st["writes"]) == len(rows_cp_cave), out
@@ -1772,8 +1726,8 @@ def emulate_all(cp, lm, built, rows_cp_cave, rows_cp_main, g_cp_cave, g_cp_main,
     cp_rollbacks = 0
     for key, base_img, pts in (
         ("h16", cp, (1, len(rows_cp_cave) // 2, len(rows_cp_cave))),
-        ("j16", cp, (1, 2, 3, 4, 5, 6)),
-        ("j17", cp_applied_snap, (1, 2, 3, 4, 5, 6)),
+        ("j16", cp, (1, 2, 3, 4)),
+        ("j17", cp_applied_snap, (1, 2, 3, 4)),
         ("h17", cp_applied_snap, (1, len(rows_cp_cave) // 2, len(rows_cp_cave))),
     ):
         for k in pts:
