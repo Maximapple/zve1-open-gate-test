@@ -200,6 +200,37 @@
    "text": "Puts the menu rows back to stock."
   },
   {
+   "name": "De-Squeeze AF & Tracking Box Fix (not run)",
+   "args": [
+    "desqueeze-af"
+   ],
+   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Volatile RAM only (d43 check, d44 apply): rescales cpActAfWindow and cpActTrackingFrame coordinates and adds the HDMI r0==2 rect gate. Never writes BKID 0x02cf1744 or NVRAM."
+  },
+  {
+   "name": "Put back De-Squeeze AF & Tracking Box Fix",
+   "args": [
+    "desqueeze-af-putback"
+   ],
+   "text": "Put the De-Squeeze AF & Tracking Box Fix back to stock (d45, restores hooks before zeroing cave; offline-emulated only)."
+  },
+  {
+   "name": "1.7x / 1.8x Anamorphic De-Squeeze Ratios (not run)",
+   "args": [
+    "anamorphic-17-18x"
+   ],
+   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Volatile RAM only (d46 check, d47 apply): adds 1.7x (code 3) and 1.8x (code 4) anamorphic de-squeeze ratios alongside 1.3x and 2.0x on LCD and HDMI."
+  },
+  {
+   "name": "Put back 1.7x / 1.8x Anamorphic De-Squeeze Ratios",
+   "args": [
+    "anamorphic-17-18x-putback"
+   ],
+   "text": "Put the 1.7x / 1.8x Anamorphic De-Squeeze Ratios back to stock (d48, restores hooks before zeroing cave; offline-emulated only)."
+  },
+  {
+   "name": "Noise reduction off (temporal + spatial)",
+  },
+  {
    "name": "Noise reduction off (spatial)",
    "args": [
     "nr-off"
@@ -287,6 +318,22 @@
    ],
    "default": false,
    "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
+  },
+  {
+   "name": "De-Squeeze AF & Tracking Box Fix (not run)",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Combine De-Squeeze AF/Tracking rescaling + HDMI r0==2 rect gate (d43/d44/d45) with an open-gate apply/putback, screen, or dsqmenu."
+  },
+  {
+   "name": "1.7x / 1.8x Anamorphic De-Squeeze (not run)",
+   "args": [
+    "--anamorphic-17-18x"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Combine 1.7x/1.8x anamorphic de-squeeze ratios alongside 1.3x/2.0x (d46/d47/d48) with an open-gate apply/putback, screen, or dsqmenu."
   }
  ],
  "extra": [
@@ -294,7 +341,9 @@
   "--no-meta",
   "--nr-off",
   "--nrs-off",
-  "--lim28-off"
+  "--lim28-off",
+  "--desqueeze-af",
+  "--anamorphic-17-18x"
  ],
  "modes": [
   {

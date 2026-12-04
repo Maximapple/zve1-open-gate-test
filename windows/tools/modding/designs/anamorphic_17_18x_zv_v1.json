@@ -1,0 +1,134 @@
+{
+ "schema_version": 1,
+ "design": "anamorphic_17_18x_zv_v1",
+ "kind": "ram_words",
+ "ordered": true,
+ "build": "zve1_202",
+ "version_txt": "32000_08.2025101101",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "1.7x / 1.8x Anamorphic De-Squeeze Ratios alongside 1.3x / 2.0x (d46/d47/d48)",
+ "status": "offline-emulated only, not yet tested on physical hardware",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "cp_image": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
+ },
+ "step_check": "d46",
+ "step_apply": "d47",
+ "step_putback": "d48",
+ "cave_range": [
+  "0xc44110",
+  "0xc44250"
+ ],
+ "patches": [
+  {
+   "id": "d47-cave",
+   "binary": "cp_image",
+   "file_off": "0xb3c110",
+   "ram_address": "0xc44110",
+   "length": 320,
+   "old": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "new": "d7f81080032802d0042800d0704700b00546022e0fd0052e18bf7047032d04d04ff00509112676f696b34ff05a0940f2211676f690b300f05af8032d0ad020b94ff00509102676f686b34ff00a091b2676f681b320b94ff02d09882676f67bb34ff01409332676f676b300b5304688470278032a02d0042a00d000bd01b015463068d0f8a8143046884702280ed0052822d0162820d03068d0f8681430468847052819d0022818bfb2f5ac9800f02bf8032d08d018b905241025b2f573980a241b25b2f56f9818b92d248825b2f56a9814243325b2f56698042d04d05a2440f22115b2f55f9805241125b2f55b9800b545f68840c0f21f00007810b100f010f800bd012000bd00b546f27220c0f21f000078032802d100f003f800bd012000bd42f22870c0f27f100088c0f30c00b0f50c6f18bfb0f5026f0cbf012000207047",
+   "code": true,
+   "note": "Thumb-2 1.7x/1.8x anamorphic ratio cave (320 B)"
+  },
+  {
+   "id": "d47-SetDeSqueeze-34",
+   "binary": "cp_image",
+   "file_off": "0x5ae298",
+   "ram_address": "0x6b6298",
+   "length": 4,
+   "old": "032938bf",
+   "new": "052938bf",
+   "code": true,
+   "note": "Allow codes 3 (1.7x) & 4 (1.8x) alongside 1.3x & 2.0x"
+  },
+  {
+   "id": "d47-lcd-hook",
+   "binary": "cp_image",
+   "file_off": "0x5b2824",
+   "ram_address": "0x6ba824",
+   "length": 4,
+   "old": "d7f81080",
+   "new": "89f174f4",
+   "code": true,
+   "note": "desqueeze_ratio slots 3 (1.7x) & 4 (1.8x)"
+  },
+  {
+   "id": "d47-hdmi-hook",
+   "binary": "cp_image",
+   "file_off": "0xee264",
+   "ram_address": "0x1f6264",
+   "length": 4,
+   "old": "30468847",
+   "new": "4df289df",
+   "code": true,
+   "note": "hdmi_desqueeze_ratio slots 3 (1.7x) & 4 (1.8x)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "cp_image",
+   "file_off": "0xb3c100",
+   "ram_address": "0xc44100",
+   "length": 16,
+   "bytes": "00000000000000000000000000000000",
+   "note": "zero padding before X16 cave"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0xb3c250",
+   "ram_address": "0xc44250",
+   "length": 16,
+   "bytes": "00000000000000000000000000000000",
+   "note": "zero padding after X16 cave"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0xee260",
+   "ram_address": "0x1f6260",
+   "length": 4,
+   "bytes": "d0f87817",
+   "note": "hdmi_desqueeze_ratio before 0x1f6264"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0xee268",
+   "ram_address": "0x1f6268",
+   "length": 8,
+   "bytes": "0078012804d00228",
+   "note": "hdmi_desqueeze_ratio after 0x1f6264"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x5b2820",
+   "ram_address": "0x6ba820",
+   "length": 4,
+   "bytes": "88470078",
+   "note": "desqueeze_ratio before 0x6ba824"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x5b2828",
+   "ram_address": "0x6ba828",
+   "length": 8,
+   "bytes": "022815d0012808d1",
+   "note": "desqueeze_ratio after 0x6ba824"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x5ae288",
+   "ram_address": "0x6b6288",
+   "length": 16,
+   "bytes": "02af82b00d4628688168284688470178",
+   "note": "SetDeSqueeze prologue before 0x6b6298"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x5ae29c",
+   "ram_address": "0x6b629c",
+   "length": 16,
+   "bytes": "417838bf02290dd3012441f227310423",
+   "note": "SetDeSqueeze body after 0x6b6298"
+  }
+ ]
+}

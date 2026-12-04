@@ -135,6 +135,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
+         # De-Squeeze AF & Tracking Box Fix + HDMI r0==2 overlays (desqueeze_af_zv_v1) and 1.7x/1.8x anamorphic ratios (anamorphic_17_18x_zv_v1); offline-emulated only
+         "desqueeze-af-check": ("d43",), "desqueeze-af": ("d43", "d44"), "desqueeze-af-putback": ("d45",),
+         "anamorphic-17-18x-check": ("d46",), "anamorphic-17-18x": ("d46", "d47"), "anamorphic-17-18x-putback": ("d48",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
@@ -166,6 +169,8 @@ CLEAR_BURST_LINES = [
 BURST_SAVE_LINES = save_lines("burst interval", "T17", "burst80_putback", "another saved block")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
+OSD_CHECKS = ("dsqmenu-check", "desqueeze-af-check", "anamorphic-17-18x-check")
+OSD_STATES = ("dsqmenu", "dsqmenu-putback", "desqueeze-af", "desqueeze-af-putback", "anamorphic-17-18x", "anamorphic-17-18x-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -456,10 +461,13 @@ def engine(name="one_session"):
     return osn, osn.KitAdapter(zv_run.R, c, zv_run, also_ok=ALSO_OK, check_ok=check_ok, name=name)
 
 
+SELF_CHECKED_STEPS = {"d36", "d37", "d43", "d44", "d46", "d47"}
+
+
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # dsqmenu (d36), desqueeze-af (d43), and anamorphic-17-18x (d46) bring their own stricter read-only checks when run without other steps
+    return (("check",) if applying and not all(k in SELF_CHECKED_STEPS for k in steps) else ()) + tuple(steps)
 
 
 def offline(mode, plan, one, closing):
@@ -583,6 +591,8 @@ def main():
     ap.add_argument("--nr-off", action="store_true", help="disable spatial NR (Y16/Y17) in video; with a put back also the put back of the temporal step of kits before 1.0 (V17)")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
+    ap.add_argument("--desqueeze-af", action="store_true", help="combine De-Squeeze AF & Tracking box fix + HDMI r0==2 overlays (d43/d44/d45; offline-emulated only, not yet tested on physical hardware)")
+    ap.add_argument("--anamorphic-17-18x", action="store_true", help="combine 1.7x/1.8x anamorphic de-squeeze ratios alongside 1.3x/2.0x (d46/d47/d48; offline-emulated only, not yet tested on physical hardware)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -597,15 +607,19 @@ def main():
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
-    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES:
+    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES + OSD_CHECKS + OSD_STATES:
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     any_nr = a.nr_off or a.nrs_off or a.lim28_off
-    if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active):
+    if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active or a.desqueeze_af or a.anamorphic_17_18x):
         raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
     if any_nr and a.what == "dsqmenu-check":
         raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in OSD_CHECKS:
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
+    if (a.desqueeze_af or a.anamorphic_17_18x) and a.what in OSD_CHECKS + HEVC_STATES + BURST_STATES + NR_STATES:
+        raise SystemExit("--desqueeze-af and --anamorphic-17-18x go with open-gate apply/putback, screen, dsqmenu, or each other (not read-only checks or standalone hevc25/burst80/nr-off). Nothing was sent.")
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -622,12 +636,22 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "desqueeze-af", "anamorphic-17-18x")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
         extra_nr = nr_steps(applying, a.nr_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
+    want_af = a.desqueeze_af and a.what not in ("desqueeze-af", "desqueeze-af-putback")
+    want_ana = a.anamorphic_17_18x and a.what not in ("anamorphic-17-18x", "anamorphic-17-18x-putback")
+    if applying:
+        if want_af:
+            steps = steps + ("d43", "d44")
+        if want_ana:
+            steps = steps + ("d46", "d47")
+    elif a.what not in OSD_CHECKS:
+        pre = (("d48",) if want_ana else ()) + (("d45",) if want_af else ())
+        steps = pre + steps
     closing = a.what in APPLIES or a.what == "screen"
     new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
@@ -694,13 +718,19 @@ def main():
         say("  2.25:1, 2.39:1, 2.55:1 and 1.33x / 1.5x / 1.6x / 1.7x vertical), and the choices worked in stills and in video. Not yet tried on a camera: a custom key assigned to it, the put back, NTSC.")
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
+    if "d44" in steps or "d45" in steps:
+        say("DE-SQUEEZE AF & TRACKING BOX FIX (desqueeze_af_zv_v1, d43/d44/d45): OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE.")
+        say("  100% volatile RAM-only (zero flash/NVRAM writes; BKID 0x02cf1744 is never written). Fixes cpActAfWindow & cpActTrackingFrame rescaling + HDMI r0==2 rect gate.")
+    if "d47" in steps or "d48" in steps:
+        say("1.7x / 1.8x ANAMORPHIC DE-SQUEEZE RATIOS (anamorphic_17_18x_zv_v1, d46/d47/d48): OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE.")
+        say("  100% volatile RAM-only (zero flash/NVRAM writes; BKID 0x02cf1744 is never written). Adds 1.7x (code 3) & 1.8x (code 4) alongside 1.3x & 2.0x on LCD & HDMI.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if "V17" in steps:
         for line in CLEAR_NRV_LINES:
             say(line)
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES + ("dsqmenu", "desqueeze-af", "anamorphic-17-18x"):
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
