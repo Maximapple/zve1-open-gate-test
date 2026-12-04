@@ -149,9 +149,17 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # m43..m45: Clean 3:2 pillarboxed HDMI (1620x1080 / 3240x2160) & uncropped 3:2 anamorphic HDMI de-squeeze (hdmi32_zv_v1; offline-emulated only, not yet tested on physical hardware)
+    "m43": ("libJit_zv_m43.so", "7480239d8b8c7532ff45af4e3eadfcaa239cf0af52615b2e6c208f43d6b4295f", "check (read-only) hdmi32_zv_v1: every guard and every site, no write (offline-emulated only, not yet tested on physical hardware)"),
+    "m44": ("libJit_zv_m44.so", "2cd1600223397d6e225f171ba03933d49535a53ab6982c711d9a8a67cda4331b", "apply hdmi32_zv_v1 (Clean 3:2 HDMI & uncropped 3:2 anamorphic HDMI de-squeeze; offline-emulated only, not yet tested on physical hardware)"),
+    "m45": ("libJit_zv_m45.so", "8b593b43d6c6bf87b8e1c7c9f606996695473a58a8a7f37a8bf2c0b593da16a3", "put back hdmi32_zv_v1 (offline-emulated only)"),
+    # m46..m48: HDMI Cinema OSD 3:2 (hdmi32_pro_zv_v1; offline-emulated only, not yet tested on physical hardware)
+    "m46": ("libJit_zv_m46.so", "cb5a61d857a7ce77a6d177b1aa9fd559848705e324cd65a0d35c2c4f24287ead", "check (read-only) hdmi32_pro_zv_v1: every guard and every site, no write (offline-emulated only, not yet tested on physical hardware)"),
+    "m47": ("libJit_zv_m47.so", "c3b8c627d150c60395a0ab6b7e7303950caf2ed9efce30962a5a9bf55493b5f3", "apply hdmi32_pro_zv_v1 (HDMI Info Display / Cinema OSD 3:2 rect preservation; offline-emulated only, not yet tested on physical hardware)"),
+    "m48": ("libJit_zv_m48.so", "05cbcf4098c19a0833905aa327de2ece7408cd5d4cb993cf393da481f36dc40e", "put back hdmi32_pro_zv_v1 (offline-emulated only)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "m": 2600}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"
