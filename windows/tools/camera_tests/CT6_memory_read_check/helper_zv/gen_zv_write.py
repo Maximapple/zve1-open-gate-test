@@ -136,7 +136,10 @@ WORD_REGIONS = {"outsz2560_zv_v1": ((SIZE_TABLE,), ()),
                 "nrvoff_zv_v1": (((0x19967E4, 0x19967E8),), ((0x4B2134, 0x4B214C), (0x19967E0, 0x19967EC))),
                 "nrsoff_zv_v1": (((0x2040958, 0x204095C),), ((0x9163D0, 0x9163E0), (0x3806C2, 0x3806D0), (0x204095C, 0x2040960))),
                 "lim28off_zv_v1": (((0x2040958, 0x204095C),), ((0x9163D0, 0x9163E0), (0x3806C2, 0x3806D0), (0x204095C, 0x2040960))),
-                "nrslim28off_zv_v1": (((0x2040958, 0x204095C),), ((0x9163D0, 0x9163E0), (0x3806C2, 0x3806D0), (0x204095C, 0x2040960)))}
+                "nrslim28off_zv_v1": (((0x2040958, 0x204095C),), ((0x9163D0, 0x9163E0), (0x3806C2, 0x3806D0), (0x204095C, 0x2040960))),
+                # 4-Axis Anamorphic IBIS Roll Lock (0x00a9c240 Roll filter reset + 0x00a9cd68..0x00a9cd94 Roll getters)
+                "ibisroll_zv_v1": (((0x00A9C240, 0x00A9C244), (0x00A9CD68, 0x00A9CD6C), (0x00A9CD74, 0x00A9CD78), (0x00A9CD80, 0x00A9CD84), (0x00A9CD90, 0x00A9CD94)),
+                                   ((0x00A9C230, 0x00A9C254), (0x00A9CD58, 0x00A9CDA4)))}
 
 
 def words_header(name):
@@ -316,3 +319,4 @@ if __name__ == "__main__":
         print("   mp header %s:" % n, mp_header(n))
     for n in ("nrvoff_zv_v1", "nrsoff_zv_v1", "lim28off_zv_v1", "nrslim28off_zv_v1"):
         print("   words header, NR %s:" % n, words_header(n))
+    print("   words header, IBIS Roll Lock (r16 / r17):", words_header("ibisroll_zv_v1"))

@@ -237,6 +237,20 @@
     "clear-temporal-nr-setting"
    ],
    "text": "For a camera that ever had noise reduction off from a kit before 1.0 (or from the phone app): that step switched temporal noise reduction off with a byte the camera SAVES, so taking the battery out does not undo it. This writes the camera's own 0 only if the byte reads 1 (V17). Then follow the saving steps it prints. Emulated only."
+  },
+  {
+   "name": "4-Axis Anamorphic IBIS Roll Lock (disable Roll axis)",
+   "args": [
+    "ibisroll"
+   ],
+   "text": "Disable IBIS Roll axis compensation (r16: 5 words in cpapp-b.bin) while keeping 4-axis Pitch/Yaw/X/Y stabilization active for anamorphic lenses. Offline-emulated only, not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back 4-Axis IBIS Roll Lock (restore 5-axis stock)",
+   "args": [
+    "ibisroll-putback"
+   ],
+   "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
   }
  ],
  "boxes": [
@@ -287,6 +301,14 @@
    ],
    "default": false,
    "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
+  },
+  {
+   "name": "4-Axis Anamorphic IBIS Roll Lock",
+   "args": [
+    "--ibis-roll-lock"
+   ],
+   "default": false,
+   "text": "With an open-gate or De-Squeeze apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). Offline-emulated only, not yet tested on physical hardware. Put back an apply made with it with it ticked."
   }
  ],
  "extra": [
@@ -294,7 +316,8 @@
   "--no-meta",
   "--nr-off",
   "--nrs-off",
-  "--lim28-off"
+  "--lim28-off",
+  "--ibis-roll-lock"
  ],
  "modes": [
   {

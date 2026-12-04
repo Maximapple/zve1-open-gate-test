@@ -1,0 +1,80 @@
+{
+ "design": "ibisroll_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "kind": "ram_words",
+ "title": "4-Axis Anamorphic IBIS Roll Lock (disable Roll axis compensation, preserve Pitch/Yaw/X/Y)",
+ "artifact_sha256": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a",
+ "generated_by": "windows/tools/modding/zve1/gen_zv_ibisroll.py",
+ "status": "offline-emulated only, not yet tested on physical hardware",
+ "sites": [
+  {
+   "ram_address": "0xa9c240",
+   "old": "5ed046f2",
+   "new": "00bf46f2",
+   "what": "0x00a9c240: beq #0xa9c300 (5ed0) -> nop (00bf); force Roll IBIS filter to run its reset block"
+  },
+  {
+   "ram_address": "0xa9cd68",
+   "old": "12880280",
+   "new": "00220280",
+   "what": "0x00a9cd68: ldrh r2,[r2] (1288) -> movs r2,#0 (0022) in get_roll_xy (0x01a06670)"
+  },
+  {
+   "ram_address": "0xa9cd74",
+   "old": "00880880",
+   "new": "00200880",
+   "what": "0x00a9cd74: ldrh r0,[r0] (0088) -> movs r0,#0 (0020) in get_roll_xy (0x01a06672)"
+  },
+  {
+   "ram_address": "0xa9cd80",
+   "old": "a010b0f9",
+   "new": "a0104ff0",
+   "what": "0x00a9cd82: ldrsh.w r0,[r0] (b0f90000) -> mov.w r0,#0 (4ff00000) in get_roll_angle_1 (aligned word at 0x00a9cd80)"
+  },
+  {
+   "ram_address": "0xa9cd90",
+   "old": "b0f90000",
+   "new": "4ff00000",
+   "what": "0x00a9cd90: ldrsh.w r0,[r0] (b0f90000) -> mov.w r0,#0 (4ff00000) in get_roll_angle_2 (0x01a06674)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xa9c230",
+   "bytes": "2de9000f89b00d46044606f0f9fa0028",
+   "what": "16-byte prologue guard before 0x00a9c240 (push.w/sub/mov/bl 0xaa2830/cmp r0,#0)"
+  },
+  {
+   "ram_address": "0xa9c244",
+   "bytes": "706100204bf67802c0f2a011c0f29412",
+   "what": "16-byte reset-block guard after 0x00a9c240 (zeroes 0x01a06670 and 0x0194b878)"
+  },
+  {
+   "ram_address": "0xa9cd58",
+   "bytes": "c0f2a5110870704746f27062c0f2a012",
+   "what": "16-byte guard before 0x00a9cd68 (0x00a9cd58..0x00a9cd68)"
+  },
+  {
+   "ram_address": "0xa9cd6c",
+   "bytes": "46f27260c0f2a010",
+   "what": "8-byte guard between 0x00a9cd68 and 0x00a9cd74 (movw/movt 0x01a06672)"
+  },
+  {
+   "ram_address": "0xa9cd78",
+   "bytes": "704746f27460c0f2",
+   "what": "8-byte guard between 0x00a9cd74 and 0x00a9cd80 (bx lr; movw/movt 0x01a06674)"
+  },
+  {
+   "ram_address": "0xa9cd84",
+   "bytes": "0000704746f27460c0f2a010",
+   "what": "12-byte guard between 0x00a9cd80 and 0x00a9cd90 (bx lr; movw/movt 0x01a06674)"
+  },
+  {
+   "ram_address": "0xa9cd94",
+   "bytes": "70474af2fe71c0f2a5110870704700f0",
+   "what": "16-byte epilogue guard after 0x00a9cd90 (0x00a9cd94..0x00a9cda4)"
+  }
+ ],
+ "restore": "put back all 5 words to stock (r17 / ibisroll-putback), or cold boot (battery out for 10 seconds)"
+}
