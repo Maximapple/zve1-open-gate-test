@@ -12,7 +12,7 @@ echo "==== ZV-E1 dump info, kit $VERSION ===="
 echo "ZV-E1 open gate test kit $VERSION (build 2d11fb31ad8aa0c5ce15a96b600b2fc1) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"
 echo "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."
 # ZV-E1 (firmware 2.02): read-only dump of facts for the port (logs, tables, memory map).
-# READ-ONLY: nothing in the camera's memory or settings is changed. Extra options are passed on, e.g.  --dry-run  --selftest
+# READ-ONLY dump: no camera memory, firmware, or settings are changed (temporarily writes/deletes helper on service partition). Extra options: --dry-run --selftest
 cd "$(dirname "$0")" || exit 1
 read -r -p "Firmware version shown in the camera's menu (Setup, Version), e.g. 2.02: " FWV
 echo "The results go to windows/camera_private (newest folder). Zip that folder and send it back."

@@ -340,7 +340,7 @@ def selftest(plan, libs, ad, run_helper=None):
         check(True, "guard: bytes that are not the step's pinned library are refused (one bit changed)")
     # the guard's mount rule: only the two forms, and the unmount only after this session's own mount
     rl = R.rules(lib0)
-    for form, ok in ((b"\x00\x00", True), (b"\x00\x01", True), (b"\x01\x00", False), (b"\x00", False), (b"\x00\x00\x00", False)):
+    for form, ok in ((b"\x00\x00", True), (b"\x00\x01", True), (b"\x01\x00", False), (b"\x00", False), (b"\x00\x00\x00", False), (b"", False)):
         try:
             c.classify_service_packet(c.PFUNC_ADJUST, b"\x01\x10\x02\x40" + form, rl)
             good_form = ok

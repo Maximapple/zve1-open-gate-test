@@ -10,7 +10,7 @@ echo ==== ZV-E1 check readonly, kit %VERSION% ====
 echo ZV-E1 open gate test kit %VERSION% (build 2d11fb31ad8aa0c5ce15a96b600b2fc1) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern
 echo GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk.
 rem ZV-E1 (firmware 2.02): read-only check of the open-gate sites. Verdict READY / NOT READY.
-rem READ-ONLY: nothing in the camera's memory or settings is changed. Extra options are passed on, e.g.  --dry-run  --selftest
+rem READ-ONLY check: no camera memory, firmware, or settings are changed (temporarily writes/deletes helper on service partition). Extra options: --dry-run --selftest
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
   echo Python environment missing: run setup.cmd first.

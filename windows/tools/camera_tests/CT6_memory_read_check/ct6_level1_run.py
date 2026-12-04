@@ -798,12 +798,14 @@ class Guard(c.ServiceGuard):
                 raise c.GuardRefusal("a second JIRITSU_MOUNT in one session")
             if form == UNMOUNT_FORM and not self.mounted:
                 raise c.GuardRefusal("JIRITSU_MOUNT unmount form when this session did not mount the service partition")
-            response, out = super().send(pFunc, data, oData)
+            try:
+                response, out = super().send(pFunc, data, oData)
+            finally:
+                if form == UNMOUNT_FORM:
+                    self.mounted = False                               # one attempt, ok or not: it is never repeated
             status = struct.unpack_from("<I", out)[0] if len(out) >= 4 else None
-            if form == MOUNT_FORM and status == ST_OK:
+            if response == 0 and form == MOUNT_FORM and status == ST_OK:
                 self.mounted = True
-            elif form == UNMOUNT_FORM:
-                self.mounted = False                                   # one attempt, ok or not: it is never repeated
             return response, out
         if name == "FILE_DELETE2" and self._path_set == RESULT_PATH and self.allow_result_delete:
             self.allow_result_delete = False                           # one delete of the result file, after its content was checked (--clear-result)
@@ -2077,7 +2079,7 @@ def make_sim(lib, files=None, fault=None):
             self.fs = {"/usr/share/pmbp/DeviceInfo.xml": (c.EXTRACTED / KNOWN_FILE).read_bytes()}
             self.fs.update(files or {})
             self.loads, self.how, self.dead = 0, None, False
-            self.mounted = fault not in ("nomount", "mountfail")        # "nomount": a unit without /tmp/jiritsu (0x10000004 until JIRITSU_MOUNT); "mountfail": and the mount fails
+            self.mounted = fault not in ("nomount", "mountfail", "unmountfail")  # "nomount": no /tmp/jiritsu (0x10000004 until JIRITSU_MOUNT); "mountfail": mount fails; "unmountfail": unmount fails
             self.mount_log = []
 
         def write(self, data, ep=0):
@@ -2097,10 +2099,12 @@ def make_sim(lib, files=None, fault=None):
                 self.mount_log.append(form.hex())
                 if form == MOUNT_FORM:
                     if fault == "mountfail":
-                        return 0, st(0x10000002)
+                        return 0, st(0x1000000D)
                     self.mounted = True
                 else:
                     self.mounted = False
+                    if fault == "unmountfail":
+                        return 0, st(0x1000000E)
                 return 0, st(ST_OK)
             if name in ("GET_FILE2", "SET_FILE2", "FILE_DELETE2") and not self.mounted:
                 self._path = None
@@ -2480,6 +2484,17 @@ def selftest(lib):
     stopped, sim, s = stateful(lambda cam: (select(cam, LIB_PATH), command(cam, SET_FILE2, b"\x00\xff\x00" + lib),
                                             select(cam, LIB_PATH), command(cam, SET_FILE2, b"\x00\xff\x00" + lib)))
     check(stopped and "second file write" in stopped and sent(s).count(W) == 1, "guard: a second write in one session is refused")
+    s, sim, stopped = simulate(lib, body_run, fault="nomount")
+    check(not stopped and not sim.unexpected and sent(s).count("JIRITSU_MOUNT") == 2 and sim.mount_log == ["0000", "0001"] and not sim.mounted
+          and sent(s).index("JIRITSU_MOUNT") < sent(s).index(W) and sent(s)[-1] == "JIRITSU_MOUNT",
+          "unit without /tmp/jiritsu: mounted once after 0x10000004, run completes, unmounted last")
+    s, sim, stopped = simulate(lib, body_run, fault="mountfail")
+    check(bool(stopped) and "JIRITSU_MOUNT" in stopped and sim.mount_log == ["0000"] and W not in sent(s) and sent(s) == ["SET_FILE_PATH", "GET_FILE2", "JIRITSU_MOUNT"],
+          "unit without /tmp/jiritsu where mount fails: stops with mount status, nothing written, no unmount sent")
+    stopped, sim, s = stateful(lambda cam: command(cam, JIRITSU_MOUNT, UNMOUNT_FORM))
+    check(stopped and "did not mount" in stopped and "JIRITSU_MOUNT" not in sent(s), "guard: unmount without this session's mount is refused")
+    stopped, sim, s = stateful(lambda cam: (command(cam, JIRITSU_MOUNT, MOUNT_FORM), command(cam, JIRITSU_MOUNT, MOUNT_FORM)))
+    check(stopped and "second JIRITSU_MOUNT" in stopped and sent(s).count("JIRITSU_MOUNT") == 1, "guard: a second mount in one session is refused")
     check(len(refusals(lib)) == 15, "guard: 15 packets that must never leave are refused")
     global CLEAR_SHA
     saved, CLEAR_SHA = CLEAR_SHA, c.sha256(b"an earlier result")
