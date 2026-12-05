@@ -113,8 +113,8 @@ class IbisRollZvTest(unittest.TestCase):
             self.assertIn(b"ibisroll_zv_v1", blob)
 
     def test_level_numbers_and_step_ids_do_not_collide(self):
-        self.assertEqual(zv_run.LEVELS["r16"], 2616)
-        self.assertEqual(zv_run.LEVELS["r17"], 2617)
+        self.assertEqual(zv_run.LEVELS["r16"], 4216)
+        self.assertEqual(zv_run.LEVELS["r17"], 4217)
         vals = [zv_run.LEVELS[k] for k in zv_run.WRITE_STEPS]
         self.assertEqual(len(set(vals)), len(vals))
         lower_keys = [k.lower() for k in zv_run.WRITE_STEPS]

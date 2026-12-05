@@ -154,7 +154,7 @@ WRITE_STEPS = {
     "r17": ("libJit_zv_r17.so", "1335c0517df3c61e9cfd221eb46dddf20706d48f0eb1252ff78c3cb56596fa40", "put back ibisroll_zv_v1 (restore stock 5-axis IBIS)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "r": 2600}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "r": 4200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"
