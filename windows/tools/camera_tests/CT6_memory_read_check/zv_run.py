@@ -149,9 +149,14 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # p36 / p37 / p38: PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_zv_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).
+    # Changes appFw.so PT_LOAD[0] XAVC S 4K 4:2:2 10-bit VPC 2 -> 7 (mov w0, #2 -> mov w0, #7) via COW mprotect + I/D-cache sync.
+    "p36": ("libJit_zv_p36.so", "fa9cf1c9eaa6b661524532dd69187400ae9a64b3cab04501025310b42cce2e19", "check (read-only) pal25_hevc_422_zv_v1: 5 appFw.so guards + 2 VPC sites; zero writes (OFFLINE-EMULATED ONLY)"),
+    "p37": ("libJit_zv_p37.so", "6fdeda1a1fc0ad5038d7a07ed8a30bc9e57322c0faaae827030ec906d280e738", "apply pal25_hevc_422_zv_v1 (XAVC S 4K 25p 4:2:2 10-bit 140M -> HEVC 4:2:2 10-bit via COW mprotect; OFFLINE-EMULATED ONLY)"),
+    "p38": ("libJit_zv_p38.so", "87553f6886b4979ae83b7de10f687ec31acb841d2fad4727e0afbfca5bd2c47b", "put back pal25_hevc_422_zv_v1 (restore appFw.so VPC 7 -> 2)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "p": 6100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"

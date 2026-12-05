@@ -20,9 +20,18 @@
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"
 SEN="$H/../../../work/extracted/zve1_202/0700_part_image/dev/nflasha15/lib/libsencore.so"
+if [ -n "${ZIG_PYTHON:-}" ]; then
+  PY="$ZIG_PYTHON"
+elif [ -x "$H/../../../work/venv_zig/Scripts/python.exe" ]; then
+  PY="$H/../../../work/venv_zig/Scripts/python.exe"
+else
+  PY="python3"
+fi
 cd "$H/../helper"
-CC=(../../../work/venv_zig/Scripts/python.exe -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
+CC=("$PY" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
+MODE="${1:-}"
+if [ "$MODE" != "--only-pal25-hevc422" ]; then
 for L in 5 6; do
   "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogsq_zv_v2.h"' '-DDESIGN_LABEL="ogsq_zv_v2"' -DIMAGER=0x17f1f64UL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
     readcheck.c "$SEN" -o "$H/libJit_zv_L$L.so"
@@ -110,5 +119,18 @@ for P in "V nrvoff" "Y nrsoff" "U lim28off" "Z nrslim28off"; do
     "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$2_zv_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_zv_$1$L.so"
   done
 done
+fi
+# PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_zv_v1): read-only check (p36), apply (p37), put back (p38).
+for P in "p36 36" "p37 37" "p38 38"; do
+  set -- $P
+  "${CC[@]}" -DLEVEL=$2 '-DMP_H="expected_mp_pal25_hevc_422_zv_v1.h"' pal25_hevc_422.c -o "$H/libJit_zv_$1.so"
+done
 cd "$H"
-for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 W16 W17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
+hash_file() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
+}
+if [ "$MODE" = "--only-pal25-hevc422" ]; then
+  for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 W16 W17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20 p36 p37 p38; do echo "$(hash_file libJit_zv_$N.so) $(wc -c < libJit_zv_$N.so | tr -d ' ') $N"; done
+else
+  for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20 p36 p37 p38; do echo "$(hash_file libJit_zv_$N.so) $(wc -c < libJit_zv_$N.so | tr -d ' ') $N"; done
+fi

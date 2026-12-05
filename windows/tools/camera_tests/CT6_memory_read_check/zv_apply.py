@@ -135,6 +135,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
+         # PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_zv_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "pal25-hevc422-check": ("p36",), "pal25-hevc422": ("p36", "p37"), "pal25-hevc422-putback": ("p38",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
@@ -166,6 +168,7 @@ CLEAR_BURST_LINES = [
 BURST_SAVE_LINES = save_lines("burst interval", "T17", "burst80_putback", "another saved block")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
+PAL25_HEVC422_STATES = ("pal25-hevc422-check", "pal25-hevc422", "pal25-hevc422-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -458,8 +461,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # d36 (dsqmenu) and p36 (pal25_hevc_422) bring their own read-only check so they can run on top of applied open-gate states
+    return (("check",) if applying and steps[0] not in ("d36", "p36") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one, closing):
@@ -583,6 +586,7 @@ def main():
     ap.add_argument("--nr-off", action="store_true", help="disable spatial NR (Y16/Y17) in video; with a put back also the put back of the temporal step of kits before 1.0 (V17)")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
+    ap.add_argument("--pal25-hevc422", action="store_true", help="with an open-gate apply/putback: include pal25_hevc_422_zv_v1 (p36/p37 apply, p38 putback; XAVC S 4K 25p 4:2:2 10-bit 140M -> HEVC 4:2:2 10-bit; OFFLINE-EMULATED ONLY)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -602,10 +606,12 @@ def main():
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     any_nr = a.nr_off or a.nrs_off or a.lim28_off
-    if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active):
+    if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active or a.pal25_hevc422):
         raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
-    if any_nr and a.what == "dsqmenu-check":
-        raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in ("dsqmenu-check", "pal25-hevc422-check"):
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
+    if a.pal25_hevc422 and not state:
+        raise SystemExit("--pal25-hevc422 goes with an open-gate apply or put back (use pal25-hevc422 / pal25-hevc422-putback standalone). Nothing was sent.")
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -622,7 +628,9 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "pal25-hevc422")
+    if a.pal25_hevc422:
+        steps = steps + STEPS["pal25-hevc422"] if a.what in APPLIES else STEPS["pal25-hevc422-putback"] + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -656,7 +664,14 @@ def main():
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware%s)." % ("; V17 changes a switch that the camera saves" if "V17" in steps else "; T17 changes a table that the camera saves" if "T17" in steps else ", not its settings"))
+    if a.what == "pal25-hevc422-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 5 appFw.so guards and 2 VPC sites of pal25_hevc_422_zv_v1.")
+    else:
+        say("This WRITES into the running camera's memory (not its firmware%s)." % ("; V17 changes a switch that the camera saves" if "V17" in steps else "; T17 changes a table that the camera saves" if "T17" in steps else ", not its settings"))
+    if a.what in PAL25_HEVC422_STATES or a.pal25_hevc422:
+        say("PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_zv_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  Changes appFw.so PT_LOAD[0] VPC 2 -> 7 (mov w0, #2 -> mov w0, #7) via COW mprotect, turning XAVC S 4K 25p 4:2:2 10-bit 140M into HEVC 4:2:2 10-bit.")
+        say("  RateCheck::Normal_HEVC_Long_4K note: libmpr.so has vq=14 (140M) rows only for fps_cls=3 (24p), not fps_cls=2 (25p), so 25p 140M returns rate_class=0 unless card-speed check is disabled or norm_fps maps 2->3.")
     if sensor:
         modes = {"P5": "0x820", "P6": "0x820", "Q5": "0x820", "Q6": "0x820", "A5": "0x820 and its SteadyShot Active mode 0x2820", "A6": "0x820 and 0x2820", "X5": "0x820 and its SteadyShot Active mode 0x2820", "X6": "0x820 and 0x2820", "H5": "0x8c0", "H6": "0x8c0", "B5": "0x8c0 and its SteadyShot Active mode 0x28c0", "B6": "0x8c0 and 0x28c0"}[sensor]
         say("%s: the sensor step (%s) is for drive mode %s, the 4K %s of a %s camera. Needed: the camera set to %s, APS-C, Proxy and S&Q off." % (
@@ -700,6 +715,7 @@ def main():
         for line in CLEAR_NRV_LINES:
             say(line)
     if applying:
+    if applying and a.what not in PAL25_HEVC422_STATES:
         if not new_state and a.what not in NR_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
@@ -779,6 +795,9 @@ def main():
     if "T17" in steps:
         for line in BURST_SAVE_LINES:
             say(line)
+    if any(k in ("p37", "p38") for k in steps):
+        say("PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_zv_v1, OFFLINE-EMULATED ONLY) %s. Put back with pal25-hevc422-putback or a 10-second battery pull."
+            % ("applied" if applying else "put back"))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen should now show the whole picture at 3:2, filling the 3:2 screen,")
         say("  with the focus frames where the picture is. A circle should look round.")
@@ -790,7 +809,7 @@ def main():
     if a.what == "nr-off":
         for line in RESTARTED:
             say(line)
-    if applying and a.what not in NR_STATES:
+    if applying and a.what not in NR_STATES + PAL25_HEVC422_STATES:
         in_place = None
         if not movie:
             say(">>> Unplug USB. Then switch to MOVIE mode (Still/Movie/S&Q button; it does nothing while USB is connected).")
