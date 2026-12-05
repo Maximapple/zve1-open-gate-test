@@ -155,7 +155,7 @@ WRITE_STEPS = {
     "w38": ("libJit_zv_w38.so", "a24a1f8746378a89d5d97749969ce73094457cd4ee808764982e5ff0b4081826", "put back cardspeed400_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "w": 6100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "w": 6300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"
