@@ -1,10 +1,10 @@
-"""Build and emulate the eight hfr_fallback_zv_v2 libraries for ZV-E1 firmware 2.02:
+"""Build and emulate the eight hfr_fallback_zv_v3 libraries for ZV-E1 firmware 2.02:
 
   libJit_zv_h15.so  read-only probe_17f2728 + cpapp-b.bin guard/site check (0 writes)
   libJit_zv_h16.so  cpapp-b.bin step 1 apply: dead zero cave at 0xc0fd80 (disjoint from ddxbase 0xc0ff30)
   libJit_zv_h17.so  cpapp-b.bin step 2 putback: zero cave at 0xc0fd80 back to stock
   libJit_zv_j16.so  cpapp-b.bin step 2 apply: 4 single 4-byte-aligned atomic branch hooks
-                      (0x4c7b20 CP-size3, 0x1f5c60 CP-lcdfill, 0x4b3d3c CP-50p-mode, 0xb0ba60 CP-30p-mode)
+                      (0x4c7b20 CP-size3, 0x1f5c60 CP-lcdfill, 0x4b3d3c CP-25p30p-mode, 0xb0ba60 CP-50p60p-mode)
   libJit_zv_j17.so  cpapp-b.bin step 1 putback: restore 4 atomic branch hooks back to stock
   libJit_zv_h36.so  libmpr.so level 36: read-only check (15 guards + 26 write sites, 0 writes)
   libJit_zv_h37.so  libmpr.so level 37: apply (.rela.dyn cave 0x67400 FIRST, L2-lvl-avc, MPR-sq-norm,
@@ -61,8 +61,8 @@ CP_HOOK_SIZE3 = 0x4C7B20
 CP_HOOK_PICT = 0x1F5E90
 CP_HOOK_HDMI = 0x1F5EDC
 CP_HOOK_LCDFILL = 0x1F5C60
-CP_HOOK_50PMODE = 0x4B3D3C
-CP_HOOK_30PMODE = 0xB0BA60
+CP_HOOK_25P30P_MODE = 0x4B3D3C
+CP_HOOK_50P60P_MODE = 0xB0BA60
 CP_IMAGER_DM = 0x17F2728
 CP_COL_820 = 0xDCDD50      # 0x0820 C-column map: 11 stock, 1 when PAL 25p open-gate (P5/X5) is applied
 CP_COL_8C0 = 0xDCDD60      # 0x08c0 C-column map: 11 stock, 1 when NTSC 24p open-gate (L5/H5/B5) is applied
@@ -190,18 +190,20 @@ def build_cp_cave() -> tuple[bytes, dict]:
         buf.extend(t2_bcond16(pc(), og_target, 0))            # beq og_target
 
     # 1. CP-size3 (hook at 0x4c7b20 -> 0xc0fd80; uses ONLY r0!)
-    # Defense-in-depth: rejects movie FPS enum [r6,#0x88] == 2 (50p/60p) or >= 5 (100p/120p/200p/240p),
+    # Defense-in-depth on real cpapp-b.bin Fr enum [r6,#0x88] (0x336d5c table):
+    #   0=50i/60i, 1=50p/60p, 2=25p/30p, 3=23.98p, 4=24p, 5=100p/120p, 6=200p/240p
+    # Rejects <= 1 (50i/60i/50p/60p) and >= 5 (100p/120p/200p/240p),
     # AND checks live C-column map (0xdcdd50==1 for 0x820, 0xdcdd60==1 for 0x8c0).
     off_size3 = pc()
     assert off_size3 == CP_CAVE
-    # Prefix: ldr.w r0,[r6,#0x88](4) + cmp r0,#2(2) + beq fb(2) + cmp r0,#5(2) + bhs fb(2) + ldr r0,[r6](2) + ubfx(4) = 18B
+    # Prefix: ldr.w r0,[r6,#0x88](4) + cmp r0,#1(2) + bls fb(2) + cmp r0,#5(2) + bhs fb(2) + ldr r0,[r6](2) + ubfx(4) = 18B
     # dm_col_check: 42B -> fb at off_size3 + 60; fb body = 12B -> og at off_size3 + 72
     fb_size3 = off_size3 + 60
     og_size3 = fb_size3 + 12
     buf.extend(bytes.fromhex("d6f88800"))                     # ldr.w r0, [r6, #0x88]
-    buf.extend(bytes.fromhex("0228"))                         # cmp r0, #2 (50p/60p)
-    buf.extend(t2_bcond16(pc(), fb_size3, 0))                 # beq fb_size3
-    buf.extend(bytes.fromhex("0528"))                         # cmp r0, #5 (100p/120p/200p/240p)
+    buf.extend(bytes.fromhex("0128"))                         # cmp r0, #1 (0=50i/60i, 1=50p/60p)
+    buf.extend(t2_bcond16(pc(), fb_size3, 9))                 # bls fb_size3
+    buf.extend(bytes.fromhex("0528"))                         # cmp r0, #5 (5=100p/120p, 6=200p/240p)
     buf.extend(t2_bcond16(pc(), fb_size3, 2))                 # bhs fb_size3
     buf.extend(bytes.fromhex("3068"))                         # ldr r0, [r6]
     buf.extend(bytes.fromhex("c0f30c00"))                     # ubfx r0, r0, #0, #0xd
@@ -248,63 +250,66 @@ def build_cp_cave() -> tuple[bytes, dict]:
     buf.extend(bytes.fromhex("7047"))                         # bx lr
     pad4()
 
-    # 5. CP-50p-mode (atomic 4B-aligned hook at 0x4b3d3c inside 0x4b3b70 4K 50p/60p drive-mode dispatch)
-    # On ZV-E1 2.02, 0x0880/0x2880 are absent from 0xdcc524, so stock 0x4b3b70 falls back to 0x0820/0x2820,
-    # which shares picture records 0xd35f14/0xd36acc with 0x08c0!
-    # Therefore if EITHER PAL 25p ([0xdcdd50]==1) OR NTSC 24p ([0xdcdd60]==1) patched the shared 12-bit picture records,
-    # redirect 4K 50p/60p (Off/Std & Active) to Sony's untouched stock 10-bit 16:9 mode 0x0824 (own records 0xd37684/0xd3823c -> zero purple, zero squish!).
-    # If neither is patched (pure stock), replay `cmp.w r8, #2; b.w 0x4b3d40`.
-    off_50pmode = pc()
-    # +0x00: movw r6,#0xdd50(4)+movt r6,#0xdc(4)+ldr r6,[r6](2)+cmp r6,#1(2)+beq use_824_50p(2) = 14B
-    # +0x0e: movw r6,#0xdd60(4)+movt r6,#0xdc(4)+ldr r6,[r6](2)+cmp r6,#1(2)+bne stock_50p(2) = 14B
-    # +0x1c (use_824_50p): movw r6,#0x824(4)+movw r1,#0x824(4)+b.w 0x4b3d7c(4) = 12B
-    # +0x28 (stock_50p): cmp.w r8,#2(4)+b.w 0x4b3d40(4) = 8B
-    use_824_50p = off_50pmode + 28
-    stock_50p = use_824_50p + 12
+    # 5. CP-25p30p-mode (atomic 4B-aligned hook at 0x4b3d3c inside 0x4b3b70 4K 25p/30p [Fr==2] dispatch)
+    # On PAL (P5/X5, [0xdcdd50]==1), 4K 25p MUST stay in 0x0820/0x2820 for 3:2 Open Gate!
+    # When NTSC 24p (L5) patched 0x08c0 + shared picture records 0xd35f14/0xd36acc ([0xdcdd60]==1)
+    # while 0x0820 stays untouched 10-bit ([0xdcdd50]!=1), redirect NTSC 4K 29.97p (30p) from 0x0820/0x2820
+    # -> Sony's untouched stock 10-bit 16:9 mode 0x0824 (own records 0xd37684/0xd3823c -> zero purple!).
+    # On PAL (P5/X5, [0xdcdd50]==1) or pure stock ([0xdcdd60]!=1), replay stock `cmp.w r8, #2; b.w 0x4b3d40`.
+    off_25p30pmode = pc()
+    # +0x00: movw r6,#0xdd50(4)+movt r6,#0xdc(4)+ldr r6,[r6](2)+cmp r6,#1(2)+beq stock_25p30p(2) = 14B
+    # +0x0e: movw r6,#0xdd60(4)+movt r6,#0xdc(4)+ldr r6,[r6](2)+cmp r6,#1(2)+bne stock_25p30p(2) = 14B
+    # +0x1c (use_824_30p): movw r6,#0x824(4)+movw r1,#0x824(4)+b.w 0x4b3d7c(4) = 12B
+    # +0x28 (stock_25p30p): cmp.w r8,#2(4)+b.w 0x4b3d40(4) = 8B
+    use_824_30p = off_25p30pmode + 28
+    stock_25p30p = use_824_30p + 12
     buf.extend(t2_movw(6, CP_COL_820 & 0xFFFF))               # movw r6, #0xdd50
     buf.extend(t2_movt(6, CP_COL_820 >> 16))                  # movt r6, #0xdc
     buf.extend(bytes.fromhex("3668"))                         # ldr r6, [r6]
     buf.extend(bytes.fromhex("012e"))                         # cmp r6, #1
-    buf.extend(t2_bcond16(pc(), use_824_50p, 0))              # beq use_824_50p
+    buf.extend(t2_bcond16(pc(), stock_25p30p, 0))             # beq stock_25p30p (PAL 25p open-gate -> keep 0x0820/0x2820!)
     buf.extend(t2_movw(6, CP_COL_8C0 & 0xFFFF))               # movw r6, #0xdd60
     buf.extend(t2_movt(6, CP_COL_8C0 >> 16))                  # movt r6, #0xdc
     buf.extend(bytes.fromhex("3668"))                         # ldr r6, [r6]
     buf.extend(bytes.fromhex("012e"))                         # cmp r6, #1
-    buf.extend(t2_bcond16(pc(), stock_50p, 1))                # bne stock_50p
-    assert pc() == use_824_50p
+    buf.extend(t2_bcond16(pc(), stock_25p30p, 1))             # bne stock_25p30p (stock -> keep 0x0820/0x2820!)
+    assert pc() == use_824_30p
     buf.extend(bytes.fromhex("40f62406"))                     # movw r6, #0x824
     buf.extend(bytes.fromhex("40f62401"))                     # movw r1, #0x824
     buf.extend(t2_bw(pc(), 0x4B3D7C))                         # b.w 0x4b3d7c
-    assert pc() == stock_50p
+    assert pc() == stock_25p30p
     buf.extend(bytes.fromhex("b8f1020f"))                     # cmp.w r8, #2 (stock 0x4b3d3c)
     buf.extend(t2_bw(pc(), 0x4B3D40))                         # b.w 0x4b3d40
     pad4()
 
-    # 6. CP-30p-mode (atomic 4B-aligned hook at 0xb0ba60 inside 0xb0b948 4K 25p/30p drive-mode dispatch)
-    # When NTSC 24p (L5) patched 0x08c0 + shared picture records 0xd35f14/0xd36acc ([0xdcdd60]==1)
-    # while 0x0820 itself stays 10-bit ([0xdcdd50]!=1), redirect 4K 29.97p (30p) from 0x0820/0x2820 -> untouched
-    # 10-bit 16:9 mode 0x0824 (preventing 10-bit/12-bit purple shift!).
-    # On PAL (P5/X5, [0xdcdd50]==1) or pure stock ([0xdcdd60]!=1), replay stock `cmp.w r8, #2; b.w 0xb0ba64`.
-    off_30pmode = pc()
-    # +0x00: movw r6,#0xdd50(4)+movt r6,#0xdc(4)+ldr r6,[r6](2)+cmp r6,#1(2)+beq stock_30p(2) = 14B
-    # +0x0e: movw r6,#0xdd60(4)+movt r6,#0xdc(4)+ldr r6,[r6](2)+cmp r6,#1(2)+bne stock_30p(2) = 14B
-    # +0x1c: movw r6,#0x824(4)+movw r1,#0x824(4)+b.w 0xb0ba88(4) = 12B
-    # +0x28 (stock_30p): cmp.w r8,#2(4)+b.w 0xb0ba64(4) = 8B
-    stock_30p = off_30pmode + 40
+    # 6. CP-50p60p-mode (atomic 4B-aligned hook at 0xb0ba60 inside 0xb0b948 4K 50p/60p [Fr==0/1] dispatch)
+    # On ZV-E1 2.02, 0x0880/0x2880 are absent from 0xdcc524, so stock 0xb0b948 falls back to 0x0820/0x2820,
+    # which shares picture records 0xd35f14/0xd36acc with 0x08c0!
+    # Therefore if EITHER PAL 25p ([0xdcdd50]==1) OR NTSC 24p ([0xdcdd60]==1) patched the shared 12-bit picture records,
+    # redirect 4K 50p/60p (Off/Std & Active) to Sony's untouched stock 10-bit 16:9 mode 0x0824 (zero purple, zero squish!).
+    # If neither is patched (pure stock), replay stock `cmp.w r8, #2; b.w 0xb0ba64`.
+    off_50p60pmode = pc()
+    # +0x00: movw r6,#0xdd50(4)+movt r6,#0xdc(4)+ldr r6,[r6](2)+cmp r6,#1(2)+beq use_824_50p60p(2) = 14B
+    # +0x0e: movw r6,#0xdd60(4)+movt r6,#0xdc(4)+ldr r6,[r6](2)+cmp r6,#1(2)+bne stock_50p60p(2) = 14B
+    # +0x1c (use_824_50p60p): movw r6,#0x824(4)+movw r1,#0x824(4)+b.w 0xb0ba88(4) = 12B
+    # +0x28 (stock_50p60p): cmp.w r8,#2(4)+b.w 0xb0ba64(4) = 8B
+    use_824_50p60p = off_50p60pmode + 28
+    stock_50p60p = use_824_50p60p + 12
     buf.extend(t2_movw(6, CP_COL_820 & 0xFFFF))               # movw r6, #0xdd50
     buf.extend(t2_movt(6, CP_COL_820 >> 16))                  # movt r6, #0xdc
     buf.extend(bytes.fromhex("3668"))                         # ldr r6, [r6]
     buf.extend(bytes.fromhex("012e"))                         # cmp r6, #1
-    buf.extend(t2_bcond16(pc(), stock_30p, 0))                # beq stock_30p (PAL 25p open-gate -> keep 0x0820/0x2820!)
+    buf.extend(t2_bcond16(pc(), use_824_50p60p, 0))           # beq use_824_50p60p (PAL 50p -> 0x0824!)
     buf.extend(t2_movw(6, CP_COL_8C0 & 0xFFFF))               # movw r6, #0xdd60
     buf.extend(t2_movt(6, CP_COL_8C0 >> 16))                  # movt r6, #0xdc
     buf.extend(bytes.fromhex("3668"))                         # ldr r6, [r6]
     buf.extend(bytes.fromhex("012e"))                         # cmp r6, #1
-    buf.extend(t2_bcond16(pc(), stock_30p, 1))                # bne stock_30p (stock -> keep 0x0820/0x2820!)
+    buf.extend(t2_bcond16(pc(), stock_50p60p, 1))             # bne stock_50p60p (stock -> keep 0x0820/0x2820!)
+    assert pc() == use_824_50p60p
     buf.extend(bytes.fromhex("40f62406"))                     # movw r6, #0x824
     buf.extend(bytes.fromhex("40f62401"))                     # movw r1, #0x824
     buf.extend(t2_bw(pc(), 0xB0BA88))                         # b.w 0xb0ba88 (bl IsDriveModeSupported -> returns 0x0824!)
-    assert pc() == stock_30p
+    assert pc() == stock_50p60p
     buf.extend(bytes.fromhex("b8f1020f"))                     # cmp.w r8, #2 (stock 0xb0ba60)
     buf.extend(t2_bw(pc(), 0xB0BA64))                         # b.w 0xb0ba64
     pad4()
@@ -321,8 +326,8 @@ def build_cp_cave() -> tuple[bytes, dict]:
     hooks = {
         "CP-size3": (CP_HOOK_SIZE3, t2_bw(CP_HOOK_SIZE3, off_size3)),
         "CP-lcdfill": (CP_HOOK_LCDFILL, t2_bw(CP_HOOK_LCDFILL, off_lcdfill)),
-        "CP-50p-mode": (CP_HOOK_50PMODE, t2_bw(CP_HOOK_50PMODE, off_50pmode)),
-        "CP-30p-mode": (CP_HOOK_30PMODE, t2_bw(CP_HOOK_30PMODE, off_30pmode)),
+        "CP-25p30p-mode": (CP_HOOK_25P30P_MODE, t2_bw(CP_HOOK_25P30P_MODE, off_25p30pmode)),
+        "CP-50p60p-mode": (CP_HOOK_50P60P_MODE, t2_bw(CP_HOOK_50P60P_MODE, off_50p60pmode)),
     }
     return cave, hooks
 
@@ -593,8 +598,8 @@ def gen_headers_and_json(cp: bytes, lm: bytes, lm_path: Path, out_dir: Path):
     assert cp[CP_HOOK_PICT - CP_BASE : CP_HOOK_PICT - CP_BASE + 4] == bytes.fromhex("4ff0090e")
     assert cp[CP_HOOK_HDMI - CP_BASE : CP_HOOK_HDMI - CP_BASE + 4] == bytes.fromhex("acf80000")
     assert cp[CP_HOOK_LCDFILL - CP_BASE : CP_HOOK_LCDFILL - CP_BASE + 4] == bytes.fromhex("08a050f8")
-    assert cp[CP_HOOK_50PMODE - CP_BASE : CP_HOOK_50PMODE - CP_BASE + 4] == bytes.fromhex("b8f1020f")
-    assert cp[CP_HOOK_30PMODE - CP_BASE : CP_HOOK_30PMODE - CP_BASE + 4] == bytes.fromhex("b8f1020f")
+    assert cp[CP_HOOK_25P30P_MODE - CP_BASE : CP_HOOK_25P30P_MODE - CP_BASE + 4] == bytes.fromhex("b8f1020f")
+    assert cp[CP_HOOK_50P60P_MODE - CP_BASE : CP_HOOK_50P60P_MODE - CP_BASE + 4] == bytes.fromhex("b8f1020f")
 
     # Verify stock bytes in libmpr.so
     assert lm[LM_HOOK_COMB1 : LM_HOOK_COMB1 + 4] == bytes.fromhex("600f4079")
@@ -1141,9 +1146,16 @@ def run_pb_elf(so_path: Path, lib_mem: bytearray, fail_write_no=None):
 # ==============================================================================
 def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
     """Run full Thumb-2 verification on a cpapp-b.bin image. Returns assertion count."""
+    from unicorn import UC_PROT_READ
     mu = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
     img_sz = (len(cp_img) + 0xFFF) & ~0xFFF
-    mu.mem_map(CP_BASE, img_sz, UC_PROT_ALL)
+    # Enforce ZV-E1 .rodata XN boundary at 0xC10000:
+    # 0x108000..0xC10000 executable, 0xC10000..0x1097000 read-only (non-exec), >=0x1097000 RW.
+    ro_start = 0xC10000
+    data_start = 0x1097000
+    mu.mem_map(CP_BASE, ro_start - CP_BASE, UC_PROT_ALL)
+    mu.mem_map(ro_start, data_start - ro_start, UC_PROT_READ)
+    mu.mem_map(data_start, (CP_BASE + img_sz) - data_start, UC_PROT_ALL)
     mu.mem_write(CP_BASE, cp_img)
     mu.mem_map(0x17F0000, 0x10000, UC_PROT_ALL)
     mu.mem_map(0x1990000, 0x10000, UC_PROT_ALL)
@@ -1176,12 +1188,14 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         return struct.unpack("<HH", mu.mem_read(SL + 0x48, 4))
 
     # PAL 25p open-gate active (0xdcdd50=1, 0xdcdd60=11):
+    # Fr enum: 0=50i/60i, 1=50p/60p, 2=25p/30p, 3=23.98p, 4=24p, 5=100p/120p, 6=200p/240p
     set_cols(1, 11)
     for dm, fe, og in (
-        (0x0820, 0, True), (0x2820, 0, True),     # PAL 25p Std/Active -> 2560
-        (0x0820, 2, False), (0x2820, 2, False),   # Defense-in-depth: 50p/60p enum=2 -> 2160 even if dm=0x820!
+        (0x0820, 2, True), (0x2820, 2, True),     # PAL 25p Std/Active (Fr==2) -> 2560
+        (0x0820, 0, False), (0x2820, 0, False),   # 50i/60i enum=0 -> 2160
+        (0x0820, 1, False), (0x2820, 1, False),   # Defense-in-depth: 50p/60p enum=1 -> 2160 even if dm=0x820!
         (0x0820, 5, False), (0x0820, 6, False),   # Defense-in-depth: 100p/200p -> 2160
-        (0x0824, 2, False), (0x07E0, 5, False),   # 50p 0x0824 & 100p 0x07e0 -> 2160
+        (0x0824, 1, False), (0x07E0, 5, False),   # 50p 0x0824 & 100p 0x07e0 -> 2160
         (0x08C0, 3, False), (0x28C0, 3, False),   # 0x8c0 untouched (col=11) -> 2160
         (0x0AE0, 5, False), (0x0B20, 0, False), (0x5000, 0, False),
     ):
@@ -1195,8 +1209,8 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
     for dm, fe, og in (
         (0x08C0, 3, True), (0x28C0, 3, True),     # NTSC 23.98p Std/Active -> 2560
         (0x08C0, 4, True),                        # Cinema 24p -> 2560
-        (0x0820, 0, False), (0x2820, 0, False),   # NTSC 29.97p (0x820 untouched col=11) -> 2160!
-        (0x0820, 2, False), (0x07E0, 5, False),   # NTSC 59.94p / 119.88p -> 2160!
+        (0x0820, 2, False), (0x2820, 2, False),   # NTSC 29.97p (0x820 untouched col=11) -> 2160!
+        (0x0820, 1, False), (0x07E0, 5, False),   # NTSC 59.94p / 119.88p -> 2160!
     ):
         want = (3840, 2160) if (expect_stock or not og) else (3840, 2560)
         got = run_size3(dm, fe)
@@ -1300,13 +1314,13 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
     assert run_lcdfill(0x0820, 1, 2) == 3
     n += 1
 
-    # 4. CP-50p-mode (0x4b3b70 4K 50p/60p drive-mode dispatch with real 39-mode table 0xdcc524!)
+    # 4. CP-25p30p-mode (0x4b3b70 4K 25p/30p [Fr==2] dispatch with real 39-mode table 0xdcc524!)
     # Stub 0x96bce6 (returns non-zero Imager ptr) and 0x96be26 (checks real 39-mode table 0xdcc524!)
     supported_modes = {struct.unpack_from("<I", cp_img, (0xDCC524 - CP_BASE) + 4 * i)[0] for i in range(39)}
     assert 0x0824 in supported_modes and 0x0820 in supported_modes and 0x2820 in supported_modes
     assert 0x0880 not in supported_modes and 0x2880 not in supported_modes
 
-    def hook_code_50p(uc, addr, _sz, _ud):
+    def hook_code_dm(uc, addr, _sz, _ud):
         if addr == 0x96BCE6:
             uc.reg_write(A32.UC_ARM_REG_R0, 0x17F21F4)
             uc.reg_write(A32.UC_ARM_REG_PC, uc.reg_read(A32.UC_ARM_REG_LR))
@@ -1315,8 +1329,8 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
             uc.reg_write(A32.UC_ARM_REG_R0, 1 if dm in supported_modes else 0)
             uc.reg_write(A32.UC_ARM_REG_PC, uc.reg_read(A32.UC_ARM_REG_LR))
 
-    hh = mu.hook_add(UC_HOOK_CODE, hook_code_50p, begin=0x96BCE6, end=0x96BE26)
-    def run_50p_dispatch(r5_aps, r4_size, r2_breath, r8_active):
+    hh = mu.hook_add(UC_HOOK_CODE, hook_code_dm, begin=0x96BCE6, end=0x96BE26)
+    def run_25p30p_dispatch(r5_aps, r4_size, r2_breath, r8_active):
         mu.reg_write(A32.UC_ARM_REG_R0, r5_aps)
         mu.reg_write(A32.UC_ARM_REG_R1, r4_size)
         mu.reg_write(A32.UC_ARM_REG_R2, r2_breath)
@@ -1326,31 +1340,29 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         mu.emu_start(0x4B3B70 | 1, RET_TRAP)
         return mu.reg_read(A32.UC_ARM_REG_R0)
 
-    # PAL 25p open-gate active ([0xdcdd50]=1): 4K 50p/60p (Off/Std AND Active) MUST return 0x0824!
+    # PAL 25p open-gate active ([0xdcdd50]=1, [0xdcdd60]=11): 4K 25p MUST stay in 0x0820/0x2820 for 3:2 Open Gate!
     set_cols(1, 11)
-    for r8_act, stk_dm in ((0, 0x0820), (1, 0x0820), (2, 0x2820)):
-        got = run_50p_dispatch(0, 3, 0, r8_act)
-        want = stk_dm if expect_stock else 0x0824
-        assert got == want, f"CP-50p-mode PAL r8={r8_act}: got {got:#x} != {want:#x}"
-        n += 1
+    assert run_25p30p_dispatch(0, 3, 0, 0) == 0x0820
+    assert run_25p30p_dispatch(0, 3, 0, 1) == 0x0820
+    assert run_25p30p_dispatch(0, 3, 0, 2) == 0x2820
     # Breathing Comp (r2=1) stays 0x0824 in both stock & applied:
-    assert run_50p_dispatch(0, 3, 1, 0) == 0x0824
-    n += 1
-    # NTSC 24p open-gate ([0xdcdd50]=11, [0xdcdd60]=1): 4K 59.94p ALSO routes to untouched 0x0824 (avoids purple shared pic record)!
+    assert run_25p30p_dispatch(0, 3, 1, 0) == 0x0824
+    n += 4
+    # NTSC 24p open-gate ([0xdcdd50]=11, [0xdcdd60]=1): 4K 29.97p (30p) MUST route to untouched 0x0824 (zero purple)!
     set_cols(11, 1)
     for r8_act, stk_dm in ((0, 0x0820), (2, 0x2820)):
-        got = run_50p_dispatch(0, 3, 0, r8_act)
+        got = run_25p30p_dispatch(0, 3, 0, r8_act)
         want = stk_dm if expect_stock else 0x0824
-        assert got == want, f"CP-50p-mode NTSC r8={r8_act}: got {got:#x} != {want:#x}"
+        assert got == want, f"CP-25p30p-mode NTSC r8={r8_act}: got {got:#x} != {want:#x}"
         n += 1
-    # Pure stock ([0xdcdd50]=11, [0xdcdd60]=11): 4K 50p/60p stays 0x0820 / 0x2820!
+    # Pure stock ([0xdcdd50]=11, [0xdcdd60]=11): stays 0x0820 / 0x2820!
     set_cols(11, 11)
-    assert run_50p_dispatch(0, 3, 0, 0) == 0x0820
-    assert run_50p_dispatch(0, 3, 0, 2) == 0x2820
+    assert run_25p30p_dispatch(0, 3, 0, 0) == 0x0820
+    assert run_25p30p_dispatch(0, 3, 0, 2) == 0x2820
     n += 2
 
-    # 5. CP-30p-mode (0xb0b948 4K 25p/30p drive-mode dispatch!)
-    def run_30p_dispatch(r5_aps, r4_size, r2_breath, r8_active):
+    # 5. CP-50p60p-mode (0xb0b948 4K 50p/60p [Fr==0/1] drive-mode dispatch!)
+    def run_50p60p_dispatch(r5_aps, r4_size, r2_breath, r8_active):
         mu.reg_write(A32.UC_ARM_REG_R0, r5_aps)
         mu.reg_write(A32.UC_ARM_REG_R1, r4_size)
         mu.reg_write(A32.UC_ARM_REG_R2, r2_breath)
@@ -1360,22 +1372,27 @@ def emulate_cpapp_behavior(cp_img: bytes, expect_stock: bool = False) -> int:
         mu.emu_start(0xB0B948 | 1, RET_TRAP)
         return mu.reg_read(A32.UC_ARM_REG_R0)
 
-    # NTSC 24p open-gate ([0xdcdd50]=11, [0xdcdd60]=1): 4K 29.97p (30p) MUST return 0x0824 (zero purple)!
+    # PAL 25p open-gate ([0xdcdd50]=1, [0xdcdd60]=11): 4K 50p (Off/Std & Active) MUST return 0x0824!
+    set_cols(1, 11)
+    for r8_act, stk_dm in ((0, 0x0820), (1, 0x0820), (2, 0x2820)):
+        got = run_50p60p_dispatch(0, 3, 0, r8_act)
+        want = stk_dm if expect_stock else 0x0824
+        assert got == want, f"CP-50p60p-mode PAL r8={r8_act}: got {got:#x} != {want:#x}"
+        n += 1
+    # NTSC 24p open-gate ([0xdcdd50]=11, [0xdcdd60]=1): 4K 59.94p ALSO routes to untouched 0x0824!
     set_cols(11, 1)
     for r8_act, stk_dm in ((0, 0x0820), (2, 0x2820)):
-        got = run_30p_dispatch(0, 3, 0, r8_act)
+        got = run_50p60p_dispatch(0, 3, 0, r8_act)
         want = stk_dm if expect_stock else 0x0824
-        assert got == want, f"CP-30p-mode NTSC r8={r8_act}: got {got:#x} != {want:#x}"
+        assert got == want, f"CP-50p60p-mode NTSC r8={r8_act}: got {got:#x} != {want:#x}"
         n += 1
-    # PAL 25p open-gate ([0xdcdd50]=1, [0xdcdd60]=11): 4K 25p MUST stay in 0x0820/0x2820 for 3:2 Open Gate!
-    set_cols(1, 11)
-    assert run_30p_dispatch(0, 3, 0, 0) == 0x0820
-    assert run_30p_dispatch(0, 3, 0, 2) == 0x2820
+    # Breathing Comp (r2=1) stays 0x0824 in both stock & applied:
+    assert run_50p60p_dispatch(0, 3, 1, 0) == 0x0824
     # Pure stock ([0xdcdd50]=11, [0xdcdd60]=11): stays 0x0820/0x2820!
     set_cols(11, 11)
-    assert run_30p_dispatch(0, 3, 0, 0) == 0x0820
-    assert run_30p_dispatch(0, 3, 0, 2) == 0x2820
-    n += 4
+    assert run_50p60p_dispatch(0, 3, 0, 0) == 0x0820
+    assert run_50p60p_dispatch(0, 3, 0, 2) == 0x2820
+    n += 3
     mu.hook_del(hh)
 
     # Restore stock column bytes in emulator RAM

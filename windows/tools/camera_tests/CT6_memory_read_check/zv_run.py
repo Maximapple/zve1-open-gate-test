@@ -151,12 +151,12 @@ WRITE_STEPS = {
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
     # hfr_fallback_zv_v3 (contrib/zv-e1/hfr_fallback): seamless 30p/50p/60p/120p 16:9 auto-fallback (OFFLINE EMULATED ONLY; v3 0x0824 redirect NOT YET HARDWARE-TESTED).
     # h15 = read-only probe_17f2728 + cpapp check; h16/h17 = cpapp cave (0xc0fd80, 66 words); j16/j17 = 4 atomic 4B-aligned cpapp branch commits
-    # (size3 w/ FPS+col gate, lcdfill, 50p-mode 0x4b3d3c -> 0x0824, 30p-mode 0xb0ba60 -> 0x0824 on NTSC; live-view picture ratio left stock);
+    # (size3 w/ Fr enum + col gate, lcdfill, 25p/30p mode 0x4b3d3c [keep 0x0820 on PAL, 0x0824 on NTSC], 50p/60p mode 0xb0ba60 -> 0x0824; live-view picture ratio left stock);
     # h36/h37/h38 = libmpr.so check/apply/putback (.rela.dyn cave 0x67400, FrameRate<=2 S&Q-gated comb1/2, clip-info 0xca0e0, l2-mp4, post-SetVideoFrame NRT XML 0x238108, L2-lvl-avc).
-    "h15": ("libJit_zv_h15.so", "76b0ab77ca0c0e0ca13f0a00248ab143521f45d0a19f4424afc2b5b28e4554a5", "probe (read-only) 0x17f2728 + check cpapp-b.bin guards/sites for hfr_fallback_zv_v3; zero writes"),
-    "h16": ("libJit_zv_h16.so", "e81bd640eeb741ffb461db41edf4555ebdeb040de471bd18abf0e99f1c8f2f77", "apply hfr_fallback_zv_v3 step 1: dead Thumb-2 cave at 0xc0fd80 in cpapp-b.bin (66 words)"),
-    "h17": ("libJit_zv_h17.so", "52dd6861787203b0c22bd67519c6101d902828fcfc08a4f1f16770e55b0e3db4", "put back hfr_fallback_zv_v3 step 2: zero cpapp-b.bin cave at 0xc0fd80 (66 words)"),
-    "j16": ("libJit_zv_j16.so", "23caa6d3a155566770feec394021ab5c5a4481c538a458065ac9c4a5f7e9bfed", "apply hfr_fallback_zv_v3 step 2: 4 atomic 4B-aligned cpapp-b.bin hooks (size3, lcdfill, 50p-mode 0x4b3d3c, 30p-mode 0xb0ba60)"),
+    "h15": ("libJit_zv_h15.so", "4d28fe8a3b26ed7d54cc2beb263af192f880f6011f72789521bbca649bf65146", "probe (read-only) 0x17f2728 + check cpapp-b.bin guards/sites for hfr_fallback_zv_v3; zero writes"),
+    "h16": ("libJit_zv_h16.so", "0ad0adfa7fd0112222d37ad7e7416f7d15eaf7c94f46d2e9f00595e29de58ee7", "apply hfr_fallback_zv_v3 step 1: dead Thumb-2 cave at 0xc0fd80 in cpapp-b.bin (66 words)"),
+    "h17": ("libJit_zv_h17.so", "2d5fd1e38c75def434557d8bb0fa0bc9c2ec1429d0668182ab33b2bd9902f812", "put back hfr_fallback_zv_v3 step 2: zero cpapp-b.bin cave at 0xc0fd80 (66 words)"),
+    "j16": ("libJit_zv_j16.so", "23caa6d3a155566770feec394021ab5c5a4481c538a458065ac9c4a5f7e9bfed", "apply hfr_fallback_zv_v3 step 2: 4 atomic 4B-aligned cpapp-b.bin hooks (size3, lcdfill, 25p30p 0x4b3d3c, 50p60p 0xb0ba60)"),
     "j17": ("libJit_zv_j17.so", "79c64428a4f1fbe386637797cad2f30ca5881d5bf9e2886b9db506bc6c7820c7", "put back hfr_fallback_zv_v3 step 1: restore 4 atomic cpapp-b.bin hooks to stock"),
     "h36": ("libJit_zv_h36.so", "050df7e2aa4c4540dc28c2a15fc561df06de653cd54aca8f0bf851c9ade62872", "check (read-only) hfr_fallback_zv_v3 libmpr.so: 17 guards and 32 sites; zero writes"),
     "h37": ("libJit_zv_h37.so", "e8245879c7c24f6cec058009d8a138208fcce9f346e0a8e8e57fc7440c9f1a10", "apply hfr_fallback_zv_v3 libmpr.so (cave 0x67400 + L2-lvl-avc + S&Q-norm + comb1/2 + clip-info 0xca0e0 + l2-mp4 + post-SetVideoFrame NRT XML 0x238108)"),

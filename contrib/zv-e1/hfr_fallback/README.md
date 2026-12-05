@@ -17,8 +17,8 @@
 
 ## What v3 Fixes
 
-1. **4K 50p/60p drive-mode collision (`CP-50p-mode` at `0x4b3d3c`):** On ZV-E1 2.02, `0x0880`/`0x2880` are absent from the 39-mode table (`0xdcc524`), so stock `0x4b3b70` falls back to `0x0820`/`0x2820` — the same drive mode patched by PAL 25p open gate (`P5`/`X5`). When `[0xdcdd50] == 1` (PAL 25p open gate applied), `0x4b3d3c` redirects 4K 50p/60p (both Off/Std and Active) to Sony's untouched stock 16:9 50p/60p drive mode **`0x0824`** (~5% crop, already used by `0x4b3bc4` for Breathing Comp), giving undistorted 16:9 sensor output and automatic 16:9 fallback across size3, LCD, and HDMI. When `[0xdcdd50] != 1` (NTSC `L5` or stock), it replays stock `0x0820`/`0x2820` with 0% crop.
-2. **Live C-column map + FPS defense-in-depth (`0xdcdd50` / `0xdcdd60` & `[r6, #0x88]`):** `CP-size3`, `CP-pict-ratio`, `CP-hdmi-pict`, and `CP-lcdfill` only enable 3:2 when the active drive mode's C-column map is actually patched to full-height (`1`), and `CP-size3` additionally rejects movie FPS enum `2` (50p/60p) and `>= 5` (100p/120p/200p/240p). This also keeps NTSC 29.97p (`0x0820`, untouched by `L5`) and unpatched stock modes 100% 16:9.
+1. **4K `Fr` enum fix + 50p/60p drive-mode collision (`0x4b3d3c` + `0xb0ba60`):** `cpapp-b.bin` uses `Fr` (`[r0,#0x3b4]` / `[r6,#0x88]` from `0x336d5c`) `0=50i/60i, 1=50p/60p, 2=25p/30p, 3=23.98p, 4=24p, 5=100p/120p, 6=200p/240p`. So `0xb0b948` (`0xb0ba60`) is 50p/60p (`Fr==0/1`) and `0x4b3b70` (`0x4b3d3c`) is 25p/30p (`Fr==2`). When `[0xdcdd50] == 1` (PAL 25p open gate applied), `0xb0ba60` redirects 4K 50p/60p to Sony's untouched stock 16:9 mode `0x0824`, while `0x4b3d3c` keeps PAL 25p in `0x0820`/`0x2820` (`3840x2560`) and redirects NTSC 30p (`[0xdcdd60]==1, [0xdcdd50]!=1`) to `0x0824`.
+2. **Live C-column map + FPS defense-in-depth (`0xdcdd50` / `0xdcdd60` & `[r6, #0x88]`):** `CP-size3` and `CP-lcdfill` only enable 3:2 when the active drive mode's C-column map is actually patched to full-height (`1`), and `CP-size3` additionally rejects movie FPS enum `<= 1` (50i/60i/50p/60p) and `>= 5` (100p/120p/200p/240p). This also keeps NTSC 29.97p (`0x0820`, untouched by `L5`) and unpatched stock modes 100% 16:9.
 3. **`SetMediaProfileClipInfoParam` (`0xca0e0`) & `FrameRate <= 2` alignment with `M19`:** Hooks the remaining `g_videoParamComb` height reader (`T_MPF_CLIP_INFO + 0x112`) and tightens `libmpr.so` open-gate checks to `23.98p / 24p / 25p` (`FrameRate <= 2`, S&Q/XML `<= 25 fps`) to match `M19` (`ogfile2560_hs_s_zv_v2`).
 4. **NRT XML & Gyroflow preservation (`0x238108`):** Post-`SetVideoFrame` hook updates `numOfVerticalLine = 2560` and clears `b_aspectValid` only when `3840x2160` and `formatFps <= 25 && captureFps <= 25`, preserving `<Device>` and Gyroflow metadata.
 
@@ -34,4 +34,4 @@
 python contrib/zv-e1/hfr_fallback/build_hfr_fallback.py /path/to/unpacked/0700_part_image/dev /tmp/hfr_built
 ```
 
-See `emulation_result_hfr_fallback.txt` for the full Unicorn ARM32 Thumb-2 + AArch64 + ELF verification log (`12/12` ELF stages, `68/68` Thumb-2, `745/745` AArch64, `434/434` refusals, `80/80` rollbacks, `0` failed).
+See `emulation_result_hfr_fallback.txt` for the full Unicorn ARM32 Thumb-2 + AArch64 + ELF verification log (`12/12` ELF stages, `80/80` Thumb-2, `745/745` AArch64, `366/366` refusals, `78/78` rollbacks, `0` failed).
