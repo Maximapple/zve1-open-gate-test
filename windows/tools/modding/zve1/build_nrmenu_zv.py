@@ -59,7 +59,7 @@ S0_PATCHES = [
 
 # seg1 (PT_LOAD[1], file_off = VA - 0x10000): leaf 0x550d900 + rows 3100..3104
 DS_GUARDS = [
-    (0x550D958, 16, bytes.fromhex("80714c0500000000ffffffffc5070000"), "leaf 1015 +0x58 rows ptr & setting 0x7c5 guard"),
+    (0x550D960, 8, bytes.fromhex("ffffffffc5070000"), "leaf 1015 +0x60 setting 0x7c5 guard"),
     (0x54C71E0, 8, bytes.fromhex("00000000c5070000"), "row 3100 value 0 & setting 0x7c5 guard"),
     (0x54C7298, 8, bytes.fromhex("01000000c5070000"), "row 3101 value 1 & setting 0x7c5 guard"),
     (0x54C7350, 8, bytes.fromhex("02000000c5070000"), "row 3102 value 2 & setting 0x7c5 guard"),

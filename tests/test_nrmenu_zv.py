@@ -609,6 +609,8 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
     def test_pb_helper_lifecycle_apply_and_putback(self):
         design = json.loads(DESIGN.read_text(encoding="utf8"))
         seg0, seg1, ptr_targets = _build_mem_image(design)
+        # Simulate live ASLR R_AARCH64_RELATIVE pointer relocation at +0x58 inside seg1 leaf 1015
+        seg1[0x550D958 - 0x54B0000 : 0x550D960 - 0x54B0000] = struct.pack("<Q", 0x7F66110180)
         tree_vals = {0x2160070: 1001, 0x2160071: 1001}
 
         n36 = zv_run.S3 / zv_run.WRITE_STEPS["n36"][0]

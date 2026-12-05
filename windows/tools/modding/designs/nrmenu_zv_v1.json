@@ -134,11 +134,11 @@
  ],
  "ds_guards": [
   {
-   "va": "0x550d958",
-   "file_off": "0x54fd958",
-   "len": 16,
-   "bytes": "80714c0500000000ffffffffc5070000",
-   "note": "leaf 1015 +0x58 rows ptr & setting 0x7c5 guard"
+   "va": "0x550d960",
+   "file_off": "0x54fd960",
+   "len": 8,
+   "bytes": "ffffffffc5070000",
+   "note": "leaf 1015 +0x60 setting 0x7c5 guard"
   },
   {
    "va": "0x54c71e0",
