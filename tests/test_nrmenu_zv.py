@@ -297,6 +297,7 @@ class NrMenuDesignAndWiringTest(unittest.TestCase):
             name, sha, _ = zv_run.WRITE_STEPS[step]
             self.assertEqual(c.sha256((zv_run.S3 / name).read_bytes()), sha, step)
         self.assertEqual(len(set(zv_run.LEVELS.values())), len(zv_run.LEVELS))
+        self.assertEqual(zv_run.LEVELS["n36"], 4036)
 
     def test_design_header_sync_and_no_forbidden_refs(self):
         design = json.loads(DESIGN.read_text(encoding="utf8"))
@@ -623,7 +624,7 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
 
         # 2. Mutated guard -> n37 refuses without touching sites
         bad_seg0 = bytearray(seg0)
-        bad_seg0[0x3B18BEC] ^= 0xFF
+        bad_seg0[0x3ABC204] ^= 0xFF
         ref_ptrs = dict(ptr_targets)
         ref_tree = dict(tree_vals)
         out, _ = _run_pb_elf(n37, bad_seg0, bytearray(seg1), ref_ptrs, ref_tree)

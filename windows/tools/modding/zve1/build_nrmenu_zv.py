@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build nrmenu_zv_v1 design JSON and expected_pb_nrmenu_zv_v1.h for ZV-E1 2.02.
 
-RAM-only native menu item ('Video NR' on leaf 0x550d900 / group 1014, rows 3100..3104,
-Custom Key group 0x3b18bec) + appFw.so 2560-height 4K playback classifier bypass.
+RAM-only native menu item ('Video NR' on leaf 0x550d900 / group 1014 -> Setup > Display Option
+and Custom Key > Shooting group 0x3abc204 gid=0x03 slot 5, rows 3100..3104)
++ appFw.so 2560-height 4K playback classifier bypass.
 Offline-emulated only, not yet tested on physical hardware.
 """
 from __future__ import annotations
@@ -37,17 +38,17 @@ FORBIDDEN_STRINGS = (b"/dev/pcidma", b"/setting/mode", b"ld.so.preload")
 S0_GUARDS = [
     (0x0000000, 16, bytes.fromhex("7f454c46020101030000000000000000"), "ELF64 header magic"),
     (0x3AB7550, 4, bytes.fromhex("06000000"), "custom-key table tab count (6)"),
-    (0x3B18BEC, 8, bytes.fromhex("370000005a600002"), "custom-key table group 0x37 header"),
+    (0x3ABC204, 8, bytes.fromhex("0300000074600002"), "custom-key table group 0x03 header"),
     (0x2518810, 16, bytes.fromhex("c0035fd600e001511fdc1f71e0879f1a"), "playback 4K height classifier guard"),
     (0x2D0F1B8, 16, bytes.fromhex("5fbc2171e3df81522080437a20008052"), "playback resolution classify pre-guard"),
     (0x2D0F1DC, 16, bytes.fromhex("00080011c0035fd660008052c0035fd6"), "playback resolution classify post-guard"),
 ]
 
-# seg0 patches: Custom Key group 0x37 free slot 2 (data index 0x3f7 -> group 1014) + 6 playback 4K height sites
+# seg0 patches: Custom Key group 0x03 (Shooting) free slot 5 (data index 0x3f7 -> group 1014) + 6 playback 4K height sites
 S0_PATCHES = [
-    (0x3B18E18, "00000000", "f7030000", "custom-key group 0x37 slot 2: data index 0x3f7 (Video NR)"),
-    (0x3B18ED2, "0000000000000000000000000000", "0101000000010101000000010000", "custom-key group 0x37 slot 2 column-13 key types"),
-    (0x3B18BF4, "02000000", "03000000", "custom-key group 0x37 item count 2 -> 3"),
+    (0x3ABC760, "00000000", "f7030000", "custom-key group 0x03 slot 5: data index 0x3f7 (Video NR)"),
+    (0x3ABC81A, "0000000000000000000000000000", "0101000000010101000000010000", "custom-key group 0x03 slot 5 column-13 key types"),
+    (0x3ABC20C, "05000000", "06000000", "custom-key group 0x03 item count 5 -> 6"),
     # 3840x2560 height acceptance in appFw.so playback UI (complements P29/P30 avdec32)
     (0x2518824, "1fc02171", "00c02151", "playback height 2160..2560 check: sub w0, w0, #0x870"),
     (0x2518828, "e0179f1a", "1f400671", "playback height 2160..2560 check: cmp w0, #0x190"),

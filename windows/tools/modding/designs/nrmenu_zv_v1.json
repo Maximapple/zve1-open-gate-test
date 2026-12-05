@@ -39,11 +39,11 @@
    "note": "custom-key table tab count (6)"
   },
   {
-   "va": "0x3b18bec",
-   "file_off": "0x3b18bec",
+   "va": "0x3abc204",
+   "file_off": "0x3abc204",
    "len": 8,
-   "bytes": "370000005a600002",
-   "note": "custom-key table group 0x37 header"
+   "bytes": "0300000074600002",
+   "note": "custom-key table group 0x03 header"
   },
   {
    "va": "0x2518810",
@@ -69,25 +69,25 @@
  ],
  "s0_patches": [
   {
-   "va": "0x3b18e18",
-   "file_off": "0x3b18e18",
+   "va": "0x3abc760",
+   "file_off": "0x3abc760",
    "old": "00000000",
    "new": "f7030000",
-   "note": "custom-key group 0x37 slot 2: data index 0x3f7 (Video NR)"
+   "note": "custom-key group 0x03 slot 5: data index 0x3f7 (Video NR)"
   },
   {
-   "va": "0x3b18ed2",
-   "file_off": "0x3b18ed2",
+   "va": "0x3abc81a",
+   "file_off": "0x3abc81a",
    "old": "0000000000000000000000000000",
    "new": "0101000000010101000000010000",
-   "note": "custom-key group 0x37 slot 2 column-13 key types"
+   "note": "custom-key group 0x03 slot 5 column-13 key types"
   },
   {
-   "va": "0x3b18bf4",
-   "file_off": "0x3b18bf4",
-   "old": "02000000",
-   "new": "03000000",
-   "note": "custom-key group 0x37 item count 2 -> 3"
+   "va": "0x3abc20c",
+   "file_off": "0x3abc20c",
+   "old": "05000000",
+   "new": "06000000",
+   "note": "custom-key group 0x03 item count 5 -> 6"
   },
   {
    "va": "0x2518824",
