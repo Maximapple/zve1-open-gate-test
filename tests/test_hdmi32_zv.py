@@ -19,6 +19,8 @@ from unicorn import (
     UC_HOOK_INTR,
     UC_MODE_ARM,
     UC_MODE_THUMB,
+    UC_PROT_ALL,
+    UC_PROT_READ,
     Uc,
 )
 from unicorn.arm64_const import (
@@ -215,8 +217,10 @@ def run_elf_on_ram(elf_info: dict, ram: bytearray, fail_on_write_num=None):
             assert a[4] == 11 and a[5] == (DMA_PHYS & ~0xFFF)
             if a[2] & 2:
                 st["mmap_rw"] += 1
+                mu.mem_protect(DMA_BUF, 0x2000, UC_PROT_ALL)
             else:
                 st["mmap_ro"] += 1
+                mu.mem_protect(DMA_BUF, 0x2000, UC_PROT_READ)
             r = DMA_BUF
         elif nr not in (57, 61, 175, 215):
             raise AssertionError(f"unexpected syscall {nr}")

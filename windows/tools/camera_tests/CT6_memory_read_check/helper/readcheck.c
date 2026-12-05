@@ -1658,7 +1658,11 @@ extern u32 sen_dma_transfer(u32 dir, u64 src, u64 dst, u32 size);   /* dir 0: co
 #endif
 
 static u64 l16_phys;
+#if WORDS_IS_CHECK
+static const u8 *l16_buf;
+#else
 static u8 *l16_buf;
+#endif
 
 static void put32(const char *what, u32 v)
 {
@@ -1673,7 +1677,9 @@ __attribute__((noinline)) static const u8 *cp_read(u64 addr, u32 len)
     u64 base = addr & ~63UL, end = (addr + len + 63) & ~63UL;
     if (addr < CP_LO || addr + len > CP_HI || end - base > CP_PAGE) return 0;
     u32 n = (u32)(end - base);
+#if !WORDS_IS_CHECK
     for (u32 i = 0; i < n; i++) l16_buf[i] = 0xee;                  /* so that a transfer that moves nothing cannot pass for a read */
+#endif
     if (sen_dma_transfer(0, base, l16_phys, n)) return 0;
     return l16_buf + (addr - base);
 }
@@ -1725,7 +1731,7 @@ static void level16(void)
     u64 lead = l16_phys & 0xfff, maplen = (lead + CP_PAGE + 0xfff) & ~0xfffUL;
     i64 m = sys_mmap_ro((int)fd, maplen, l16_phys - lead);
     if (m == -1) { puts_("!! mmap of the buffer failed\n== level " RC_STR(LEVEL) " verdict: NOT READY: mmap failed\n"); sys_close((int)fd); cam_dmm_free(handle); return; }
-    l16_buf = (u8 *)m + lead;
+    l16_buf = (const u8 *)m + lead;
 
     int bad = 0;
     for (u64 k = 0; k < N_GUARDS; k++) {
