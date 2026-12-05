@@ -261,10 +261,13 @@ def apply_design_to_ram(ram: bytearray, design_name: str):
 
 
 def make_thumb_uc(ram: bytearray):
-    """Map coprocessor image/RAM [0x108000..0x2000000) + stack + stub page for ARM32 Thumb-2 tests."""
+    """Map coprocessor image/RAM [0x100000..0x1800000) with XN .rodata [0xc10000..0x1097000) + stack + stub page."""
     mu = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
-    # Map 0x100000..0x1800000 (covers code up to 0x120e5a0 and data globals at 0x17f2728)
-    mu.mem_map(0x100000, 0x1700000)
+    # Enforce ZV-E1 2.02 .rodata Execute-Never boundary:
+    # 0x100000..0xc10000 RWX, 0xc10000..0x1097000 UC_PROT_READ (non-exec!), 0x1097000..0x1800000 RW.
+    mu.mem_map(0x100000, 0xC10000 - 0x100000, UC_PROT_ALL)
+    mu.mem_map(0xC10000, 0x1097000 - 0xC10000, UC_PROT_READ)
+    mu.mem_map(0x1097000, 0x1800000 - 0x1097000, UC_PROT_ALL)
     mu.mem_write(0x100000, bytes(ram[0 : 0x1700000]))
     STACK, STUB, STOP = 0x20000000, 0x21000000, 0x22000000
     mu.mem_map(STACK, 0x20000)
@@ -322,11 +325,11 @@ class Hdmi32StaticAndLifecycleTests(unittest.TestCase):
                 self.assertEqual(bytes(int(x, 16) for x in st_s.split(",")).hex(), s["old"])
                 self.assertEqual(bytes(int(x, 16) for x in ch_s.split(",")).hex(), s["new"])
 
-        # Cave allocation check
+        # Cave allocation check (must live strictly inside executable .text < 0xc10000)
         pro = json.loads((DESIGNS / "hdmi32_pro_zv_v1.json").read_text(encoding="utf8"))
-        self.assertEqual(pro["cave_range"], ["0xc44390", "0xc44478"])
-        self.assertGreaterEqual(int(pro["cave_range"][0], 16), 0xC44390)
-        self.assertLessEqual(int(pro["cave_range"][1], 16), 0xC44520)
+        self.assertEqual(pro["cave_range"], ["0xc0fc98", "0xc0fd80"])
+        self.assertGreaterEqual(int(pro["cave_range"][0], 16), 0xC0FC98)
+        self.assertLessEqual(int(pro["cave_range"][1], 16), 0xC10000)
 
         # Mutual & sibling overlap check
         for i, (a, n, da, ka) in enumerate(ours):
@@ -508,9 +511,9 @@ class Hdmi32ElfEmulationTests(unittest.TestCase):
         self.assertEqual(st["dma_writes"][:2], [0x6BA6BC & ~63, 0x1F6074 & ~63])
         self.assertEqual(ram, stock)
 
-        # Guard refusal on cave guard
+        # Guard refusal on pre-cave guard
         bad = bytearray(stock)
-        bad[0xC44380 - CP_RAM_BASE] = 0xFF
+        bad[0xC0FC88 - CP_RAM_BASE] ^= 0xFF
         rep, st = run_elf_on_ram(self.elves["m47"], bad)
         self.assertIn("nothing is written", rep)
         self.assertEqual(st["dma_writes"], [])
@@ -528,7 +531,7 @@ class Hdmi32Thumb2EmulationTests(unittest.TestCase):
         cls.cpapp = find_cpapp()
 
     def test_cave_pillarbox_3x2_geometry_standalone(self):
-        """Run our 232-byte cave helper 0xc44390 directly in Unicorn ARM32 Thumb-2 (works even without cpapp-b.bin)."""
+        """Run our 232-byte cave helper 0xc0fc98 directly in Unicorn ARM32 Thumb-2 (works even without cpapp-b.bin)."""
         ram = make_ram_from_designs(self.cpapp)
         apply_design_to_ram(ram, "hdmi32_pro_zv_v1")
         mu, _, _, STOP = make_thumb_uc(ram)
@@ -545,7 +548,7 @@ class Hdmi32Thumb2EmulationTests(unittest.TestCase):
             mu.mem_write(rect_addr, struct.pack("<4H", *inp))
             mu.reg_write(UC_ARM_REG_R0, rect_addr)
             mu.reg_write(UC_ARM_REG_LR, STOP | 1)
-            mu.emu_start(0xC44390 | 1, STOP, count=10000)
+            mu.emu_start(0xC0FC98 | 1, STOP, count=10000)
             got = struct.unpack("<4H", mu.mem_read(rect_addr, 8))
             self.assertEqual(got, want, f"input {inp} -> {got} != {want}")
 
