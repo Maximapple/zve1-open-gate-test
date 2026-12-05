@@ -1,0 +1,35 @@
+PASS  check (w36) on stock: READY, no writes, only kit syscalls
+PASS  check opens /proc/self/mem read-only
+PASS  apply (w37) on stock: DONE
+PASS  apply opens /proc/self/mem read-write
+PASS  apply writes all 10 sites (2 code 4B, then 8 data 1B) in order
+PASS  after apply every written page equals stock plus only the 10 sites
+PASS  check (w36) on applied: APPLIED, no writes
+PASS  apply (w37) again: NOTHING TO DO
+PASS  put back (w38): DONE, all 10 sites written in reverse order (data first, then code)
+PASS  after put back every written page equals stock
+PASS  put back (w38) again: NOTHING TO DO
+PASS  apply and put back refuse when ANY 1 byte of ELF header, code guard, or data guards differs (1848 runs): []
+PASS  PR #32 site 0xf20d8 NOPed -> w36 NOT READY and w37 refuses with 0 writes
+PASS  PR #32 site 0xf2178 NOPed -> w36 NOT READY and w37 refuses with 0 writes
+PASS  site 0 (0xf2158) holding unexpected bytes: apply & put back write nothing
+PASS  site 1 (0xf2168) holding unexpected bytes: apply & put back write nothing
+PASS  site 2 (0x2ed1c9) holding unexpected bytes: apply & put back write nothing
+PASS  site 3 (0x2ed1e1) holding unexpected bytes: apply & put back write nothing
+PASS  site 4 (0x2ed1f9) holding unexpected bytes: apply & put back write nothing
+PASS  site 5 (0x2ed481) holding unexpected bytes: apply & put back write nothing
+PASS  site 6 (0x2ed499) holding unexpected bytes: apply & put back write nothing
+PASS  site 7 (0x2ed4b1) holding unexpected bytes: apply & put back write nothing
+PASS  site 8 (0x2ed4c9) holding unexpected bytes: apply & put back write nothing
+PASS  site 9 (0x2ed4e1) holding unexpected bytes: apply & put back write nothing
+PASS  write failures (fail/unseen/short x 10 writes x apply & put back = 60 runs) all roll back cleanly
+PASS  partial states across all 10 sites: w36 -> NOT READY, w37 completes, w38 restores stock
+PASS  /proc/self/mem cannot be opened: nothing written
+PASS  libmpr.so missing from maps: nothing written
+PASS  libmpr.so text mapped at wrong file offset: nothing written
+PASS  libmpr.so data mapped at wrong file offset: nothing written
+PASS  libmpr.so data mapping missing: nothing written
+PASS  result file already exists: library does nothing at all
+cardspeed400_zv_v1: 32 ELF checks, 0 failed
+PASS  w37-applied and w38-restored libmpr.so verified end-to-end in Unicorn (13 functional cases + exact byte restore)
+cardspeed400_zv_v1: all checks passed (OFFLINE-EMULATED ONLY)
