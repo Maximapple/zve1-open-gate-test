@@ -24,11 +24,11 @@ LOAD_BASE = 0x108000
 CPAPP_SHA256 = "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
 APPFW_SHA256 = "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
 
-CAVE_WINDOW = (0x00C43ED0, 0x00C44380)
-D_CODE_VA = 0x00C43ED0
-D_PRE_GUARD_VA = 0x00C43EC0
-X_CODE_VA = 0x00C44110
-X_PRE_GUARD_VA = 0x00C44100
+CAVE_WINDOW = (0x00C0FC98, 0x00C0FF30)
+D_CODE_VA = 0x00C0FC98
+D_PRE_GUARD_VA = 0x00C0FC88
+X_CODE_VA = 0x00C0FDF0
+X_END_LIMIT = 0x00C0FF30
 
 DRV_GLOBAL = 0x017F2728  # IMAGER (0x17f1f64) + 0x7c4: current drive mode ID (0x8c0/0x28c0 NTSC, 0x820/0x2820 PAL)
 BKID_DSQ = 0x02CF1744
@@ -167,7 +167,7 @@ def check_appfw_bkid_readonly(appfw: bytes) -> dict:
 
 
 def build_desqueeze_af(cp: bytes, zig_cc) -> tuple:
-    assert all(b == 0 for b in read_cp(cp, D_PRE_GUARD_VA, 0x1A0)), "D16 cave region not zero"
+    assert all(b == 0 for b in read_cp(cp, D_CODE_VA, 0xC0FF30 - D_CODE_VA)), "Executable .text tail region not zero"
     # Verify cpapp-b.bin table invariants used by the cave
     assert [struct.unpack_from("<I", read_cp(cp, 0xCAB860 + 4 * i, 4))[0] for i in range(8)] == [2, 1, 0, 3, 0, 3, 0, 4]
     assert struct.unpack("<d", read_cp(cp, 0x128710, 8))[0] == 480.0
@@ -191,17 +191,10 @@ d_hook_af:
     mov r6, r0
     movw r2, #0xb3e0
     movt r2, #0xe9
-    movw r3, #480
-    vmov s14, r3
-    vcvt.f64.s32 d7, s14
-    vdiv.f64 d7, d7, d8
-    vmul.f64 d4, d7, d10
-    vmul.f64 d5, d1, d0
-    vmul.f64 d6, d7, d9
+    vmul.f64 d1, d1, d0
     vmov.f64 d0, d2
-    vmov.f64 d2, d4
-    vmov.f64 d1, d5
-    vmov.f64 d3, d6
+    vmov.f64 d2, d10
+    vmov.f64 d3, d9
     bl d_check_common_m1
     pop {r4, r5, r6, pc}
 
@@ -217,23 +210,22 @@ d_hook_trk:
     mov r0, r6
     movw r2, #0xb458
     movt r2, #0xe9
-    movw r3, #480
-    vmov s14, r3
-    vcvt.f64.s32 d7, s14
-    vdiv.f64 d7, d7, d8
-    vmul.f64 d4, d7, d9
-    vmul.f64 d5, d13, d14
-    vmul.f64 d6, d7, d10
     vmov.f64 d0, d11
-    vmov.f64 d2, d4
-    vmov.f64 d1, d5
-    vmov.f64 d3, d6
+    vmul.f64 d1, d13, d14
+    vmov.f64 d2, d9
+    vmov.f64 d3, d10
     bl d_check_common_m1
     str r0, [sp, #4]
     pop {r4, r5, r6, pc}
 
 d_check_common_m1:
     push {lr}
+    movw r3, #480
+    vmov s14, r3
+    vcvt.f64.s32 d7, s14
+    vdiv.f64 d7, d7, d8
+    vmul.f64 d2, d7, d2
+    vmul.f64 d3, d7, d3
     cmp r1, #7
     bhi 1f
     movw r3, #0xb860
@@ -330,7 +322,7 @@ zv_fail:
 .balign 4
 """
     cave_code, syms = assemble_thumb2(zig_cc, asm, D_CODE_VA, {})
-    assert len(cave_code) % 4 == 0 and D_CODE_VA + len(cave_code) <= X_PRE_GUARD_VA
+    assert len(cave_code) % 4 == 0 and D_CODE_VA + len(cave_code) <= X_CODE_VA, (len(cave_code), hex(D_CODE_VA + len(cave_code)))
     assert D_CODE_VA >= CAVE_WINDOW[0] and D_CODE_VA + len(cave_code) <= CAVE_WINDOW[1]
 
     hook_specs = [
@@ -338,8 +330,7 @@ zv_fail:
         ("d44-trk-hook", 0x1295B4, bytes.fromhex("01380728"), "d_hook_trk", "cpActTrackingFrame de-squeeze + HDMI r0==2 rect gate"),
     ]
     guard_specs = [
-        (D_PRE_GUARD_VA, 16, "zero padding before D16 cave"),
-        (D_CODE_VA + len(cave_code), 16, "zero padding after D16 cave"),
+        (D_PRE_GUARD_VA, 16, "stock .text tail immediately before d44 cave"),
         (0x128618, 16, "cpActAfWindow instructions before 0x128628"),
         (0x12862C, 16, "cpActAfWindow instructions after 0x128628"),
         (0x1295A4, 16, "cpActTrackingFrame instructions before 0x1295b4"),
@@ -414,7 +405,7 @@ zv_fail:
 
 
 def build_anamorphic_17_18x(cp: bytes, zig_cc) -> tuple:
-    assert all(b == 0 for b in read_cp(cp, X_PRE_GUARD_VA, 0x260)), "X16 cave region not zero"
+    assert all(b == 0 for b in read_cp(cp, X_CODE_VA, X_END_LIMIT - X_CODE_VA)), "X16 cave region not zero"
     assert read_cp(cp, 0x1F5C88, 4) == bytes.fromhex("03000000")
     assert read_cp(cp, 0x1F6272, 2) == bytes.fromhex("0324")
 
@@ -442,7 +433,6 @@ x_hook_lcd:
     beq x_lcd_new
     bx lr
 x_lcd_new:
-    add sp, #0
     mov r5, r0
     cmp r6, #2
     beq 1f
@@ -453,11 +443,11 @@ x_lcd_new:
     beq 53f
     mov.w sb, #5
     movs r6, #17
-    b.w ret_lcd_calc
+    b 7f
 53:
     mov.w sb, #90
     movw r6, #289
-    b.w ret_lcd_calc
+    b 7f
 1:
     bl x_is_lcd_3x2
     cmp r5, #3
@@ -466,21 +456,22 @@ x_lcd_new:
     cbnz r0, 28f
     mov.w sb, #5
     movs r6, #16
+7:
     b.w ret_lcd_calc
 28:
     mov.w sb, #10
     movs r6, #27
-    b.w ret_lcd_calc
+    b 7b
 23:
     /* 1.7x */
     cbnz r0, 27f
     mov.w sb, #45
     movs r6, #136
-    b.w ret_lcd_calc
+    b 7b
 27:
     mov.w sb, #20
     movs r6, #51
-    b.w ret_lcd_calc
+    b 7b
 
 /* Hooked via BL from 0x1f6264 in hdmi_desqueeze_ratio */
 .global x_hook_hdmi
@@ -525,56 +516,50 @@ x_hdmi_new:
     cbnz r0, 28f
     movs r4, #5
     movs r5, #16
+8:
     b.w ret_hdmi_calc
 28:
     movs r4, #10
     movs r5, #27
-    b.w ret_hdmi_calc
+    b 8b
 23:
     /* 1.7x */
     cbnz r0, 27f
     movs r4, #45
     movs r5, #136
-    b.w ret_hdmi_calc
+    b 8b
 27:
     movs r4, #20
     movs r5, #51
-    b.w ret_hdmi_calc
+    b 8b
 4:
     cmp r5, #4
     beq 43f
     movs r4, #90
     movw r5, #289
-    b.w ret_hdmi_calc
+    b 8b
 43:
     movs r4, #5
     movs r5, #17
-    b.w ret_hdmi_calc
+    b 8b
 
 x_is_lcd_3x2:
-    push {{lr}}
     movw r0, #0x5c88
     movt r0, #0x1f
     ldrb r0, [r0]
     cbz r0, 9f
-    bl is_drv_3x2
-    pop {{pc}}
+    b is_drv_3x2
 9:
     movs r0, #1
-    pop {{pc}}
+    bx lr
 
 x_is_hdmi_3x2:
-    push {{lr}}
     movw r0, #0x6272
     movt r0, #0x1f
     ldrb r0, [r0]
     cmp r0, #0x03
-    bne 9f
-    bl is_drv_3x2
-    pop {{pc}}
-9:
-    movs r0, #1
-    pop {{pc}}
+    bne 9b
+    /* fall through to is_drv_3x2 */
 
 is_drv_3x2:
     movw r0, #{drv_lo:#x}
@@ -592,7 +577,7 @@ is_drv_3x2:
 """
     cave_code, syms = assemble_thumb2(zig_cc, asm, X_CODE_VA, syms_in)
     assert len(cave_code) % 4 == 0
-    assert X_CODE_VA >= CAVE_WINDOW[0] and X_CODE_VA + len(cave_code) <= CAVE_WINDOW[1]
+    assert X_CODE_VA >= CAVE_WINDOW[0] and X_CODE_VA + len(cave_code) <= X_END_LIMIT, (len(cave_code), hex(X_CODE_VA + len(cave_code)))
 
     hook_specs = [
         ("d47-SetDeSqueeze-34", 0x6B6298, bytes.fromhex("032938bf"), bytes.fromhex("052938bf"), None, "Allow codes 3 (1.7x) & 4 (1.8x) alongside 1.3x & 2.0x"),
@@ -600,8 +585,6 @@ is_drv_3x2:
         ("d47-hdmi-hook", 0x1F6264, bytes.fromhex("30468847"), None, "x_hook_hdmi", "hdmi_desqueeze_ratio slots 3 (1.7x) & 4 (1.8x)"),
     ]
     guard_specs = [
-        (X_PRE_GUARD_VA, 16, "zero padding before X16 cave"),
-        (X_CODE_VA + len(cave_code), 16, "zero padding after X16 cave"),
         (0x1F6260, 4, "hdmi_desqueeze_ratio before 0x1f6264"),
         (0x1F6268, 8, "hdmi_desqueeze_ratio after 0x1f6264"),
         (0x6BA820, 4, "desqueeze_ratio before 0x6ba824"),

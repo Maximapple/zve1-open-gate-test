@@ -136,13 +136,13 @@ WRITE_STEPS = {
     "d37": ("libJit_zv_d37.so", "836e2d2ff199f921db8618b4d24e99b8cd10c99f972ce616e6d42435c5ba328d", "apply dsqmenu_zv_v1 (De-Squeeze Display as our own menu item, nine ratios; Sony's own De-Squeeze commit is never called)"),
     "d38": ("libJit_zv_d38.so", "c73e107c1dfa342883e5c71f02fdf9d123895f776f54ada14aa5e01f3148e98c", "put back dsqmenu_zv_v1 (the code block stays mapped)"),
     # d43..d45: desqueeze_af_zv_v1 (cpActAfWindow + cpActTrackingFrame rescaling + HDMI r0==2 rect gate); offline-emulated only, not yet tested on physical hardware
-    "d43": ("libJit_zv_d43.so", "fcb0e37b51dc0b80c4138f0de473cb7f5d1352e5b58353df5bfe87382cd1aebb", "check (read-only) desqueeze_af_zv_v1: every guard and every site, no write (offline-emulated only)"),
-    "d44": ("libJit_zv_d44.so", "18817ef3c9c3b654269bd5493ee2e71b42fd9a600388ad3bee35f188d35540a3", "apply desqueeze_af_zv_v1 (cpActAfWindow & cpActTrackingFrame de-squeeze rescaling + HDMI r0==2 rect gate; offline-emulated only)"),
-    "d45": ("libJit_zv_d45.so", "4618d00888058a064e91128d1fbf26cd0cbc7edd921544964b66546c73d2e12e", "put back desqueeze_af_zv_v1 (hooks restored before cave zeroed; offline-emulated only)"),
+    "d43": ("libJit_zv_d43.so", "c80e1503274557aa6b7da68b918b562879b74f1dd427b2a4ee77c2058eedae95", "check (read-only) desqueeze_af_zv_v1: every guard and every site, no write (offline-emulated only)"),
+    "d44": ("libJit_zv_d44.so", "12de1108219b91c19e405c9814b0a9f9f290acd349e1dad4e5627680539e95aa", "apply desqueeze_af_zv_v1 (cpActAfWindow & cpActTrackingFrame de-squeeze rescaling + HDMI r0==2 rect gate; offline-emulated only)"),
+    "d45": ("libJit_zv_d45.so", "6d339487ae90f7d5a19fea87316e6005491cd974f8c51e5becd780da8649b707", "put back desqueeze_af_zv_v1 (hooks restored before cave zeroed; offline-emulated only)"),
     # d46..d48: anamorphic_17_18x_zv_v1 (1.7x & 1.8x anamorphic ratios alongside 1.3x & 2.0x); offline-emulated only, not yet tested on physical hardware
-    "d46": ("libJit_zv_d46.so", "9c084dc0812aa4607e66df121bf940c82f56889cb17f3c2edb36721bea6ddc1e", "check (read-only) anamorphic_17_18x_zv_v1: every guard and every site, no write (offline-emulated only)"),
-    "d47": ("libJit_zv_d47.so", "79836fbb31b697bac7d9e498dca7db72550e33dc260d64ec551452ecaaafab13", "apply anamorphic_17_18x_zv_v1 (1.7x/1.8x ratios alongside 1.3x/2.0x on LCD & HDMI; offline-emulated only)"),
-    "d48": ("libJit_zv_d48.so", "c7c2ef8fbd0e8fab9cffe0a778b5ee8fe7c72ab8b3fff8b8d8e8cb96fe1abf3a", "put back anamorphic_17_18x_zv_v1 (hooks restored before cave zeroed; offline-emulated only)"),
+    "d46": ("libJit_zv_d46.so", "bb6325c8d7f6d1f6e41581e730cc78e4f884016740089ef2ca4173e690ef7b68", "check (read-only) anamorphic_17_18x_zv_v1: every guard and every site, no write (offline-emulated only)"),
+    "d47": ("libJit_zv_d47.so", "4e17b5037f8211a802f947c96c1b467a9c775099b4e5230087ab2a6c2a0f1516", "apply anamorphic_17_18x_zv_v1 (1.7x/1.8x ratios alongside 1.3x/2.0x on LCD & HDMI; offline-emulated only)"),
+    "d48": ("libJit_zv_d48.so", "ea38d81813d237360c00344507d0c5cef731ee23ca95e7aa94b4ddde5758847d", "put back anamorphic_17_18x_zv_v1 (hooks restored before cave zeroed; offline-emulated only)"),
     # Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
     # The temporal 3DNR bypass nrvoff_zv_v1 cannot be applied from this kit (since kit 1.0): its byte 0x19967e5 lies in the block the camera saves
     # (0x1996738, item 0x30072), so a battery pull does not undo it. Its put back V17 stays, for a camera that had it from an earlier kit.

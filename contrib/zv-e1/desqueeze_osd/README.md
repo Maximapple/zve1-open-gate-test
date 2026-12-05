@@ -9,10 +9,10 @@ Two composable coprocessor (`cpapp-b.bin`) volatile RAM steps for ZV-E1 firmware
 
 | Design | Steps | Cave (`cpapp-b.bin`) | Sites | Guards | Purpose |
 |---|---|---|---|---|---|
-| `desqueeze_af_zv_v1` | `d43` check (RO), `d44` apply, `d45` putback | `0xc43ed0..0xc44048` (376 B) | 96 ordered 32-bit words (94 cave + 2 hook BLs) | 6 | Rescales `cpActAfWindow` (`0x128628`) & `cpActTrackingFrame` (`0x1295b4`) into 640×480 coordinate space and adds the HDMI `r0 == 2` rect gate |
-| `anamorphic_17_18x_zv_v1` | `d46` check (RO), `d47` apply, `d48` putback | `0xc44110..0xc44250` (320 B) | 83 ordered 32-bit words (80 cave + 3 sites) | 8 | Enables codes `3` (`1.7x`) and `4` (`1.8x`) in `SetDeSqueeze` (`0x6b6298`) alongside `1.3x` / `2.0x` and hooks `desqueeze_ratio` (`0x6ba824`) & `hdmi_desqueeze_ratio` (`0x1f6264`) |
+| `desqueeze_af_zv_v1` | `d43` check (RO), `d44` apply, `d45` putback | `0xc0fc98..0xc0fdf0` (344 B) | 88 ordered 32-bit words (86 cave + 2 hook BLs) | 5 | Rescales `cpActAfWindow` (`0x128628`) & `cpActTrackingFrame` (`0x1295b4`) into 640×480 coordinate space and adds the HDMI `r0 == 2` rect gate |
+| `anamorphic_17_18x_zv_v1` | `d46` check (RO), `d47` apply, `d48` putback | `0xc0fdf0..0xc0ff08` (280 B) | 73 ordered 32-bit words (70 cave + 3 sites) | 6 | Enables codes `3` (`1.7x`) and `4` (`1.8x`) in `SetDeSqueeze` (`0x6b6298`) alongside `1.3x` / `2.0x` and hooks `desqueeze_ratio` (`0x6ba824`) & `hdmi_desqueeze_ratio` (`0x1f6264`) |
 
-- **Cave allocation:** `0xc43ed0..0xc44380` in `cpapp-b.bin`, disjoint from every other ZV-E1 design and header.
+- **Cave allocation:** `0xc0fc98..0xc0ff08` inside executable `.text` tail (`< 0xc10000`), leaving `0xc0ff30..0xc10000` (`ddxbase`) clear; mutually exclusive with `h16`/`m46` (enforced by zero-cave checks).
 - **Ordered writes (`WORDS_ORDERED`):** apply (`d44` / `d47`) writes all 4B-aligned cave words before hooking branches; putback (`d45` / `d48`) restores all hook branches before zeroing the cave. Read-only check steps (`d43` / `d46`) map `/dev/mem` `O_RDONLY | O_SYNC` (`PROT_READ`) and omit all write transfers at compile time.
 
 ## NVRAM AF-Lock Read-Only Check (`BKID 0x02cf1744` in `appFw.so`)

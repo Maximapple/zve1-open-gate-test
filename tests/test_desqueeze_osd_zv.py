@@ -213,8 +213,9 @@ def _run_so_aarch64_unicorn(so_path: Path, cp_ram: dict, fail_on_write=None, exp
 
 def _new_thumb_uc() -> uc.Uc:
     mu = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_THUMB)
-    mu.mem_map(0x100000, 0x2000000)
-    mu.mem_map(0x2100000, 0x800000)
+    mu.mem_map(0x100000, 0xC10000 - 0x100000, uc.UC_PROT_ALL)
+    mu.mem_map(0xC10000, 0x1097000 - 0xC10000, uc.UC_PROT_READ)
+    mu.mem_map(0x1097000, 0x2900000 - 0x1097000, uc.UC_PROT_ALL)
     cpacr = mu.reg_read(c32.UC_ARM_REG_C1_C0_2)
     mu.reg_write(c32.UC_ARM_REG_C1_C0_2, cpacr | (0xF << 20))
     mu.reg_write(c32.UC_ARM_REG_FPEXC, 0x40000000)
@@ -234,8 +235,8 @@ class DesqueezeOsdZvTests(unittest.TestCase):
 
     def test_designs_headers_alignment_and_disjoint_cave(self):
         for name, header_name, step_check, step_apply, step_putback, cave_lo, cave_hi in (
-            ("desqueeze_af_zv_v1", "expected_words_desqueeze_af_zv_v1.h", "d43", "d44", "d45", 0xC43ED0, 0xC44048),
-            ("anamorphic_17_18x_zv_v1", "expected_words_anamorphic_17_18x_zv_v1.h", "d46", "d47", "d48", 0xC44110, 0xC44250),
+            ("desqueeze_af_zv_v1", "expected_words_desqueeze_af_zv_v1.h", "d43", "d44", "d45", 0xC0FC98, 0xC0FDF0),
+            ("anamorphic_17_18x_zv_v1", "expected_words_anamorphic_17_18x_zv_v1.h", "d46", "d47", "d48", 0xC0FDF0, 0xC0FF08),
         ):
             doc = json.loads((DESIGNS / f"{name}.json").read_text(encoding="utf8"))
             self.assertFalse(doc["persistent_writes"])
@@ -243,8 +244,8 @@ class DesqueezeOsdZvTests(unittest.TestCase):
             self.assertEqual(doc["step_apply"], step_apply)
             self.assertEqual(doc["step_putback"], step_putback)
             self.assertEqual([int(x, 16) for x in doc["cave_range"]], [cave_lo, cave_hi])
-            self.assertGreaterEqual(cave_lo, 0xC43ED0)
-            self.assertLessEqual(cave_hi, 0xC44380)
+            self.assertGreaterEqual(cave_lo, 0xC0FC98)
+            self.assertLessEqual(cave_hi, 0xC0FF30)
 
             hdr_path = HELPER / header_name
             self.assertIn("#define WORDS_ORDERED 1", hdr_path.read_text(encoding="utf8"))
@@ -357,7 +358,7 @@ class DesqueezeOsdZvTests(unittest.TestCase):
             self.assertIn("DONE:", out_app)
             write_addrs = [a for _dst, chg in w_app for a in chg]
             first_hook_pos = next(i for i, a in enumerate(write_addrs) if a in hook_addrs)
-            last_cave_pos = max(i for i, a in enumerate(write_addrs) if 0xC43ED0 <= a < 0xC44380)
+            last_cave_pos = max(i for i, a in enumerate(write_addrs) if 0xC0FC98 <= a < 0xC0FF30)
             self.assertLess(last_cave_pos, first_hook_pos)
             for wa, _st, ch in words:
                 pg = ram[wa & ~0xFFF]
@@ -378,7 +379,7 @@ class DesqueezeOsdZvTests(unittest.TestCase):
             self.assertIn("DONE:", out_put)
             put_addrs = [a for _dst, chg in w_put for a in chg]
             last_hook_pos = max(i for i, a in enumerate(put_addrs) if a in hook_addrs)
-            first_cave_pos = next(i for i, a in enumerate(put_addrs) if 0xC43ED0 <= a < 0xC44380)
+            first_cave_pos = next(i for i, a in enumerate(put_addrs) if 0xC0FC98 <= a < 0xC0FF30)
             self.assertLess(last_hook_pos, first_cave_pos)
             self.assertEqual(ram, stock_ram())
 
