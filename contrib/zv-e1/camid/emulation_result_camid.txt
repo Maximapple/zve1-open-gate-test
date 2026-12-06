@@ -1,25 +1,27 @@
-PASS  model: all 122 data entries and 12 code entries equal the firmware file (relocated words = load base + addend); differing: 0
-PASS  design: 34 sites of 2 bytes in the data segment, 1 plain bss byte at 0x7e49c26 (1 -> 0) and 1 byte at 0x45670b1 in the code mapping (36 sites)
+PASS  model: all 122 data entries and 23 code entries equal the firmware file (relocated words = load base + addend); differing: 0
+PASS  design: 34 sites of 2 bytes in data segment, 1 plain bss byte at 0x7e49c26, 2 skip branches (0x327e1e8, 0x3283ba8) + 1 support byte at 0x45670b1 (38 sites)
 PASS  model: the support array of property 0x590 is { 1, 0, 1, 1, 1 } in the simulated memory
 PASS  apply: DONE, no forbidden system call, no fault 
-PASS  apply: the watched memory (1871872 bytes) equals stock with exactly the 36 sites changed (bit exact)
-PASS  apply: exactly 36 pwrite64 to /proc/self/mem, at the sites, with the target bytes
-PASS  apply: the code byte is written first (the order is the library's: code table, then data table); order: 0x45670b1, 0x54dc2c6, 0x54dc37e ...
+PASS  apply: the watched memory (1884160 bytes) equals stock with exactly the 38 sites changed (bit exact)
+PASS  apply: exactly 38 pwrite64 to /proc/self/mem, at the sites, with the target bytes
+PASS  apply: code mapping writes start first (order: code table, then data table); first 3: 0x327e1e8, 0x3283ba8, 0x45670b1
+PASS  behavior: handler1_327e1d4 jumps directly to 0x327e214 (never reaches 0x327e824)
+PASS  behavior: handler2_3283ba0 jumps directly to 0x3283be0 (never reaches 0x328434c)
 PASS  apply: the support array is now { 1, 1, 1, 1, 1 }
 PASS  re-apply: NOTHING TO DO, no write, memory unchanged
 PASS  put back after apply: DONE, the watched memory equals stock bit for bit
-PASS  put back: exactly 36 pwrite64, with the stock bytes
+PASS  put back: exactly 38 pwrite64, with the stock bytes
 PASS  put back at stock: NOTHING TO DO, no write
 PASS  result file already present: nothing written, nothing happens
-PASS  the code byte already at its target: the 35 data words are written, DONE, final memory == applied state
-PASS  all data words already at their target: only the code byte is written, DONE
-PASS  put back with only the code byte applied: that byte alone is put back, DONE
+PASS  the support byte already at its target: the other 37 sites are written, DONE, final memory == applied state
+PASS  all data words already at their target: only the 3 code sites are written, DONE
+PASS  put back with only the code support byte applied: that byte alone is put back, DONE
 PASS  refusal: a one-bit change of any of 714 data guard bytes writes nothing (714 refused)
 PASS  refusal: a one-bit change of any of 68 data site bytes (a value that is neither stock nor target) writes nothing (68 refused)
 PASS  refusal: a one-bit change of any of 40 bytes of the relocated pointer words writes nothing (40 refused)
 PASS  refusal: a one-bit change of any of 1 state byte (a value that is neither 1 nor 0) writes nothing (1 refused)
-PASS  refusal: a one-bit change of any of 148 code / lookup function / support array guard bytes writes nothing (148 refused)
-PASS  refusal: a one-bit change of any of 1 code site byte (a value that is neither stock nor target) writes nothing (1 refused)
+PASS  refusal: a one-bit change of any of 232 code / lookup function / support array guard bytes writes nothing (232 refused)
+PASS  refusal: a one-bit change of any of 9 code site byte (a value that is neither stock nor target) writes nothing (9 refused)
 PASS  refusal: a one-bit change of any of the 32 av-cam.bin guard bytes writes nothing (32 refused)
 PASS  design: the support table entry of property 0x590 is guarded (function and array pointer as relocated words, the count as plain bytes)
 PASS  refusal: the support entry's function pointer at 0x4ffd180 set to zero
@@ -68,6 +70,8 @@ PASS  apply, write #33 fails: NOT DONE, every touched site put back, memory == s
 PASS  apply, write #34 fails: NOT DONE, every touched site put back, memory == stock bit for bit (writes: 68)
 PASS  apply, write #35 fails: NOT DONE, every touched site put back, memory == stock bit for bit (writes: 70)
 PASS  apply, write #36 fails: NOT DONE, every touched site put back, memory == stock bit for bit (writes: 72)
+PASS  apply, write #37 fails: NOT DONE, every touched site put back, memory == stock bit for bit (writes: 74)
+PASS  apply, write #38 fails: NOT DONE, every touched site put back, memory == stock bit for bit (writes: 76)
 PASS  put back, write #1 fails: NOT DONE, memory == applied state bit for bit (writes: 2)
 PASS  put back, write #2 fails: NOT DONE, memory == applied state bit for bit (writes: 4)
 PASS  put back, write #3 fails: NOT DONE, memory == applied state bit for bit (writes: 6)
@@ -104,6 +108,8 @@ PASS  put back, write #33 fails: NOT DONE, memory == applied state bit for bit (
 PASS  put back, write #34 fails: NOT DONE, memory == applied state bit for bit (writes: 68)
 PASS  put back, write #35 fails: NOT DONE, memory == applied state bit for bit (writes: 70)
 PASS  put back, write #36 fails: NOT DONE, memory == applied state bit for bit (writes: 72)
+PASS  put back, write #37 fails: NOT DONE, memory == applied state bit for bit (writes: 74)
+PASS  put back, write #38 fails: NOT DONE, memory == applied state bit for bit (writes: 76)
 PASS  apply, write #1 is accepted but not seen: NOT DONE, memory == stock (writes: 2)
 PASS  apply, write #2 is accepted but not seen: NOT DONE, memory == stock (writes: 4)
 PASS  apply, write #3 is accepted but not seen: NOT DONE, memory == stock (writes: 6)
@@ -140,6 +146,8 @@ PASS  apply, write #33 is accepted but not seen: NOT DONE, memory == stock (writ
 PASS  apply, write #34 is accepted but not seen: NOT DONE, memory == stock (writes: 68)
 PASS  apply, write #35 is accepted but not seen: NOT DONE, memory == stock (writes: 70)
 PASS  apply, write #36 is accepted but not seen: NOT DONE, memory == stock (writes: 72)
-PASS  every pwrite64 of apply and put back lies on one of the 36 sites
+PASS  apply, write #37 is accepted but not seen: NOT DONE, memory == stock (writes: 74)
+PASS  apply, write #38 is accepted but not seen: NOT DONE, memory == stock (writes: 76)
+PASS  every pwrite64 of apply and put back lies on one of the 38 sites
 
-143 checks passed, 0 failed
+151 checks passed, 0 failed

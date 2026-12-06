@@ -1,5 +1,5 @@
-"""Design camid_zv_v1 (ZV-E1 2.02; menus checked on one PAL ZV-E1, clip naming not tested): show the hidden Camera ID / Reel Number / Camera Position / Cam ID + Reel# Settings rows of File Settings
-and the "Cam ID + Reel#" choice of File Name Format.
+"""Design camid_zv_v1 (ZV-E1 2.02; menus checked on one PAL ZV-E1, clip naming tested v1 only — v2 offline-emulated only): show the hidden Camera ID / Reel Number / Camera Position / Cam ID + Reel# Settings rows of File Settings
+and the "Cam ID + Reel#" choice of File Name Format, without triggering BKID 0x02cf1728 (0x30fe) UNSETTLED reel-number scan lockout.
 
   python gen_camid_zv.py ZVE1_APPFW AV_CAM_BIN LCDCYCLE_HEADER OUT_HEADER_DIR OUT_DESIGN_DIR
 
@@ -10,8 +10,10 @@ What the firmware needs (re-derived here from the file, every number below is as
   * File Name Format (key 0xcb, property id 0x590 at item + 0x64, five choice records) takes the support of its choices from the table at 0x4ff4c00 (24 bytes per property id): the entry of
     0x590 is { function 0x28f8dbc, array 0x45670b0, count 5 }; the function returns array[index] for an index below the count, and the array is { 1, 0, 1, 1, 1 }: choice 1 is "not supported".
     One byte, 0x45670b1, 0 -> 1 (a read-only mapping of the code, written through /proc/self/mem like the kit's code sites).
-Every site and every byte around it that this design relies on is guarded: the library refuses (writes nothing) if any is not as in the 2.02 file, then it applies all 36 sites or none.
-Not checked here: that the camera shows and uses them (an unknown), what is saved if the camera is switched off while Cam ID + Reel# is chosen.
+  * Two guarded branch skips in the Cam ID / Reel naming handler (0x327e1e8: b.ne -> b #0x327e214; 0x3283ba8: b.ne -> b #0x3283be0) prevent setting app state 0x30fe (BKID 0x02cf1728, attr=0x0040)
+    to 0 (UNSETTLED) while Cam ID + Reel# is active, which otherwise blocks Movie REC on all 46 appFw.so gates and persists across Camera Settings Reset.
+Every site and every byte around it that this design relies on is guarded: the library refuses (writes nothing) if any is not as in the 2.02 file, then it applies all 38 sites or none.
+Paired with camid_bkclamp_zv_v1 (C36..C38), which clamps Backup_write payloads for BKID 0x02cf1728 (0/1 -> 2 OFF) and BKID 0x02cf02a3 (1+ -> 0 Standard) so flash Backup.bin stays stock-safe.
 """
 import hashlib
 import json
@@ -31,6 +33,13 @@ REC_KEYS = {0xCB: "File Name Format", 0xCD: "Camera ID", 0xCF: "Camera Position"
 PID, PRED_TABLE, PRED_FN, ARRAY, ARRAY_N, SITE = 0x590, 0x4FF4C00, 0x28F8DBC, 0x45670B0, 5, 0x45670B1
 FN_GUARD = [(PRED_FN, 16), (PRED_FN + 16, 16)]
 STATE = 0x7E49C26                    # the bss byte that File Name Format's choice 1 reads as "unavailable" (non-zero = greyed): found with gen_ftpbytes_zv.decode on the File Settings leaf; 1 at stock in every live dump
+# Prevent 0x30fe (BKID 0x02cf1728) from being set to 0 (UNSETTLED) in the reel-scan setup handlers:
+SKIP_REEL_SITES = (
+    (0x327E1E8, bytes.fromhex("61010054"), bytes.fromhex("0b000014"), "skip 0x30fe=0 UNSETTLED setter 1 (b.ne -> b #0x327e214)",
+     [(0x327E1D4, 16), (0x327E1E4, 4), (0x327E1EC, 16), (0x327E868, 4), (0x327E880, 4)]),
+    (0x3283BA8, bytes.fromhex("c1010054"), bytes.fromhex("0e000014"), "skip 0x30fe=0 UNSETTLED setter 2 (b.ne -> b #0x3283be0)",
+     [(0x3283B98, 16), (0x3283BAC, 16), (0x3284384, 4), (0x32843B0, 4)]),
+)
 NAME = "camid_zv_v1"
 
 
@@ -125,16 +134,34 @@ def main(zv_path, av_path, lcd_header, hdr_dir, design_dir):
         if k == 0:
             assert z[fo(v):fo(v) + n] == st
         assert not (k == 1 and any(r in rel for r in range(v - 7, v + n))), "a relocation touches site %#x" % v
-    # ---- 4. the code-segment table (first mapping, address = file offset): the kit's guards, the lookup function, the array with its one site
+    # ---- 4. the code-segment table (first mapping, address = file offset): the kit's guards, the lookup function, the reel-scan skip branches, the array with its one site
+    # Assert the two 0x30fe=0 setter bodies hold mov w0, #0x30fe and str wzr before guarding/patching the two branch skips.
+    s0_u32 = lambda va: struct.unpack_from("<I", z, va)[0]
+    assert s0_u32(0x327E868) == 0x52861FC0 and s0_u32(0x327E880) == 0xB900D3BF, "0x327e868/0x327e880 setter 1 mismatch"
+    assert s0_u32(0x3284384) == 0x52861FC0 and s0_u32(0x32843B0) == 0xB91243BF, "0x3284384/0x32843b0 setter 2 mismatch"
+    from capstone import Cs as _Cs, CS_ARCH_ARM64 as _A64, CS_MODE_ARM as _ARM
+    _md = _Cs(_A64, _ARM)
     lm = [(va, n, 0, z[va:va + n], b"", "code guard") for va, n in G.CODE_GUARDS]
     lm += [(va, n, 0, z[va:va + n], b"", "support lookup function") for va, n in FN_GUARD]
+    for va, old, new, note, guards in SKIP_REEL_SITES:
+        assert z[va:va + 4] == old, "skip site %#x differs from stock" % va
+        assert all(r not in rel for r in range(va - 7, va + 4)), "reloc touches skip site %#x" % va
+        d_old = list(_md.disasm(old, va))[0]
+        d_new = list(_md.disasm(new, va))[0]
+        assert d_old.mnemonic == "b.ne" and d_new.mnemonic == "b" and d_old.op_str == d_new.op_str, (d_old, d_new)
+        lm.append((va, 4, 1, old, new, note))
+        for gv, gn in guards:
+            assert z[gv:gv + gn] and all(r not in rel for r in range(gv - 7, gv + gn))
+            lm.append((gv, gn, 0, z[gv:gv + gn], b"", "reel-scan skip guard"))
     lm += [(ARRAY, 1, 0, bytes([1]), b"", "support array, choice 0"), (SITE, 1, 1, bytes([0]), bytes([1]), "support array: choice 1 (Cam ID + Reel#) 0 -> 1"),
            (ARRAY + 2, 3, 0, bytes([1, 1, 1]), b"", "support array, choices 2..4")]
     lm.sort()
     for a, b in zip(lm, lm[1:]):
-        assert a[0] + a[1] <= b[0], "code entries overlap"
+        assert a[0] + a[1] <= b[0], "code entries overlap: %#x+%d and %#x" % (a[0], a[1], b[0])
     assert all(va + n <= G.FIRST_LOAD_END for va, n, *_ in lm)
     patches.insert(0, dict(binary="appFw.so", kind="rodata", file_off=hex(SITE), va=hex(SITE), old="00", new="01", code=False, note="support array of property 0x590, choice 1 (Cam ID + Reel#)"))
+    for va, old, new, note, _ in reversed(SKIP_REEL_SITES):
+        patches.insert(0, dict(binary="appFw.so", kind="code", file_off=hex(va), va=hex(va), old=old.hex(), new=new.hex(), code=True, note=note))
     head = Path(lcd_header).read_text(encoding="utf8")
     av_block = re.search(r"static const struct mp_site mp_av\[\] = \{[^\n]*\n(.*?)\n\};", head, re.S).group(0)
     for m in re.finditer(r"\{ (0x[0-9a-f]+), (\d+), 0, \{ ([^}]*) \}", av_block):
@@ -145,10 +172,10 @@ def main(zv_path, av_path, lcd_header, hdr_dir, design_dir):
     span = ((max(int(m.group(1), 16) + int(m.group(2)) for m in re.finditer(r"\{ (0x[0-9a-f]+), (\d+), 0, \{", av_block)) - first) + 0xFFF) & ~0xFFF
     mp_max = max(192, (len(entries) + 8 + 15) // 16 * 16)
     n_sites = sum(1 for e in entries if e[2] in (1, 4)) + sum(1 for e in lm if e[2] == 1)
-    assert n_sites == 36 and len(patches) == 36
+    assert n_sites == 38 and len(patches) == 38
     hx = G.hx
     h = ["/* Generated by gen_camid_zv.py %s (ZV-E1 2.02). Do not edit. */" % NAME,
-         "/* appFw.so %s... (2.02). kind 1: a site; kind 0: a guard; kind 2 (mp_ld only): a relocated pointer word. 36 sites: 1 in the code mapping (mp_lm), 34 class words and 1 plain bss byte (kind 4) in mp_ld. */" % ZV_SHA[:16],
+         "/* appFw.so %s... (2.02). kind 1: a site; kind 0: a guard; kind 2 (mp_ld only): a relocated pointer word. 38 sites: 3 in the code mapping (mp_lm: 2 reel-scan skip branches + 1 support byte), 34 class words and 1 plain bss byte (kind 4) in mp_ld. */" % ZV_SHA[:16],
          '#define MP_DESIGN "%s"' % NAME, '#define MP_LIB "appFw.so"', "#define MP_LD 1", "#define MP_MAX %d" % mp_max,
          "#define MP_AV_FIRST 0x%xUL" % first, "#define MP_AV_BYTES 0x%xUL" % span, "struct mp_site { u32 off; u8 len; u8 kind; u8 stock[16]; u8 changed[16]; };",
          av_block.replace("static const struct mp_site mp_av[] = {", "static const struct mp_site mp_av[] = {      /* av-cam.bin: file offsets */", 1),
@@ -160,15 +187,15 @@ def main(zv_path, av_path, lcd_header, hdr_dir, design_dir):
     h += ["    0x%x," % (0 if k == 4 else fo(v)) for v, n, k, *_ in entries] + ["};"]
     out = Path(hdr_dir)
     (out / ("expected_mp_%s.h" % NAME)).write_text("\n".join(h) + "\n", encoding="utf8")
-    design = dict(design=NAME, title="ZV-E1 2.02: show Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the Cam ID + Reel# file name format (menus checked on one PAL ZV-E1, clip naming not tested)",
+    design = dict(design=NAME, title="ZV-E1 2.02: show Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the Cam ID + Reel# file name format + skip 0x30fe UNSETTLED reel-scan lockout (v2, offline-emulated only)",
                   generated_by="contrib/zv-e1/camid/gen_camid_zv.py", library="appFw.so", artifact_sha256={"appFw.so": ZV_SHA}, build="zve1_202",
-                  mechanism="readcheck.c levels 19 / 20 with MP_LD: 1 byte of the code mapping, 34 u16 of the data segment and 1 plain bss byte, all or none",
+                  mechanism="readcheck.c levels 19 / 20 with MP_LD: 3 sites in the code mapping (2 reel-scan skip branches + 1 support byte), 34 u16 of the data segment and 1 plain bss byte, all or none; paired with camid_bkclamp_zv_v1",
                   class_column=dict(column=COLUMN, copied_from_column=SRC, leaf_descriptor=hex(LEAF)),
                   support=dict(property=hex(PID), table_entry=hex(ent), function=hex(PRED_FN), array=hex(ARRAY), site=hex(SITE)),
                   code_guards=[dict(va=hex(v), len=n, stock=s.hex(), what=nt) for v, n, k, s, c, nt in lm if k == 0],
-                  not_checked=["on a camera", "that the menu rows then work", "what the camera saves if it is switched off with Cam ID + Reel# chosen"], patches=patches)
+                  not_checked=["v2 on a camera (only v1 menus + clip naming were tested; v2 0x30fe skip + bkclamp offline-emulated only)"], patches=patches)
     (Path(design_dir) / (NAME + ".json")).write_text(json.dumps(design, indent=1) + "\n", encoding="utf8")
-    print("%s: %d sites (1 code, 4 items, 30 records, 1 state byte), %d ld entries, %d lm entries, MP_MAX %d" % (NAME, n_sites, len(entries), len(lm), mp_max))
+    print("%s: %d sites (3 code, 4 items, 30 records, 1 state byte), %d ld entries, %d lm entries, MP_MAX %d" % (NAME, n_sites, len(entries), len(lm), mp_max))
 
 
 if __name__ == "__main__":

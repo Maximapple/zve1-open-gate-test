@@ -23,9 +23,9 @@ import emu_pageunhide as P          # noqa: E402
 
 E, G = P.E, P.G
 BASE, PAGE = E.BASE, E.PAGE
-EXTRA = [0x4567000, 0x28F8000, 0x4FFD000, 0x7E49000]
+EXTRA = [0x327E000, 0x3283000, 0x3284000, 0x4567000, 0x28F8000, 0x4FFD000, 0x7E49000]
 E.CODE_PAGES = sorted(set(E.CODE_PAGES + EXTRA))
-SITE = 0x45670B1
+SKIP_1, SKIP_2, SITE = 0x327E1E8, 0x3283BA8, 0x45670B1
 STATE = 0x7E49C26        # the bss byte of File Name Format's choice 1: 1 (greyed) at stock, 0 at the target
 _orig19, _orig20 = P.run19, P.run20
 
@@ -109,9 +109,10 @@ def main():
     ld_sites = [e for e in ld if e[2] in (1, 4)]
     lm_sites = [e for e in lm if e[2] == 1]
     NS = len(ld_sites) + len(lm_sites)
-    check(len(ld_sites) == 35 and len(lm_sites) == 1 and lm_sites[0][0] == SITE and lm_sites[0][1] == 1 and all(n == 2 for _, n, k, *_ in ld_sites if k == 1)
+    check(len(ld_sites) == 35 and len(lm_sites) == 3 and sorted(v for v, *_ in lm_sites) == [SKIP_1, SKIP_2, SITE]
+          and all(n == 2 for _, n, k, *_ in ld_sites if k == 1)
           and [(va, n, st, ch[:1]) for va, n, k, st, ch in ld_sites if k == 4] == [(STATE, 1, bytes([1]), bytes([0]))],
-          "design: 34 sites of 2 bytes in the data segment, 1 plain bss byte at %#x (1 -> 0) and 1 byte at %#x in the code mapping (%d sites)" % (STATE, SITE, NS))
+          "design: 34 sites of 2 bytes in data segment, 1 plain bss byte at %#x, 2 skip branches (%#x, %#x) + 1 support byte at %#x (%d sites)" % (STATE, SKIP_1, SKIP_2, SITE, NS))
     applied = with_sites(stock, ld_sites, lm_sites, "changed")
     G["applied_snap"] = applied
     applied_patch = {va: ch[:n] for va, n, k, st, ch in ld_sites + lm_sites}
@@ -129,7 +130,28 @@ def main():
     check(len(r.writes) == NS and {w[0] for w in r.writes} == site_set and sorted((w[0], w[2]) for w in r.writes) == sorted((va, ch[:n]) for va, n, k, st, ch in ld_sites + lm_sites)
           and all(w[1] == len(w[2]) for w in r.writes), "apply: exactly %d pwrite64 to /proc/self/mem, at the sites, with the target bytes" % NS)
     first = r.writes[0]
-    check(first[0] == SITE, "apply: the code byte is written first (the order is the library's: code table, then data table); order: %s" % ", ".join("%#x" % w[0] for w in r.writes[:3]) + " ...")
+    check(first[0] == SKIP_1, "apply: code mapping writes start first (order: code table, then data table); first 3: %s" % ", ".join("%#x" % w[0] for w in r.writes[:3]))
+    # ---- execute both patched skip branches in Unicorn to prove 0x30fe=0 UNSETTLED path is bypassed
+    from unicorn import Uc as _Uc, UC_ARCH_ARM64 as _A64, UC_MODE_ARM as _ARM
+    from unicorn import arm64_const as _AC
+    for label, pc_start, pc_skip, pc_setter, init_regs in (
+        ("handler1_327e1d4", 0x327E1D4, 0x327E214, 0x327E824, {_AC.UC_ARM64_REG_X19: 0x30010000, _AC.UC_ARM64_REG_X29: 0x30020000, _AC.UC_ARM64_REG_X26: 1, _AC.UC_ARM64_REG_W27: 0xC5}),
+        ("handler2_3283ba0", 0x3283BA0, 0x3283BE0, 0x328434C, {_AC.UC_ARM64_REG_X28: 0x30010000}),
+    ):
+        u = _Uc(_A64, _ARM)
+        u.mem_map(0x327E000, 0x1000)
+        u.mem_map(0x3283000, 0x2000)
+        u.mem_map(0x30010000, 0x20000)
+        u.mem_write(0x327E000, bytes(r.mu.mem_read(BASE + 0x327E000, 0x1000)))
+        u.mem_write(0x3283000, bytes(r.mu.mem_read(BASE + 0x3283000, 0x2000)))
+        u.mem_write(0x30010000 + 0x3C, struct.pack("<I", 0))  # condition w0 != 1 that previously triggered UNSETTLED setter!
+        u.mem_write(0x30010000 + 0x15DC, struct.pack("<I", 0))
+        u.mem_write(0x30020000 + 0x78, struct.pack("<I", 99))
+        for reg, val in init_regs.items():
+            u.reg_write(reg, val)
+        u.emu_start(pc_start, pc_skip, count=32)
+        end_pc = u.reg_read(_AC.UC_ARM64_REG_PC)
+        check(end_pc == pc_skip, "behavior: %s jumps directly to %#x (never reaches %#x)" % (label, pc_skip, pc_setter))
     arr = bytes(r.mu.mem_read(BASE + 0x45670B0, 5))
     check(arr == bytes([1, 1, 1, 1, 1]), "apply: the support array is now { 1, 1, 1, 1, 1 }")
     # ---- 2. re-apply
@@ -145,11 +167,11 @@ def main():
     check(not r5.writes and snap(r5) == stock and not r5.result, "result file already present: nothing written, nothing happens")
     # ---- 3b. partial states
     rm = P.run19(patch={SITE: 1})
-    check(E.outcome(rm.text) == "done" and len(rm.writes) == NS - 1 and snap(rm) == applied, "the code byte already at its target: the %d data words are written, DONE, final memory == applied state" % (NS - 1))
+    check(E.outcome(rm.text) == "done" and len(rm.writes) == NS - 1 and snap(rm) == applied, "the support byte already at its target: the other %d sites are written, DONE, final memory == applied state" % (NS - 1))
     rd = P.run19(patch={va: ch[:n] for va, n, k, st, ch in ld_sites})
-    check(E.outcome(rd.text) == "done" and len(rd.writes) == 1 and rd.writes[0][0] == SITE and snap(rd) == applied, "all data words already at their target: only the code byte is written, DONE")
+    check(E.outcome(rd.text) == "done" and len(rd.writes) == 3 and {w[0] for w in rd.writes} == {SKIP_1, SKIP_2, SITE} and snap(rd) == applied, "all data words already at their target: only the 3 code sites are written, DONE")
     rp = P.run20(patch={SITE: 1})
-    check(E.outcome(rp.text) == "done" and len(rp.writes) == 1 and snap(rp) == stock, "put back with only the code byte applied: that byte alone is put back, DONE")
+    check(E.outcome(rp.text) == "done" and len(rp.writes) == 1 and snap(rp) == stock, "put back with only the code support byte applied: that byte alone is put back, DONE")
 
     # ---- 4. refusal when a guarded byte or a site differs (parallel)
     cases, kinds = [], []
