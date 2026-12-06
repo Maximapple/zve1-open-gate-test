@@ -135,14 +135,14 @@ WRITE_STEPS = {
     "d36": ("libJit_zv_d36.so", "cef209011b335358a77c2fa894ab8494587c04cde8ba8f911b89e0f777124326", "check (read-only) dsqmenu_zv_v1: every guard and every site, no write"),
     "d37": ("libJit_zv_d37.so", "836e2d2ff199f921db8618b4d24e99b8cd10c99f972ce616e6d42435c5ba328d", "apply dsqmenu_zv_v1 (De-Squeeze Display as our own menu item, nine ratios; Sony's own De-Squeeze commit is never called)"),
     "d38": ("libJit_zv_d38.so", "c73e107c1dfa342883e5c71f02fdf9d123895f776f54ada14aa5e01f3148e98c", "put back dsqmenu_zv_v1 (the code block stays mapped)"),
-    # d43..d45: desqueeze_af_zv_v1 (cpActAfWindow + cpActTrackingFrame rescaling + HDMI r0==2 rect gate); offline-emulated only, not yet tested on physical hardware
-    "d43": ("libJit_zv_d43.so", "c80e1503274557aa6b7da68b918b562879b74f1dd427b2a4ee77c2058eedae95", "check (read-only) desqueeze_af_zv_v1: every guard and every site, no write (offline-emulated only)"),
-    "d44": ("libJit_zv_d44.so", "12de1108219b91c19e405c9814b0a9f9f290acd349e1dad4e5627680539e95aa", "apply desqueeze_af_zv_v1 (cpActAfWindow & cpActTrackingFrame de-squeeze rescaling + HDMI r0==2 rect gate; offline-emulated only)"),
-    "d45": ("libJit_zv_d45.so", "6d339487ae90f7d5a19fea87316e6005491cd974f8c51e5becd780da8649b707", "put back desqueeze_af_zv_v1 (hooks restored before cave zeroed; offline-emulated only)"),
-    # d46..d48: anamorphic_17_18x_zv_v1 (1.7x & 1.8x anamorphic ratios alongside 1.3x & 2.0x); offline-emulated only, not yet tested on physical hardware
-    "d46": ("libJit_zv_d46.so", "bb6325c8d7f6d1f6e41581e730cc78e4f884016740089ef2ca4173e690ef7b68", "check (read-only) anamorphic_17_18x_zv_v1: every guard and every site, no write (offline-emulated only)"),
-    "d47": ("libJit_zv_d47.so", "4e17b5037f8211a802f947c96c1b467a9c775099b4e5230087ab2a6c2a0f1516", "apply anamorphic_17_18x_zv_v1 (1.7x/1.8x ratios alongside 1.3x/2.0x on LCD & HDMI; offline-emulated only)"),
-    "d48": ("libJit_zv_d48.so", "ea38d81813d237360c00344507d0c5cef731ee23ca95e7aa94b4ddde5758847d", "put back anamorphic_17_18x_zv_v1 (hooks restored before cave zeroed; offline-emulated only)"),
+    # d43..d49: desqueeze_af_zv_v1 (in-place inside cpActAfWindow & cpActTrackingFrame, XN=0, 0 .text-tail bytes; offline-emulated only, not yet tested on physical hardware)
+    "d43": ("libJit_zv_d43.so", "f112483db540efc91a9b561d26576d748bbbc34bdb9b23cc0ab9e96a23fa201c", "check (read-only) desqueeze_af_zv_v1: every guard and every site, no write (offline-emulated only)"),
+    "d44": ("libJit_zv_d44.so", "5de9d9e1415dcdc583040f08117d6240c8ab6bd04f6e3b64c94cf183ff677874", "apply desqueeze_af_zv_gate_v1 (step 1: atomic 2-word bypass gates at 0x128628 & 0x1295b4; offline-emulated only)"),
+    "d45": ("libJit_zv_d45.so", "654b22a4e580371b1f1675ef642a39723182f6b34614a9232db34d7831d6b5e4", "put back desqueeze_af_zv_gate_v1 (step 3 putback: restore 0x128628 & 0x1295b4 to stock; offline-emulated only)"),
+    "d46": ("libJit_zv_d46.so", "d3fcf4f334fe59578c9eccb8ee7a33d7fcc5ecbde08120678b7e94928aada85c", "apply desqueeze_af_zv_body_v1 (step 2: 84 in-place Thumb-2/VFP words inside cpActAfWindow & cpActTrackingFrame while gated; offline-emulated only)"),
+    "d47": ("libJit_zv_d47.so", "051555b6fc2129adf41089e5b9f53c3235de8cdbe62a254c0a638e1714b07d3d", "put back desqueeze_af_zv_body_v1 (step 2 putback: restore 84 stock words while gated; offline-emulated only)"),
+    "d48": ("libJit_zv_d48.so", "c4ed5ce419f788bb0849b18212464d86a3058e255130283e7e5c3105b1a2dc40", "apply desqueeze_af_zv_commit_v1 (step 3: atomic 2-word commit 0x128628 -> d_hook_af & 0x1295b4 -> d_hook_trk; offline-emulated only)"),
+    "d49": ("libJit_zv_d49.so", "e439100c4690e11e5fa95caf227576ac07e86c74b5ff7dfe4e260b2aba06dbce", "put back desqueeze_af_zv_commit_v1 (step 1 putback: restore 0x128628 & 0x1295b4 to bypass gates; offline-emulated only)"),
     # Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
     # The temporal 3DNR bypass nrvoff_zv_v1 cannot be applied from this kit (since kit 1.0): its byte 0x19967e5 lies in the block the camera saves
     # (0x1996738, item 0x30072), so a battery pull does not undo it. Its put back V17 stays, for a camera that had it from an earlier kit.

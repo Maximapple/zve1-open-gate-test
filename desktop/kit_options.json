@@ -204,28 +204,14 @@
    "args": [
     "desqueeze-af"
    ],
-   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Volatile RAM only (d43 check, d44 apply): rescales cpActAfWindow and cpActTrackingFrame coordinates and adds the HDMI r0==2 rect gate. Never writes BKID 0x02cf1744 or NVRAM."
+   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Volatile RAM only (d43 check, d44 gate, d46 body, d48 commit): rescales cpActAfWindow and cpActTrackingFrame in-place (0 .text-tail bytes) and adds the HDMI r0==2 rect gate. Never writes BKID 0x02cf1744 or NVRAM."
   },
   {
    "name": "Put back De-Squeeze AF & Tracking Box Fix",
    "args": [
     "desqueeze-af-putback"
    ],
-   "text": "Put the De-Squeeze AF & Tracking Box Fix back to stock (d45, restores hooks before zeroing cave; offline-emulated only)."
-  },
-  {
-   "name": "1.7x / 1.8x Anamorphic De-Squeeze Ratios (not run)",
-   "args": [
-    "anamorphic-17-18x"
-   ],
-   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Volatile RAM only (d46 check, d47 apply): adds 1.7x (code 3) and 1.8x (code 4) anamorphic de-squeeze ratios alongside 1.3x and 2.0x on LCD and HDMI."
-  },
-  {
-   "name": "Put back 1.7x / 1.8x Anamorphic De-Squeeze Ratios",
-   "args": [
-    "anamorphic-17-18x-putback"
-   ],
-   "text": "Put the 1.7x / 1.8x Anamorphic De-Squeeze Ratios back to stock (d48, restores hooks before zeroing cave; offline-emulated only)."
+   "text": "Put the De-Squeeze AF & Tracking Box Fix back to stock (d49 commit -> d47 body -> d45 gate; offline-emulated only)."
   },
   {
    "name": "Noise reduction off (temporal + spatial)",
@@ -325,15 +311,7 @@
     "--desqueeze-af"
    ],
    "default": false,
-   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Combine De-Squeeze AF/Tracking rescaling + HDMI r0==2 rect gate (d43/d44/d45) with an open-gate apply/putback, screen, or dsqmenu."
-  },
-  {
-   "name": "1.7x / 1.8x Anamorphic De-Squeeze (not run)",
-   "args": [
-    "--anamorphic-17-18x"
-   ],
-   "default": false,
-   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Combine 1.7x/1.8x anamorphic de-squeeze ratios alongside 1.3x/2.0x (d46/d47/d48) with an open-gate apply/putback, screen, or dsqmenu."
+   "text": "OFFLINE-EMULATED ONLY, NOT YET TESTED ON PHYSICAL HARDWARE. Combine in-place De-Squeeze AF/Tracking rescaling + HDMI r0==2 rect gate (d43..d49) with an open-gate apply/putback, screen, or dsqmenu."
   }
  ],
  "extra": [
@@ -342,8 +320,7 @@
   "--nr-off",
   "--nrs-off",
   "--lim28-off",
-  "--desqueeze-af",
-  "--anamorphic-17-18x"
+  "--desqueeze-af"
  ],
  "modes": [
   {

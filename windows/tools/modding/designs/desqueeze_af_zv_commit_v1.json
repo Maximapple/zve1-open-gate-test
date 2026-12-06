@@ -1,0 +1,98 @@
+{
+ "schema_version": 1,
+ "design": "desqueeze_af_zv_commit_v1",
+ "kind": "ram_words",
+ "ordered": false,
+ "build": "zve1_202",
+ "version_txt": "32000_08.2025101101",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "De-Squeeze AF/Tracking step 3 (d48/d49: atomic commit 0x128628 -> d_hook_af, 0x1295b4 -> d_hook_trk)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "cp_image": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
+ },
+ "nvram_af_lock_note": "BKID 0x02cf1744 (setting 0x7c3) is never written; zero NVRAM/flash writes.",
+ "mmu_proof": {
+  "init_fn": "0x108398..0x108780",
+  "table_va": "0x12812c",
+  "text_rwx_xn0": [
+   "0x128000",
+   "0xc10000"
+  ],
+  "rodata_ro_xn1": [
+   "0xc10000",
+   "0x1097000"
+  ],
+  "tail_bytes_used": 0,
+  "note": "Relocated from XN=1 .rodata 0xc43ed0 strictly in-place inside cpActAfWindow & cpActTrackingFrame (XN=0, 0 tail bytes)."
+ },
+ "sites": [
+  {
+   "binary": "cp_image",
+   "file_off": "0x20628",
+   "ram_address": "0x128628",
+   "old": "00f06ab8",
+   "new": "00f000b8",
+   "note": "COMMIT cpActAfWindow: 0x128628 -> b.w 0x12862c (d_hook_af)"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215b4",
+   "ram_address": "0x1295b4",
+   "old": "00f067b8",
+   "new": "00f000b8",
+   "note": "COMMIT cpActTrackingFrame: 0x1295b4 -> b.w 0x1295b8 (d_hook_trk)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "cp_image",
+   "file_off": "0x20618",
+   "ram_address": "0x128618",
+   "length": 16,
+   "bytes": "0b1b58f8011080ee0b2b22ee0d2b0139",
+   "note": "16-byte invariant stock code guard @ 0x128618"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20700",
+   "ram_address": "0x128700",
+   "length": 16,
+   "bytes": "012006b0bdec0c8b5df8048bf0bd00bf",
+   "note": "16-byte invariant stock code guard @ 0x128700"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215a4",
+   "ram_address": "0x1295a4",
+   "length": 16,
+   "bytes": "20ee0ccbb0ee4cbb0dee0fbb15f148f4",
+   "note": "16-byte invariant stock code guard @ 0x1295a4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21686",
+   "ram_address": "0x129686",
+   "length": 16,
+   "bytes": "0125284606b0bdec108b5df8048bf0bd",
+   "note": "16-byte invariant stock code guard @ 0x129686"
+  }
+ ],
+ "summary": {
+  "sites": 2,
+  "bytes": 8,
+  "guards": 4,
+  "tail_bytes_used": 0,
+  "step_apply": "d48",
+  "step_putback": "d49",
+  "order": "Apply AFTER d44 + d46; put back FIRST before d47 + d45."
+ },
+ "nvram_af_lock_check": {
+  "bkid": "0x02cf1744",
+  "setting_id": "0x7c3",
+  "sync_ref": "0x2e7fec0",
+  "save_ref": "0x2f64700",
+  "policy": "read-only documented only; NEVER written (zero NVRAM/flash writes)"
+ }
+}

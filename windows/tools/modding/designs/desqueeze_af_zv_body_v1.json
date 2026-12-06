@@ -1,0 +1,778 @@
+{
+ "schema_version": 1,
+ "design": "desqueeze_af_zv_body_v1",
+ "kind": "ram_words",
+ "ordered": false,
+ "build": "zve1_202",
+ "version_txt": "32000_08.2025101101",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "De-Squeeze AF/Tracking step 2 (d46/d47: in-place Thumb-2/VFP bodies, 0 .text-tail bytes)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "cp_image": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
+ },
+ "nvram_af_lock_note": "BKID 0x02cf1744 (setting 0x7c3) is never written; zero NVRAM/flash writes.",
+ "mmu_proof": {
+  "init_fn": "0x108398..0x108780",
+  "table_va": "0x12812c",
+  "text_rwx_xn0": [
+   "0x128000",
+   "0xc10000"
+  ],
+  "rodata_ro_xn1": [
+   "0xc10000",
+   "0x1097000"
+  ],
+  "tail_bytes_used": 0,
+  "note": "Relocated from XN=1 .rodata 0xc43ed0 strictly in-place inside cpActAfWindow & cpActTrackingFrame (XN=0, 0 tail bytes)."
+ },
+ "sites": [
+  {
+   "binary": "cp_image",
+   "file_off": "0x2062c",
+   "ram_address": "0x12862c",
+   "old": "072901ee",
+   "new": "06464bf2",
+   "note": "AF in-place body +0x0 @ 0x12862c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20630",
+   "ram_address": "0x128630",
+   "old": "053b06d8",
+   "new": "e032c0f2",
+   "note": "AF in-place body +0x4 @ 0x128630"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20634",
+   "ram_address": "0x128634",
+   "old": "4bf66002",
+   "new": "e90221ee",
+   "note": "AF in-place body +0x8 @ 0x128634"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20638",
+   "ram_address": "0x128638",
+   "old": "c0f2ca02",
+   "new": "001bb0ee",
+   "note": "AF in-place body +0xc @ 0x128638"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2063c",
+   "ram_address": "0x12863c",
+   "old": "52f82110",
+   "new": "420bb0ee",
+   "note": "AF in-place body +0x10 @ 0x12863c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20640",
+   "ram_address": "0x128640",
+   "old": "00e00021",
+   "new": "4a2bb0ee",
+   "note": "AF in-place body +0x14 @ 0x128640"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20644",
+   "ram_address": "0x128644",
+   "old": "4bf2e032",
+   "new": "493b00f0",
+   "note": "AF in-place body +0x18 @ 0x128644"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20648",
+   "ram_address": "0x128648",
+   "old": "00eb8000",
+   "new": "02f800f0",
+   "note": "AF in-place body +0x1c @ 0x128648"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2064c",
+   "ram_address": "0x12864c",
+   "old": "c0f2e902",
+   "new": "5ab840f2",
+   "note": "AF in-place body +0x20 @ 0x12864c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20650",
+   "ram_address": "0x128650",
+   "old": "02ebc000",
+   "new": "e01307ee",
+   "note": "AF in-place body +0x24 @ 0x128650"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20654",
+   "ram_address": "0x128654",
+   "old": "30f93120",
+   "new": "103ab8ee",
+   "note": "AF in-place body +0x28 @ 0x128654"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20658",
+   "ram_address": "0x128658",
+   "old": "04ee102a",
+   "new": "c77b87ee",
+   "note": "AF in-place body +0x2c @ 0x128658"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2065c",
+   "ram_address": "0x12865c",
+   "old": "b8eec44b",
+   "new": "087b27ee",
+   "note": "AF in-place body +0x30 @ 0x12865c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20660",
+   "ram_address": "0x128660",
+   "old": "33ee446b",
+   "new": "022b27ee",
+   "note": "AF in-place body +0x34 @ 0x128660"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20664",
+   "ram_address": "0x128664",
+   "old": "b1ee044b",
+   "new": "033b0729",
+   "note": "AF in-place body +0x38 @ 0x128664"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20668",
+   "ram_address": "0x128668",
+   "old": "b0eec66b",
+   "new": "06d84bf6",
+   "note": "AF in-place body +0x3c @ 0x128668"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2066c",
+   "ram_address": "0x12866c",
+   "old": "b4eec46b",
+   "new": "6003c0f2",
+   "note": "AF in-place body +0x40 @ 0x12866c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20670",
+   "ram_address": "0x128670",
+   "old": "f1ee10fa",
+   "new": "ca0353f8",
+   "note": "AF in-place body +0x44 @ 0x128670"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20674",
+   "ram_address": "0x128674",
+   "old": "42dc9fed",
+   "new": "211000e0",
+   "note": "AF in-place body +0x48 @ 0x128674"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20678",
+   "ram_address": "0x128678",
+   "old": "266b00eb",
+   "new": "002106eb",
+   "note": "AF in-place body +0x4c @ 0x128678"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2067c",
+   "ram_address": "0x12867c",
+   "old": "c10089ee",
+   "new": "860002eb",
+   "note": "AF in-place body +0x50 @ 0x12867c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20680",
+   "ram_address": "0x128680",
+   "old": "087bb0f9",
+   "new": "c00000eb",
+   "note": "AF in-place body +0x54 @ 0x128680"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20684",
+   "ram_address": "0x128684",
+   "old": "021086ee",
+   "new": "c100bdee",
+   "note": "AF in-place body +0x58 @ 0x128684"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20688",
+   "ram_address": "0x128688",
+   "old": "08bb2bee",
+   "new": "400bbdee",
+   "note": "AF in-place body +0x5c @ 0x128688"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2068c",
+   "ram_address": "0x12868c",
+   "old": "0a8bb0ee",
+   "new": "421bbdee",
+   "note": "AF in-place body +0x60 @ 0x12868c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20690",
+   "ram_address": "0x128690",
+   "old": "489b07ee",
+   "new": "412bbdee",
+   "note": "AF in-place body +0x64 @ 0x128690"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20694",
+   "ram_address": "0x128694",
+   "old": "059b05ee",
+   "new": "433b10ee",
+   "note": "AF in-place body +0x68 @ 0x128694"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20698",
+   "ram_address": "0x128698",
+   "old": "101ab8ee",
+   "new": "101a11ee",
+   "note": "AF in-place body +0x6c @ 0x128698"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2069c",
+   "ram_address": "0x12869c",
+   "old": "c55b39ee",
+   "new": "102a12ee",
+   "note": "AF in-place body +0x70 @ 0x12869c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206a0",
+   "ram_address": "0x1286a0",
+   "old": "455bb0ee",
+   "new": "103a13ee",
+   "note": "AF in-place body +0x74 @ 0x1286a0"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206a4",
+   "ram_address": "0x1286a4",
+   "old": "c55bb4ee",
+   "new": "10ca022e",
+   "note": "AF in-place body +0x78 @ 0x1286a4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206a8",
+   "ram_address": "0x1286a8",
+   "old": "c45bf1ee",
+   "new": "00f09a87",
+   "note": "AF in-place body +0x7c @ 0x1286a8"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206ac",
+   "ram_address": "0x1286ac",
+   "old": "10fa25dc",
+   "new": "b0f90040",
+   "note": "AF in-place body +0x80 @ 0x1286ac"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206b0",
+   "ram_address": "0x1286b0",
+   "old": "b0f90410",
+   "new": "0c1b641d",
+   "note": "AF in-place body +0x84 @ 0x1286b0"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206b4",
+   "ram_address": "0x1286b4",
+   "old": "01ee002b",
+   "new": "0a2c00f2",
+   "note": "AF in-place body +0x88 @ 0x1286b4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206b8",
+   "ram_address": "0x1286b8",
+   "old": "01ee101a",
+   "new": "ab87b0f9",
+   "note": "AF in-place body +0x8c @ 0x1286b8"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206bc",
+   "ram_address": "0x1286bc",
+   "old": "32ee430b",
+   "new": "04401c1b",
+   "note": "AF in-place body +0x90 @ 0x1286bc"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206c0",
+   "ram_address": "0x1286c0",
+   "old": "b8eec11b",
+   "new": "641d0a2c",
+   "note": "AF in-place body +0x94 @ 0x1286c0"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206c4",
+   "ram_address": "0x1286c4",
+   "old": "30ee410b",
+   "new": "00f2a487",
+   "note": "AF in-place body +0x98 @ 0x1286c4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206c8",
+   "ram_address": "0x1286c8",
+   "old": "b0eec00b",
+   "new": "12f1050f",
+   "note": "AF in-place body +0x9c @ 0x1286c8"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206cc",
+   "ram_address": "0x1286cc",
+   "old": "b4eec40b",
+   "new": "0adbbcf1",
+   "note": "AF in-place body +0xa0 @ 0x1286cc"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206d0",
+   "ram_address": "0x1286d0",
+   "old": "f1ee10fa",
+   "new": "a00f07db",
+   "note": "AF in-place body +0xa4 @ 0x1286d0"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206d4",
+   "ram_address": "0x1286d4",
+   "old": "12dcb0f9",
+   "new": "02eb0c04",
+   "note": "AF in-place body +0xa8 @ 0x1286d4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206d8",
+   "ram_address": "0x1286d8",
+   "old": "060007ee",
+   "new": "40f2e515",
+   "note": "AF in-place body +0xac @ 0x1286d8"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206dc",
+   "ram_address": "0x1286dc",
+   "old": "068b01ee",
+   "new": "ac4201dc",
+   "note": "AF in-place body +0xb0 @ 0x1286dc"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206e0",
+   "ram_address": "0x1286e0",
+   "old": "100a38ee",
+   "new": "01207047",
+   "note": "AF in-place body +0xb4 @ 0x1286e0"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x206e4",
+   "ram_address": "0x1286e4",
+   "old": "490bb8ee",
+   "new": "00207047",
+   "note": "AF in-place body +0xb8 @ 0x1286e4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215b8",
+   "ram_address": "0x1295b8",
+   "old": "06d84bf6",
+   "new": "2e46411e",
+   "note": "TRK in-place body +0x0 @ 0x1295b8"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215bc",
+   "ram_address": "0x1295bc",
+   "old": "6001c0f2",
+   "new": "30464bf2",
+   "note": "TRK in-place body +0x4 @ 0x1295bc"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215c0",
+   "ram_address": "0x1295c0",
+   "old": "ca0151f8",
+   "new": "5842c0f2",
+   "note": "TRK in-place body +0x8 @ 0x1295c0"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215c4",
+   "ram_address": "0x1295c4",
+   "old": "200000e0",
+   "new": "e902b0ee",
+   "note": "TRK in-place body +0xc @ 0x1295c4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215c8",
+   "ram_address": "0x1295c8",
+   "old": "00204bf2",
+   "new": "4b0b2dee",
+   "note": "TRK in-place body +0x10 @ 0x1295c8"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215cc",
+   "ram_address": "0x1295cc",
+   "old": "584205eb",
+   "new": "0e1bb0ee",
+   "note": "TRK in-place body +0x14 @ 0x1295cc"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215d0",
+   "ram_address": "0x1295d0",
+   "old": "8501c0f2",
+   "new": "492bb0ee",
+   "note": "TRK in-place body +0x18 @ 0x1295d0"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215d4",
+   "ram_address": "0x1295d4",
+   "old": "e90202eb",
+   "new": "4a3bfff7",
+   "note": "TRK in-place body +0x1c @ 0x1295d4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215d8",
+   "ram_address": "0x1295d8",
+   "old": "c10131f9",
+   "new": "3af80546",
+   "note": "TRK in-place body +0x20 @ 0x1295d8"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215dc",
+   "ram_address": "0x1295dc",
+   "old": "302000ee",
+   "new": "00f054b8",
+   "note": "TRK in-place body +0x24 @ 0x1295dc"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215e0",
+   "ram_address": "0x1295e0",
+   "old": "102ab8ee",
+   "new": "11f1050f",
+   "note": "TRK in-place body +0x28 @ 0x1295e0"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215e4",
+   "ram_address": "0x1295e4",
+   "old": "c00b3bee",
+   "new": "30db12f1",
+   "note": "TRK in-place body +0x2c @ 0x1295e4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215e8",
+   "ram_address": "0x1295e8",
+   "old": "401bb1ee",
+   "new": "050f2ddb",
+   "note": "TRK in-place body +0x30 @ 0x1295e8"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215ec",
+   "ram_address": "0x1295ec",
+   "old": "040bb0ee",
+   "new": "a02b2bdb",
+   "note": "TRK in-place body +0x34 @ 0x1295ec"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215f0",
+   "ram_address": "0x1295f0",
+   "old": "c11bb4ee",
+   "new": "bcf1a00f",
+   "note": "TRK in-place body +0x38 @ 0x1295f0"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215f4",
+   "ram_address": "0x1295f4",
+   "old": "c01bf1ee",
+   "new": "28db01eb",
+   "note": "TRK in-place body +0x3c @ 0x1295f4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215f8",
+   "ram_address": "0x1295f8",
+   "old": "10fa42dc",
+   "new": "030440f2",
+   "note": "TRK in-place body +0x40 @ 0x1295f8"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215fc",
+   "ram_address": "0x1295fc",
+   "old": "9fed261b",
+   "new": "8525ac42",
+   "note": "TRK in-place body +0x44 @ 0x1295fc"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21600",
+   "ram_address": "0x129600",
+   "old": "01ebc000",
+   "new": "22dc02eb",
+   "note": "TRK in-place body +0x48 @ 0x129600"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21604",
+   "ram_address": "0x129604",
+   "old": "8aee084b",
+   "new": "0c0440f2",
+   "note": "TRK in-place body +0x4c @ 0x129604"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21608",
+   "ram_address": "0x129608",
+   "old": "b0f90210",
+   "new": "e515ac42",
+   "note": "TRK in-place body +0x50 @ 0x129608"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2160c",
+   "ram_address": "0x12960c",
+   "old": "81ee082b",
+   "new": "1add1be0",
+   "note": "TRK in-place body +0x54 @ 0x12960c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21610",
+   "ram_address": "0x129610",
+   "old": "22ee092b",
+   "new": "b1f13c04",
+   "note": "TRK in-place body +0x58 @ 0x129610"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21614",
+   "ram_address": "0x129614",
+   "old": "05ee101a",
+   "new": "3c2c17d8",
+   "note": "TRK in-place body +0x5c @ 0x129614"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21618",
+   "ram_address": "0x129618",
+   "old": "b0ee423b",
+   "new": "40f2ae15",
+   "note": "TRK in-place body +0x60 @ 0x129618"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2161c",
+   "ram_address": "0x12961c",
+   "old": "b8eec55b",
+   "new": "5c1b462c",
+   "note": "TRK in-place body +0x64 @ 0x12961c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21620",
+   "ram_address": "0x129620",
+   "old": "04ee0f3b",
+   "new": "12d803eb",
+   "note": "TRK in-place body +0x68 @ 0x129620"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21624",
+   "ram_address": "0x129624",
+   "old": "33ee455b",
+   "new": "4104a4f2",
+   "note": "TRK in-place body +0x6c @ 0x129624"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21628",
+   "ram_address": "0x129628",
+   "old": "b0eec55b",
+   "new": "7824102c",
+   "note": "TRK in-place body +0x70 @ 0x129628"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2162c",
+   "ram_address": "0x12962c",
+   "old": "b4eec05b",
+   "new": "0cd8642a",
+   "note": "TRK in-place body +0x74 @ 0x12962c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21630",
+   "ram_address": "0x129630",
+   "old": "f1ee10fa",
+   "new": "0adbbcf1",
+   "note": "TRK in-place body +0x78 @ 0x129630"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21634",
+   "ram_address": "0x129634",
+   "old": "25dcb0f9",
+   "new": "c80f07db",
+   "note": "TRK in-place body +0x7c @ 0x129634"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21638",
+   "ram_address": "0x129638",
+   "old": "04100dee",
+   "new": "02eb0c04",
+   "note": "TRK in-place body +0x80 @ 0x129638"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x2163c",
+   "ram_address": "0x12963c",
+   "old": "0ecb06ee",
+   "new": "40f27c15",
+   "note": "TRK in-place body +0x84 @ 0x12963c"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21640",
+   "ram_address": "0x129640",
+   "old": "101a3cee",
+   "new": "ac4201dc",
+   "note": "TRK in-place body +0x88 @ 0x129640"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21644",
+   "ram_address": "0x129644",
+   "old": "4b5bb8ee",
+   "new": "01207047",
+   "note": "TRK in-place body +0x8c @ 0x129644"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21648",
+   "ram_address": "0x129648",
+   "old": "c66b35ee",
+   "new": "00207047",
+   "note": "TRK in-place body +0x90 @ 0x129648"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "cp_image",
+   "file_off": "0x20618",
+   "ram_address": "0x128618",
+   "length": 16,
+   "bytes": "0b1b58f8011080ee0b2b22ee0d2b0139",
+   "note": "16-byte invariant stock code guard @ 0x128618"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20700",
+   "ram_address": "0x128700",
+   "length": 16,
+   "bytes": "012006b0bdec0c8b5df8048bf0bd00bf",
+   "note": "16-byte invariant stock code guard @ 0x128700"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215a4",
+   "ram_address": "0x1295a4",
+   "length": 16,
+   "bytes": "20ee0ccbb0ee4cbb0dee0fbb15f148f4",
+   "note": "16-byte invariant stock code guard @ 0x1295a4"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x21686",
+   "ram_address": "0x129686",
+   "length": 16,
+   "bytes": "0125284606b0bdec108b5df8048bf0bd",
+   "note": "16-byte invariant stock code guard @ 0x129686"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x20628",
+   "ram_address": "0x128628",
+   "length": 4,
+   "bytes": "00f06ab8",
+   "note": "4-byte bypass gate guard @ 0x128628 (must be gated before body write/putback)"
+  },
+  {
+   "binary": "cp_image",
+   "file_off": "0x215b4",
+   "ram_address": "0x1295b4",
+   "length": 4,
+   "bytes": "00f067b8",
+   "note": "4-byte bypass gate guard @ 0x1295b4 (must be gated before body write/putback)"
+  }
+ ],
+ "summary": {
+  "sites": 84,
+  "bytes": 336,
+  "guards": 6,
+  "tail_bytes_used": 0,
+  "step_apply": "d46",
+  "step_putback": "d47",
+  "af_body_range": [
+   "0x12862c",
+   "0x1286e8"
+  ],
+  "trk_body_range": [
+   "0x1295b8",
+   "0x12964c"
+  ],
+  "order": "Apply AFTER d44 gate and BEFORE d48 commit; put back AFTER d49 commit and BEFORE d45 gate."
+ },
+ "nvram_af_lock_check": {
+  "bkid": "0x02cf1744",
+  "setting_id": "0x7c3",
+  "sync_ref": "0x2e7fec0",
+  "save_ref": "0x2f64700",
+  "policy": "read-only documented only; NEVER written (zero NVRAM/flash writes)"
+ }
+}

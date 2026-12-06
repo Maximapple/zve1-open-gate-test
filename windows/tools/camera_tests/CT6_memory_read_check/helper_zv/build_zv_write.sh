@@ -110,13 +110,14 @@ for P in "V nrvoff" "Y nrsoff" "U lim28off" "Z nrslim28off"; do
     "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$2_zv_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_zv_$1$L.so"
   done
 done
-# De-Squeeze AF & Tracking Box Fix + HDMI r0==2 Overlays (desqueeze_af_zv_v1: d43 check, d44 apply, d45 put back) and
-# 1.7x/1.8x Anamorphic De-Squeeze Ratios (anamorphic_17_18x_zv_v1: d46 check, d47 apply, d48 put back); offline-emulated only.
-for L in 43 44 45; do
-  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_desqueeze_af_zv_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_d$L.so"
-done
-for L in 46 47 48; do
-  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_anamorphic_17_18x_zv_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_d$L.so"
-done
+# De-Squeeze AF & Tracking Box Fix + HDMI r0==2 rect gate (desqueeze_af_zv_v1 in-place, 0 .text-tail bytes; offline-emulated only):
+#   d43 check (RO), d44/d45 gate, d46/d47 body, d48/d49 commit.
+"${CC[@]}" -DLEVEL=43 '-DWORDS_H="expected_words_desqueeze_af_zv_check_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_d43.so"
+"${CC[@]}" -DLEVEL=16 '-DWORDS_H="expected_words_desqueeze_af_zv_gate_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_d44.so"
+"${CC[@]}" -DLEVEL=17 '-DWORDS_H="expected_words_desqueeze_af_zv_gate_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_d45.so"
+"${CC[@]}" -DLEVEL=16 '-DWORDS_H="expected_words_desqueeze_af_zv_body_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_d46.so"
+"${CC[@]}" -DLEVEL=17 '-DWORDS_H="expected_words_desqueeze_af_zv_body_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_d47.so"
+"${CC[@]}" -DLEVEL=16 '-DWORDS_H="expected_words_desqueeze_af_zv_commit_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_d48.so"
+"${CC[@]}" -DLEVEL=17 '-DWORDS_H="expected_words_desqueeze_af_zv_commit_v1.h"' readcheck.c "$SEN" -o "$H/libJit_zv_d49.so"
 cd "$H"
-for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 W16 W17 d36 d37 d38 d43 d44 d45 d46 d47 d48 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
+for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 W16 W17 d36 d37 d38 d43 d44 d45 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
