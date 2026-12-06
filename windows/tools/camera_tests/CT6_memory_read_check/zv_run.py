@@ -448,10 +448,13 @@ def decode_pages(pages):
 def known_answer(session, camera):
     want = (S3 / "DeviceInfo.xml").read_bytes()
     there, data = R.read_known(session, camera, R.KNOWN_PATH)
-    if not there or data != want:
-        raise c.StopTest("DeviceInfo.xml is not the file of the 2.02 update (%s); nothing else is sent"
-                         % ("the camera returned no file" if not there else "%d bytes, SHA-256 %s" % (len(data), c.sha256(data)[:16])))
-    session.say("Known-answer read: DeviceInfo.xml equals the 2.02 file (the A7 IV, A7S III and A7C II have the same file: the helper itself checks which camera this is)")
+    if not there:
+        raise c.StopTest("DeviceInfo.xml could not be read (the camera returned no file); nothing else is sent")
+    if data != want:
+        raise c.StopTest("DeviceInfo.xml is not the file of the %s update (%d bytes, SHA-256 %s; the %s file has %d); nothing else is sent"
+                         % (c.EXPECTED_FIRMWARE, len(data), c.sha256(data)[:16], c.EXPECTED_FIRMWARE, len(want)))
+    session.say("Known-answer read: DeviceInfo.xml equals the %s file (the A7 IV, A7S III and A7C II have the same file: the helper itself checks which camera this is)"
+                % c.EXPECTED_FIRMWARE)
 
 
 def run_helper(data):
