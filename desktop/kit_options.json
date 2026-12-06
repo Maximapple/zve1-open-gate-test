@@ -6,17 +6,19 @@
  "kit_version": "1.0",
  "kit_name": "ZV-E1 open gate test kit",
  "kit_build": "622b76863cb7ffaa679c7a23b4708a9c",
- "contributors": "jeromykovatana (the coherent read-only preflight, JIRITSU mount fallback), Maximapple (4224x2816 planes/PAL/NTSC fixes, dsqmenu, XAVC S-I, session-log privacy), leogenot (macOS launchers and USB takeover, from the A7 IV kit)",
+ "contributors": "gsaintmartin (Linux port, from the A7C II / FX3 kits), jeromykovatana (the coherent read-only preflight, JIRITSU mount fallback), Maximapple (4224x2816 planes/PAL/NTSC fixes, dsqmenu, XAVC S-I, session-log privacy), leogenot (macOS launchers and USB takeover, from the A7 IV kit)",
  "subtitle": "Firmware 2.02 · memory only: a battery pull (10 seconds) returns the camera to stock; keep it switched on",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py",
  "sessions": "windows/camera_private",
  "python": {
   "windows": "windows/.venv/Scripts/python.exe",
-  "macos": "macos/.venv/bin/python"
+  "macos": "macos/.venv/bin/python",
+  "linux": "linux/.venv/bin/python"
  },
  "systems": [
   "windows",
-  "macos"
+  "macos",
+  "linux"
  ],
  "actions": [
   {

@@ -199,8 +199,9 @@ Every stop prints a reason, and says either "Nothing was sent" or what was sent.
 
 - `windows/`: the launchers, `setup.cmd`, and `tools/` (the scripts, the pinned program files and their source, the patch designs, and in `tools/modding/zve1` the builders and the C2 routine's source). `ogfile2560_hs_s_zv_v2` is the encoder design with the MP4 header height (steps M19 / M20); `ogfile2560_hs_s_zv_v1` without it (L19 / L20, `--no-meta`).
 - `macos/`: `setup.command` and the `.command` launchers; they run `windows/tools`.
+- `linux/`: `setup.sh`, `run.sh`, `shell.nix` / `flake.nix`, and the `.sh` launchers; they run `windows/tools`.
 - `android/ZVE1-OpenGate.apk`: the phone app, carrying `windows/tools` as published here.
-- `desktop/`: the desktop window (`open_gate_window.py`; `kit_options.json` lists this kit's launchers and options; `desktop/README.md`); `windows/open_gate_window.cmd` and `macos/open_gate_window.command` start it.
+- `desktop/`: the desktop window (`open_gate_window.py`; `kit_options.json` lists this kit's launchers and options; `desktop/README.md`); `windows/open_gate_window.cmd`, `macos/open_gate_window.command`, and `linux/open_gate_window.sh` start it.
 - `PORT_NOTES.md`: how the A7S III kit maps onto the ZV-E1, what is the same, what differs, and what is guessed.
 - `LICENSE`, `NOTICE`: the licence and its additional terms (below).
 
@@ -218,4 +219,4 @@ If you use this work, or anything taken from it (code, designs, patch sites and 
 
 Contributors keep the copyright in their own contributions (see NOTICE). Not affiliated with Sony. This kit comes with ABSOLUTELY NO WARRANTY; patching a camera is at your own risk.
 
-The macOS launchers and USB takeover come from **leogenot**'s work on the A7 IV kit; the 4224×2816 planes, PAL/NTSC, dsqmenu, XAVC S-I, macOS takeover and session-log privacy fixes are **Maximapple**'s; the coherent read-only preflight and JIRITSU mount fallback are **jeromykovatana**'s. Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `windows/tools/third_party`, MIT licence). See [NOTICE](NOTICE) for every contribution and third-party licence.
+The Linux port (`linux/`, NixOS shell/flake, sysfs listing, usb-storage takeover) is **gsaintmartin**'s work from the A7C II / FX3 kits; the macOS launchers and USB takeover come from **leogenot**'s work on the A7 IV kit; the 4224×2816 planes, PAL/NTSC, dsqmenu, XAVC S-I, macOS takeover and session-log privacy fixes are **Maximapple**'s; the coherent read-only preflight and JIRITSU mount fallback are **jeromykovatana**'s. Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `windows/tools/third_party`, MIT licence). See [NOTICE](NOTICE) for every contribution and third-party licence.

@@ -61,6 +61,10 @@ Contributors keep the copyright in their own contributions, which are
 licensed under the GNU GPL version 3 as they were contributed; the
 additional terms above cover Arcane Lantern's material. Thank you to:
 
+  gsaintmartin            the Linux port (from the A7C II / FX3 kits): linux/ with
+                          setup.sh, run.sh and the launchers, the NixOS shell
+                          and flake, the sysfs device listing, the usb-storage
+                          takeover and its tests (test_linux_takeover.py)
   jeromykovatana          the coherent zvread_v3 read-only preflight
                           (stock_preflight.h, tests/test_readonly_preflight.py,
                           tests/preflight_counts.c), the JIRITSU_MOUNT

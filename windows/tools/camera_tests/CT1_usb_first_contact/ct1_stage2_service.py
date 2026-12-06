@@ -181,6 +181,8 @@ def connect(session):
         inner = libusb.MscContext().openDevice(msc[0])
         if sys.platform == "darwin":
             inner = take_over_from_macos(session, inner) or inner
+        elif sys.platform.startswith("linux") and c.OS_NAME != "Android":     # the Android app has no usb-storage driver to take over
+            take_over_from_linux(session, inner)
         session.log("note", text="SCSI TEST UNIT READY and INQUIRY through PMCA-RE MscDevice")
         info = first_msc_contact(session, inner, MscDevice)
         session.results["msc_usb_id"] = "%04x:%04x" % (msc[0].idVendor, msc[0].idProduct)
@@ -345,6 +347,27 @@ def take_over_from_macos(session, inner):
     session.log("note", text="macOS mass-storage driver detached through PMCA-RE UsbBackend.reset")
     session.say("macOS let go of the camera")
     return inner
+
+
+def take_over_from_linux(session, inner):
+    """Linux keeps its own usb-storage driver on the camera's memory card. libusb can talk to the
+    card only once that driver lets go, and both the unmount and the detach need root rights (the
+    card is unmounted first; then PMCA-RE's UsbBackend.reset() detaches the driver from interface 0
+    -- no capability is needed, only the root rights the linux launchers run this under). Nothing
+    is sent to the camera here."""
+    import os
+    import usb.core
+    if os.geteuid() != 0:
+        raise c.StopTest("Linux holds the camera with its own usb-storage driver, and unmounting its card and "
+                         "taking the driver over need admin rights. Run the launchers in the linux folder: "
+                         "they ask for your password")
+    c.unmount_sony_disks_linux(session)
+    try:
+        inner.reset()
+    except usb.core.USBError as exc:
+        raise c.StopTest("Linux did not let go of the camera's mass-storage driver (%s)" % exc)
+    session.log("note", text="Linux usb-storage driver detached through PMCA-RE UsbBackend.reset")
+    session.say("Linux let go of the camera")
 
 
 # ------------------------------------------------------------ dry run
