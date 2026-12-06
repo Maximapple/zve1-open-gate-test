@@ -122,8 +122,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
-         # Camera ID / Reel Number / Camera Position rows and the "Cam ID + Reel#" file name format shown in the menus (contrib/zv-e1/camid), independent of the open-gate states
-         "camid": ("D19",), "camid-putback": ("D20",)}
+         # Camera ID / Reel Number / Camera Position rows and the "Cam ID + Reel#" file name format shown in the menus (contrib/zv-e1/camid), paired with Backup_write flash-safety clamp C37/C38, independent of the open-gate states
+         "camid": ("C37", "D19"), "camid-putback": ("D20", "C38")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
@@ -563,10 +563,9 @@ def main():
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if a.what in CAMID_STATES:
-        say("CAM ID / REEL# / CAMERA POSITION (contrib/zv-e1/camid): shows the menu rows Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the 'Cam ID + Reel#' choice of File Name Format")
-        say("  (36 sites: menu class words, one support byte and the choice's grey state byte, all applied or none; emulated with a failed write at every position). On one PAL ZV-E1 (2.02, 2026-12-01/02) the")
-        say("  rows appeared in Movie mode File Settings and a clip recorded as A001C001_261202QA.MP4 (0 decode errors). Memory only, independent of the open-gate states.")
-        say("  BEFORE camid-putback or switching off: set File Name Format back to Standard (a stock camera marks 'Cam ID + Reel#' unsupported; what it does with that saved value is NOT known).")
+        say("CAM ID / REEL# / CAMERA POSITION (contrib/zv-e1/camid, v2 offline-emulated only): applies Backup_write flash-safety clamp C37 (BKID 0x02cf1728 0/1 -> 2 OFF, BKID 0x02cf02a3 1+ -> 0 Standard)")
+        say("  plus D19 (38 sites: 34 menu class words, 1 support byte, 1 bss grey byte, and 2 guarded skip branches preventing 0x30fe=0 UNSETTLED Movie REC lockout; put back runs D20, C38).")
+        say("  Pending physical hardware re-test on ZV-E1 2.02. Save an SD settings backup first, and set File Name Format back to Standard before camid-putback or switching off.")
     if applying:
         if not new_state and a.what not in NR_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")

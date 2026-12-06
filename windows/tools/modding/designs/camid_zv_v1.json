@@ -1,13 +1,13 @@
 {
  "design": "camid_zv_v1",
- "title": "ZV-E1 2.02: show Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the Cam ID + Reel# file name format (menus checked on one PAL ZV-E1, clip naming not tested)",
+ "title": "ZV-E1 2.02: show Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the Cam ID + Reel# file name format + skip 0x30fe UNSETTLED reel-scan lockout (v2, offline-emulated only)",
  "generated_by": "contrib/zv-e1/camid/gen_camid_zv.py",
  "library": "appFw.so",
  "artifact_sha256": {
   "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
  },
  "build": "zve1_202",
- "mechanism": "readcheck.c levels 19 / 20 with MP_LD: 1 byte of the code mapping, 34 u16 of the data segment and 1 plain bss byte, all or none",
+ "mechanism": "readcheck.c levels 19 / 20 with MP_LD: 3 sites in the code mapping (2 reel-scan skip branches + 1 support byte), 34 u16 of the data segment and 1 plain bss byte, all or none; paired with camid_bkclamp_zv_v1",
  "class_column": {
   "column": 13,
   "copied_from_column": 0,
@@ -70,6 +70,60 @@
    "what": "support lookup function"
   },
   {
+   "va": "0x327e1d4",
+   "len": 16,
+   "stock": "603e40b97f1703715a139f1abf7b00b9",
+   "what": "reel-scan skip guard"
+  },
+  {
+   "va": "0x327e1e4",
+   "len": 4,
+   "stock": "1f040071",
+   "what": "reel-scan skip guard"
+  },
+  {
+   "va": "0x327e1ec",
+   "len": 16,
+   "stock": "604240b91f04007101010054601240b9",
+   "what": "reel-scan skip guard"
+  },
+  {
+   "va": "0x327e868",
+   "len": 4,
+   "stock": "c01f8652",
+   "what": "reel-scan skip guard"
+  },
+  {
+   "va": "0x327e880",
+   "len": 4,
+   "stock": "bfd300b9",
+   "what": "reel-scan skip guard"
+  },
+  {
+   "va": "0x3283b98",
+   "len": 16,
+   "stock": "e0031baa7aefff9780df55b91f040071",
+   "what": "reel-scan skip guard"
+  },
+  {
+   "va": "0x3283bac",
+   "len": 16,
+   "stock": "80e355b91f0400716101005480c355b9",
+   "what": "reel-scan skip guard"
+  },
+  {
+   "va": "0x3284384",
+   "len": 4,
+   "stock": "c01f8652",
+   "what": "reel-scan skip guard"
+  },
+  {
+   "va": "0x32843b0",
+   "len": 4,
+   "stock": "bf4312b9",
+   "what": "reel-scan skip guard"
+  },
+  {
    "va": "0x3a64bc0",
    "len": 16,
    "stock": "11100f0e0d0c0b0a0908071212121212",
@@ -89,11 +143,29 @@
   }
  ],
  "not_checked": [
-  "on a camera",
-  "that the menu rows then work",
-  "what the camera saves if it is switched off with Cam ID + Reel# chosen"
+  "v2 on a camera (only v1 menus + clip naming were tested; v2 0x30fe skip + bkclamp offline-emulated only)"
  ],
  "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "code",
+   "file_off": "0x327e1e8",
+   "va": "0x327e1e8",
+   "old": "61010054",
+   "new": "0b000014",
+   "code": true,
+   "note": "skip 0x30fe=0 UNSETTLED setter 1 (b.ne -> b #0x327e214)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "code",
+   "file_off": "0x3283ba8",
+   "va": "0x3283ba8",
+   "old": "c1010054",
+   "new": "0e000014",
+   "code": true,
+   "note": "skip 0x30fe=0 UNSETTLED setter 2 (b.ne -> b #0x3283be0)"
+  },
   {
    "binary": "appFw.so",
    "kind": "rodata",

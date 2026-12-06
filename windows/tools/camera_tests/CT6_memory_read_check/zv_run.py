@@ -65,9 +65,12 @@ WRITE_STEPS = {
     "H20": ("libJit_zv_H20.so", "58e091f9fdde82439cc63de3e53222d6c7f2826f7196b9ebea1719145d3c4556", "put back hevc25_zv_v1"),
     "T16": ("libJit_zv_T16.so", "2ccaf512357885472ae52f9be1d47bdc3c6b3a02913a62b7b04b73f01954a0bc", "apply burst80_zv_v1 (RAW continuous shooting, the Hi+ interval 100 -> 80 ms in the coprocessor's RAM table at 0x1a08998, 3 words; contrib/zv-e1/burst)"),
     "T17": ("libJit_zv_T17.so", "143884f7a1ab4a1ab73dab392621cb19262c8bb80a06287caef678da8e5683fd", "put back burst80_zv_v1"),
-    # Camera ID / Reel Number / Camera Position (contrib/zv-e1/camid), built with the kit's readcheck.c levels 19 / 20 and -DMP_LD (contrib/zv-e1/camid/build_camid.py); menus checked on one PAL ZV-E1 (2.02)
-    "D19": ("libJit_zv_D19.so", "0c828a9f935a80f4d14939221aac83e4031384ead67a3b84b494f0687fdc071c", "apply camid_zv_v1 (show Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the Cam ID + Reel# file name format: 4 menu item words, 30 choice record words, 1 byte of the support array and the grey state byte of the choice, 36 sites in all)"),
-    "D20": ("libJit_zv_D20.so", "88e3ce0092cb6b20c7548c5cf660abfb11409fb82b654c2a1701bf8a2d8243fe", "put back camid_zv_v1"),
+    # Camera ID / Reel Number / Camera Position (contrib/zv-e1/camid): v2 adds two 0x30fe UNSETTLED skip branches (0x327e1e8, 0x3283ba8) + camid_bkclamp (C36..C38); offline-emulated only
+    "D19": ("libJit_zv_D19.so", "855604d635361ed052d51916054267e70fff804fcd499408e42c0d6562371e70", "apply camid_zv_v1 (show Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings, Cam ID + Reel# file name format, and skip 0x30fe UNSETTLED reel-scan lockout: 3 code sites, 34 class words, 1 bss byte, 38 sites total; offline-emulated only)"),
+    "D20": ("libJit_zv_D20.so", "9d0cedbdde6bb8cb6a0eac809117e95f419280ad15adf71e9b200343e55e879f", "put back camid_zv_v1"),
+    "C36": ("libJit_zv_C36.so", "3e2fb3bb6ce562c13859d414e1a3ec491f994ba8d7e7866fbe5774663df33f9d", "check (read-only) camid_bkclamp_zv_v1: Backup_write hook guards and cave; no write"),
+    "C37": ("libJit_zv_C37.so", "8a1d62de83fc0813ee68e68ffe6bf4b62c09ff6aa10816b829ffcc46dcf326fe", "apply camid_bkclamp_zv_v1 (Backup-only clamp: BKID 0x02cf1728 0/1 -> 2 OFF and BKID 0x02cf02a3 1+ -> 0 Standard so flash stays stock-safe; offline-emulated only)"),
+    "C38": ("libJit_zv_C38.so", "7a70031e4199005a94b37989c0b3a58fc21fa5c60ffce9558f78d6abd80dfdd1", "put back camid_bkclamp_zv_v1"),
     "M20": ("libJit_zv_M20.so", "997282b09c5121adae34a5633a108fde1c41f5c8fc64b565d213c14afebad311", "put back the encoder-side design ogfile2560_hs_s_zv_v2 (also after an apply of v1)"),
     "S16": ("libJit_zv_S16.so", "a82430f73be411ce2ea84ba53653d8460ad1855bf153eda83373adab82741683", "apply the screen words lcdfill_zv_v2 (the whole 3:2 picture on the 3:2 rear screen, and the focus-frame rectangles: 5 words)"),
     "S17": ("libJit_zv_S17.so", "86087137ad4e513bd3eb0fdf2a787f794f75ba2df7031c3ec53637927454876c", "put back the screen words lcdfill_zv_v2"),

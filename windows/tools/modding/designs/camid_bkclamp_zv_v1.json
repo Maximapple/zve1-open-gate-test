@@ -1,0 +1,163 @@
+{
+ "design": "camid_bkclamp_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Backup-only clamp for Cam ID + Reel# (offline-emulated only, NOT tested on a camera): clamps BKID 0x02cf1728 (0/1 -> 2 OFF) and BKID 0x02cf02a3 (1+ -> 0 Standard) for the two known callers while leaving live RAM untouched; mutually excluded with bkrec / ceitrace2 / bkclamp3",
+ "source": "own design (after bkclamp3)",
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "hooks": [
+  "0x17deab0"
+ ],
+ "ram": [
+  "0x9691df0",
+  "0x9691e00"
+ ],
+ "window": [
+  "0x17d4208",
+  "0x17d42c8"
+ ],
+ "bkids": [
+  "0x2cf1728",
+  "0x2cf02a3"
+ ],
+ "exclusive_with": [
+  "bkrec",
+  "ceitrace2",
+  "bkclamp3"
+ ],
+ "callers": [
+  "0x2faa864",
+  "0x3479270"
+ ],
+ "slots": [
+  "0x9691df0",
+  "0x9691df8"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4208",
+   "va": "0x17d4208",
+   "old": "88bf22050000000001010000cb010000",
+   "new": "220500b40fe58252ef59a0723f000f6b",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4218",
+   "va": "0x17d4218",
+   "old": "000000000000000058c1220500000000",
+   "new": "c10000544e004039df09007142040054",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4228",
+   "va": "0x17d4228",
+   "old": "01010000cb0100000000000000000000",
+   "new": "50008052080000146f548052ef59a072",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4238",
+   "va": "0x17d4238",
+   "old": "28c322050000000001010000cb010000",
+   "new": "3f000f6b810300544e0040394e0300b4",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4248",
+   "va": "0x17d4248",
+   "old": "0000000000000000f8c4220500000000",
+   "new": "100080520f00001091498852b12fa072",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4258",
+   "va": "0x17d4258",
+   "old": "01010000cb0100000000000000000000",
+   "new": "ef0111cbce030fcb910c9552515fa072",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4268",
+   "va": "0x17d4268",
+   "old": "c8c622050000000001010000cb010000",
+   "new": "df0111eb00010054114e9252f168a072",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4278",
+   "va": "0x17d4278",
+   "old": "000000000000000098c8220500000000",
+   "new": "df0111eb81010054f1f503b031e23791",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4288",
+   "va": "0x17d4288",
+   "old": "01010000cb0100000000000000000000",
+   "new": "03000014f1f503b031c237914e0040f9",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d4298",
+   "va": "0x17d4298",
+   "old": "68ca22050000000001010000cb010000",
+   "new": "cefd48d3cedd78d3ce0110aa2e0200f9",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x17d42a8",
+   "va": "0x17d42a8",
+   "old": "000000000000000038cc220500000000",
+   "new": "e20311aa50f501b0012a001400000000",
+   "code": true,
+   "note": "camid_bkclamp chunk (dead .rela.dyn ABS64 records)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x17deab0",
+   "va": "0x17deab0",
+   "old": "f0f401f0",
+   "new": "d6d5ff17",
+   "code": true,
+   "note": "hook_camid_bkclamp_backup_write_stub"
+  }
+ ],
+ "not_checked": [
+  "on a camera"
+ ]
+}

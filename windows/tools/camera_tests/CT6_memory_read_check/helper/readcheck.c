@@ -1922,6 +1922,59 @@ __attribute__((noinline)) static int mp_ld_mapped(u64 at, u64 len, u64 foff_want
     sys_close((int)fd);
     return found && perms[0] == 'r' && foff == foff_want;
 }
+
+/* 1 if `s` (`n` bytes) is an anonymous rw-p mapping starting at `want_a`, offset 0, holding [`at`, `at+len`). */
+static int mp_ld_anon_line(const char *s, u64 n, u64 want_a, u64 at, u64 len)
+{
+    u64 a, b, off; char perms[8];
+    const char *p = s;
+    for (u64 k = 0; k < n; k++) if (s[k] == '/') return 0;
+    if (!mp_hex(&p, &a) || *p++ != '-' || !mp_hex(&p, &b) || *p++ != ' ') return 0;
+    for (int k = 0; k < 4; k++) { if (!*p) return 0; perms[k] = *p++; }
+    if (*p++ != ' ' || !mp_hex(&p, &off) || off != 0) return 0;
+    if (a != want_a || perms[0] != 'r' || perms[1] != 'w') return 0;
+    return b > a && at >= a && at < b && len <= b - at;
+}
+
+/* 1 if the site at `at` (`len` bytes) lies in the anonymous rw-p mapping immediately following MP_LIB's data mapping. */
+__attribute__((noinline)) static int mp_ld_bss_mapped(u64 at, u64 len)
+{
+    static u8 buf[4096];
+    static char line[512];
+    char perms[8];
+    static const char want[] = "/" MP_LIB;
+    u64 w = sizeof want - 1, n = 0, prev_rw_end = 0;
+    int found = 0, over = 0;
+    i64 fd = sys_open(TEST_ROOT "/proc/self/maps", F_RDONLY, 0);
+    if (fd < 0) return 0;
+    for (;;) {
+        i64 r = sys_read((int)fd, buf, sizeof buf);
+        if (r <= 0) break;
+        for (i64 i = 0; i < r; i++) {
+            char c = (char)buf[i];
+            if (c != '\n') { if (n + 1 < sizeof line) line[n++] = c; else over = 1; continue; }
+            line[n] = 0;
+            if (!over && !found) {
+                if (prev_rw_end && mp_ld_anon_line(line, n, prev_rw_end, at, len)) found = 1;
+                prev_rw_end = 0;
+                if (n >= w) {
+                    int is_lib = 1;
+                    for (u64 k = 0; k < w; k++) if (line[n - w + k] != want[k]) { is_lib = 0; break; }
+                    if (is_lib) {
+                        u64 a, b; const char *p = line;
+                        if (mp_hex(&p, &a) && *p++ == '-' && mp_hex(&p, &b) && *p++ == ' ') {
+                            for (int k = 0; k < 4 && *p; k++) perms[k] = *p++;
+                            if (perms[0] == 'r' && perms[1] == 'w') prev_rw_end = b;
+                        }
+                    }
+                }
+            } else if (over) prev_rw_end = 0;
+            n = 0; over = 0;
+        }
+    }
+    sys_close((int)fd);
+    return found;
+}
 #endif
 
 #if LEVEL == 18
@@ -1942,13 +1995,21 @@ static void mp_ld_check(u64 base, struct mp_tally *y)
         u8 got[16];
         puts_("  ld "); putnum((i64)i); puts_(e->kind ? " site " : " guard "); mp_putx(e->off); puts_(" "); putnum(e->len);
         if (e->kind) y->sites++; else y->guards++;
-        if (e->len > 16 || !mp_ld_mapped(base + e->off, e->len, mp_ld_foff[i])) {
+        if (e->kind == 4) {
+            if (e->len > 16 || !mp_ld_bss_mapped(base + e->off, e->len)) {
+                puts_(" !! not in the anonymous read-write mapping that follows the data mapping of " MP_LIB "\n"); y->other++; continue;
+            }
+        } else if (e->len > 16 || !mp_ld_mapped(base + e->off, e->len, mp_ld_foff[i])) {
             puts_(" !! not in a readable mapping of " MP_LIB " at its file offset\n"); y->other++; continue;
         }
         const volatile u8 *mem = (const volatile u8 *)(base + e->off);
         for (u32 k = 0; k < e->len; k++) got[k] = mem[k];                     /* read once; what is printed is what was compared */
         if (!e->kind) {
             if (mp_eq(got, e->stock, e->len)) { y->guards_ok++; puts_(" SAME "); } else puts_(" DIFFERS ");
+        } else if (e->kind == 2) {
+            u64 gv = 0, av = 0;
+            for (u32 k = 0; k < 8 && e->len == 8; k++) { gv |= (u64)got[k] << (8 * k); av |= (u64)e->stock[k] << (8 * k); }
+            if (e->len == 8 && gv == base + av) { y->guards_ok++; puts_(" SAME "); } else puts_(" DIFFERS ");
         } else {
             if (mp_eq(got, e->stock, e->len)) { y->stock++; puts_(" STOCK "); }
             else if (mp_eq(got, e->changed, e->len)) { y->target++; puts_(" TARGET "); }
@@ -2595,7 +2656,24 @@ __attribute__((noinline)) static int mp_ld_pass1(u64 base, u32 *n_todo)
     const struct mp_site *e = mp_ld;                     /* stepped as a pointer: no table stride is kept in a register across the checks */
     for (u64 i = 0; i < sizeof mp_ld / sizeof mp_ld[0]; i++, e++) {
         mp_do_ld[i] = 0;
+        if (e->kind == 4) {
+            if (e->len > 16 || !mp_ld_bss_mapped(base + e->off, e->len))
+                return mp_refuse("ld", e, "is not in the anonymous read-write mapping that follows the data mapping of " MP_LIB);
+            if (!mp_pass1("ld", e, 1, &mp_do_ld[i], (const volatile u8 *)(base + e->off), e->off, e->len, -1, n_todo)) return 0;
+            continue;
+        }
         if (e->len > 16 || !mp_ld_mapped(base + e->off, e->len, mp_ld_foff[i])) return mp_refuse("ld", e, "is not in a readable mapping of " MP_LIB " at its file offset");
+        if (e->kind == 2) {
+            if (e->len != 8) return mp_refuse("ld", e, "is not the load base plus the file's pointer value");
+            const volatile u8 *p = (const volatile u8 *)(base + e->off);
+            u64 got = 0, add = 0;
+            for (u32 k = 0; k < 8; k++) {
+                got |= (u64)p[k] << (8 * k);
+                add |= (u64)e->stock[k] << (8 * k);
+            }
+            if (got != base + add) return mp_refuse("ld", e, "is not the load base plus the file's pointer value");
+            continue;
+        }
         if (!mp_pass1("ld", e, 1, &mp_do_ld[i], (const volatile u8 *)(base + e->off), e->off, e->len, -1, n_todo)) return 0;
     }
     return 1;

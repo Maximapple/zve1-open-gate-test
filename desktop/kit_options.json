@@ -228,11 +228,11 @@
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
   },
   {
-   "name": "Cam ID / Reel# menus (stills, contributed)",
+   "name": "Cam ID / Reel# menus (stills, contributed, offline-emulated)",
    "args": [
     "camid"
    ],
-   "text": "Shows Camera ID, Reel Number, Camera Position and the 'Cam ID + Reel#' File Name Format choice in the menus (36 sites in memory). Menus checked on one PAL ZV-E1; what a clip is then named was not tested. Set File Name Format back to Standard before putting it back."
+   "text": "Shows Camera ID, Reel Number, Camera Position and the 'Cam ID + Reel#' File Name Format choice in memory (38 sites D19 + Backup_write flash-safety clamp C37; v2 offline-emulated only, pending hardware re-test). Save an SD settings backup first, and set File Name Format back to Standard before putting it back."
   },
   {
    "name": "Put back the Cam ID step",
