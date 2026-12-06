@@ -135,7 +135,7 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         # Video NR Mode native menu + Custom Key + 2560p playback classifier (nrmenu_zv_v1; offline-emulated only, volatile RAM)
+         # Video NR Mode native menu + Custom Key (nrmenu_zv_v1; offline-emulated only, volatile RAM)
          "nrmenu-check": ("n36",), "nrmenu": ("n36", "n37"), "nrmenu-putback": ("n38",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
@@ -703,7 +703,7 @@ def main():
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
     if a.what == "nrmenu":
         say("THE VIDEO NR MENU STEP (nrmenu_zv_v1) IS OFFLINE-EMULATED ONLY AND HAS NOT YET BEEN TESTED ON PHYSICAL HARDWARE. Volatile RAM only (zero flash writes).")
-        say("  Adds 'Video NR' (Stock NR / NR Off / NR+LIM Off / 3DNR Off / Spatial Off) with Custom Key / My Menu support plus 3840x2560 4K playback height acceptance.")
+        say("  Adds 'Video NR' (Stock NR / NR Off / NR+LIM Off / 3DNR Off / Spatial Off) with Custom Key / My Menu support.")
         say("  A cold boot (battery out for 10 seconds) returns it to stock. nrmenu-putback puts the sites back; the code block stays mapped.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))

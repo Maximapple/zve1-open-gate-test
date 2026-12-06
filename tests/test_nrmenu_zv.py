@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import re
 import struct
 import subprocess
@@ -46,20 +47,6 @@ HEADER = CT6 / "helper/expected_pb_nrmenu_zv_v1.h"
 RW_DELTA = 0x10000
 LINE_NRV = 0x019967C0
 LINE_NRS = 0x02040940
-
-# Verified ZV-E1 2.02 playback resolution helpers (appFw.so 0x2518808..0x2518850 & 0x2d0f19c..0x2d0f1ec)
-STOCK_IS4K_BASE = 0x2518808
-STOCK_IS4K_HEX = (
-    "1fdc0171e0c79f1ac0035fd600e001511fdc1f71e0879f1ac0035fd6"
-    "1fc02171e0179f1ac0035fd600c42151e10982521f00016be0879f1ac0035fd6"
-    "011883521f00016be0d79f1a"
-)
-STOCK_CLASSIFY_BASE = 0x2D0F19C
-STOCK_CLASSIFY_HEX = (
-    "60008052420200343ffc1d71e38680524080437a00008052a90100545fbc2171"
-    "e3df81522080437a20008052090100545fc0217100e081522000407ae0079f1a"
-    "00080011c0035fd660008052c0035fd6"
-)
 
 
 def _align_up(val: int, align: int = 0x1000) -> int:
@@ -397,9 +384,13 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
         uc.mem_write(code_base, blob)
         uc.mem_write(code_base + 8, struct.pack("<QQ", app_base, data_base))
 
-        # Populate stock label IDs from design
+        # Populate stock label IDs from design, plus leaf 0x550d900 text/help (must NEVER be overwritten)
         for lb in design["label_slots"]:
             uc.mem_write(app_base + int(lb["va"], 16), bytes.fromhex(lb["old"]))
+        leaf_text_va = app_base + 0x550D900
+        leaf_help_va = app_base + 0x550D90C
+        uc.mem_write(leaf_text_va, struct.pack("<I", 0x021C63DB))
+        uc.mem_write(leaf_help_va, struct.pack("<I", 0x021C63CC))
 
         # Populate libObj guards and ResourceManager impl->table pointer
         g_inst = [0xF0000BA0, 0xF944D000, 0xF100001F, 0xF0000BA0, 0x9126A000, 0x9A9F1000, 0xD65F03C0]
@@ -429,6 +420,7 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
 
         sysmode_slot = stubs_base + 0x1000
         sysmode_val = [2]  # 2 = movie mode
+        sysmode_null = [False]
         uc.mem_write(sysmode_slot, struct.pack("<I", sysmode_val[0]))
 
         # Simulated coprocessor NR 64-byte lines
@@ -452,8 +444,11 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
                 }
                 uc_.reg_write(UC_ARM64_REG_X0, sym_map.get(raw_n, 0))
             elif addr == app_base + 0x28A6740:  # system_mode() -> u32*
-                uc_.mem_write(sysmode_slot, struct.pack("<I", sysmode_val[0]))
-                uc_.reg_write(UC_ARM64_REG_X0, sysmode_slot)
+                if sysmode_null[0]:
+                    uc_.reg_write(UC_ARM64_REG_X0, 0)
+                else:
+                    uc_.mem_write(sysmode_slot, struct.pack("<I", sysmode_val[0]))
+                    uc_.reg_write(UC_ARM64_REG_X0, sysmode_slot)
             elif addr == stub_mktext:
                 calls["mktext"] += 1
                 uc_.reg_write(UC_ARM64_REG_X0, next(mktext_ids))
@@ -518,20 +513,33 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
             uc.emu_start(code_base + entries[name], halt_addr, count=200_000)
             return uc.reg_read(UC_ARM64_REG_W0)
 
-        # 1. Availability: 0 in movie/stills (shooting), 1 in playback
+        # 1. Availability: 0 in movie/stills (shooting), 1 in playback or null system_mode;
+        #    nr_get() at menu open must make ZERO DMA/DMM calls and leave leaf 0x550d900 untouched
+        sysmode_null[0] = True
+        self.assertEqual(call("nr_avail"), 1)
+        self.assertEqual(calls["mktext"], 5)
+        self.assertEqual(calls["alloc"], 0)
+        self.assertEqual(calls["xfer"], 0)
+        sysmode_null[0] = False
+
         sysmode_val[0] = 2
         self.assertEqual(call("nr_avail"), 0)
         self.assertEqual(call("nr_cond"), 1)
-        self.assertEqual(calls["mktext"], 6)
+        self.assertEqual(call("nr_get"), 0)  # initial active state is 0 (Stock NR)
+        self.assertEqual(calls["mktext"], 5)
+        self.assertEqual(calls["alloc"], 0)
+        self.assertEqual(calls["xfer"], 0)
         sysmode_val[0] = 5
         self.assertEqual(call("nr_avail"), 1)
-        # Labels updated to runtime 0x01xxxxxx IDs (once only)
-        self.assertEqual(calls["mktext"], 6)
+        # Option row labels updated to runtime 0x01xxxxxx IDs (once only); leaf 0x550d900 untouched
+        self.assertEqual(calls["mktext"], 5)
         for lb in design["label_slots"]:
             (v,) = struct.unpack("<I", uc.mem_read(app_base + int(lb["va"], 16), 4))
             self.assertEqual(v >> 24, 1, lb["note"])
+        self.assertEqual(struct.unpack("<I", uc.mem_read(leaf_text_va, 4))[0], 0x021C63DB)
+        self.assertEqual(struct.unpack("<I", uc.mem_read(leaf_help_va, 4))[0], 0x021C63CC)
 
-        # 2. Cycle all 5 states in movie mode & check coprocessor line words
+        # 2. Cycle all 5 states in movie mode, check coprocessor line words + active nr_get() without DMA
         sysmode_val[0] = 2
         expected = [
             (3100, 0, 0x00000000, 0x00000000),
@@ -546,7 +554,10 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
             self.assertEqual(call("nr_commit", alias), 1)
             self.assertEqual(struct.unpack_from("<I", cp_lines[LINE_NRV], 9 * 4)[0], want_nrv)
             self.assertEqual(struct.unpack_from("<I", cp_lines[LINE_NRS], 6 * 4)[0], want_nrs)
-            self.assertEqual(call("nr_get"), state)  # live coprocessor readback
+            alloc_before, xfer_before = calls["alloc"], calls["xfer"]
+            self.assertEqual(call("nr_get"), state)  # tracks active state without DMA read
+            self.assertEqual(calls["alloc"], alloc_before)
+            self.assertEqual(calls["xfer"], xfer_before)
 
         self.assertEqual(calls["alloc"], calls["free"])
 
@@ -555,57 +566,12 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
         prev_nrs = struct.unpack_from("<I", cp_lines[LINE_NRS], 6 * 4)[0]
         self.assertEqual(call("nr_commit", 3100), 0)
         self.assertEqual(struct.unpack_from("<I", cp_lines[LINE_NRS], 6 * 4)[0], prev_nrs)
+        self.assertEqual(call("nr_get"), 4)  # active state stays at last committed state (4)
+        self.assertEqual(struct.unpack("<I", uc.mem_read(leaf_text_va, 4))[0], 0x021C63DB)
+        self.assertEqual(struct.unpack("<I", uc.mem_read(leaf_help_va, 4))[0], 0x021C63CC)
 
     def test_pb_block_behavior(self):
         self._emulate_block()
-
-    def test_playback_2560_height_classifier_stock_vs_patched(self):
-        design = json.loads(DESIGN.read_text(encoding="utf8"))
-
-        def run_pair(base: int, stock_hex: str, fn_start: int, regs_list: list[tuple[int, int, int]]) -> tuple[list[int], list[int]]:
-            def _exec(patched: bool) -> list[int]:
-                uc = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
-                uc.reg_write(UC_ARM64_REG_CPACR_EL1, 3 << 20)
-                buf = bytearray(bytes.fromhex(stock_hex))
-                if patched:
-                    for p in design["s0_patches"]:
-                        va = int(p["va"], 16)
-                        if base <= va < base + len(buf):
-                            new_b = bytes.fromhex(p["new"])
-                            buf[va - base:va - base + len(new_b)] = new_b
-                uc.mem_map(_align_dn(base), 0x2000)
-                uc.mem_write(base, bytes(buf))
-                halt = 0x50000000
-                uc.mem_map(halt, 0x1000)
-                sp = 0x51000000
-                uc.mem_map(sp, 0x4000)
-                out = []
-                for w0, w1, w2 in regs_list:
-                    uc.reg_write(UC_ARM64_REG_SP, sp + 0x2000)
-                    uc.reg_write(UC_ARM64_REG_W0, w0)
-                    uc.reg_write(UC_ARM64_REG_W1, w1)
-                    uc.reg_write(UC_ARM64_REG_W2, w2)
-                    uc.reg_write(UC_ARM64_REG_LR, halt)
-                    uc.emu_start(fn_start, halt, count=1000)
-                    out.append(uc.reg_read(UC_ARM64_REG_W0))
-                return out
-
-            return _exec(False), _exec(True)
-
-        # 0x2518824: is_4k_height(height) for 2160, 2560, 2561, 1920
-        s_4k, p_4k = run_pair(STOCK_IS4K_BASE, STOCK_IS4K_HEX, 0x2518824, [(2160, 0, 0), (2560, 0, 0), (2561, 0, 0), (1920, 0, 0)])
-        self.assertEqual(s_4k, [1, 0, 0, 0])
-        self.assertEqual(p_4k, [1, 1, 0, 0])
-
-        # 0x2d0f19c: classify_video_resolution(unused, width, height) -> 0=HD, 1=FHD, 2=4K, 3=>4K
-        s_cls, p_cls = run_pair(
-            STOCK_CLASSIFY_BASE,
-            STOCK_CLASSIFY_HEX,
-            STOCK_CLASSIFY_BASE,
-            [(0, 1920, 1080), (0, 3840, 2160), (0, 3840, 2560), (0, 3840, 2561), (0, 4224, 2816)],
-        )
-        self.assertEqual(s_cls, [1, 2, 3, 3, 3])
-        self.assertEqual(p_cls, [1, 2, 2, 3, 3])
 
     def test_pb_helper_lifecycle_apply_and_putback(self):
         design = json.loads(DESIGN.read_text(encoding="utf8"))
@@ -657,6 +623,250 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
         # 6. Check after putback -> READY (block stays mapped as designed, zero target sites remain)
         out, _ = _run_pb_elf(n36, seg0, seg1, dict(ptr_targets), dict(tree_vals), dict(live_maps))
         self.assertIn("verdict: READY", out, out)
+
+    def test_real_appfw_and_libobj_verification(self):
+        appfw_env = os.environ.get("ZVE1_APPFW")
+        libobj_env = os.environ.get("ZVE1_LIBOBJ")
+        if not appfw_env or not libobj_env:
+            self.skipTest("Set ZVE1_APPFW and ZVE1_LIBOBJ to run real firmware menu engine verification")
+
+        appfw_path, libobj_path = Path(appfw_env), Path(libobj_env)
+        design = json.loads(DESIGN.read_text(encoding="utf8"))
+
+        # 1. Verify libObj.so guards verbatim against nr_menu.c
+        libobj = libobj_path.read_bytes()
+        g_inst = bytes.fromhex("a00b00f000d044f91f0000f1a00b00f000a0269100109f9ac0035fd6")
+        g_mktext = bytes.fromhex("fd7bbba9fd030091f35301a9f40300aae00301aaf55b02a9f50301aaf60302aa")
+        self.assertEqual(libobj[0x174428:0x174428 + len(g_inst)], g_inst)
+        self.assertEqual(libobj[0x123A58:0x123A58 + len(g_mktext)], g_mktext)
+
+        # 2. Verify appFw.so SHA-256 and stock guards/sites
+        appfw = appfw_path.read_bytes()
+        self.assertEqual(hashlib.sha256(appfw).hexdigest(), design["artifact_sha256"]["appFw.so"])
+        rw_delta = int(design["rw_delta"], 16)
+        for g in design["s0_guards"]:
+            fo = int(g["file_off"], 16)
+            self.assertEqual(appfw[fo:fo + g["len"]], bytes.fromhex(g["bytes"]), g["note"])
+        for p in design["s0_patches"]:
+            fo, old_b = int(p["file_off"], 16), bytes.fromhex(p["old"])
+            self.assertEqual(appfw[fo:fo + len(old_b)], old_b, p["note"])
+        for g in design["ds_guards"]:
+            fo = int(g["file_off"], 16)
+            self.assertEqual(appfw[fo:fo + g["len"]], bytes.fromhex(g["bytes"]), g["note"])
+        for p in design["ds_patches"]:
+            fo, old_b = int(p["file_off"], 16), bytes.fromhex(p["old"])
+            self.assertEqual(appfw[fo:fo + len(old_b)], old_b, p["note"])
+        for lb in design["label_slots"]:
+            fo, old_b = int(lb["file_off"], 16), bytes.fromhex(lb["old"])
+            self.assertEqual(appfw[fo:fo + len(old_b)], old_b, lb["note"])
+
+        # 3. Map full relocated appFw.so in Unicorn, apply nrmenu_zv_v1.json + PB_BLOCK, and exercise Sony's real menu engine
+        ef = ELFFile(io.BytesIO(appfw))
+        segs = [(s["p_vaddr"], s["p_offset"], s["p_filesz"], s["p_memsz"]) for s in ef.iter_segments() if s["p_type"] == "PT_LOAD"]
+        plt = ef.get_section_by_name(".plt")
+        rela_plt = ef.get_section_by_name(".rela.plt")
+        dynsym = ef.get_section(rela_plt["sh_link"])
+        plt_names = {plt["sh_addr"] + 0x20 + 0x10 * idx: dynsym.get_symbol(r["r_info_sym"]).name for idx, r in enumerate(rela_plt.iter_relocations())}
+
+        uc = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+        uc.reg_write(UC_ARM64_REG_CPACR_EL1, 3 << 20)
+        top = max(va + msz for va, _, _, msz in segs)
+        uc.mem_map(0, _align_up(top, 0x10000))
+        for va, off, fsz, _ in segs:
+            uc.mem_write(va, appfw[off:off + fsz])
+        for rel in ef.get_section_by_name(".rela.dyn").iter_relocations():
+            if rel["r_info_type"] == 1027:
+                uc.mem_write(rel["r_offset"], struct.pack("<Q", rel["r_addend"] & 0xFFFFFFFFFFFFFFFF))
+
+        HEAP, HEAP_SIZE = 0x10000000, 0x8000000
+        STACK, RET = 0x19080000, 0x190F0000
+        BLOCK, DATA_PAGE = 0x40000000, 0x40100000
+        uc.mem_map(HEAP, HEAP_SIZE)
+        uc.mem_map(STACK - 0x80000, 0x100000)
+        uc.mem_map(BLOCK, 0x4000)
+        uc.mem_map(DATA_PAGE, 0x1000)
+        brk = [HEAP + 0x1000]
+
+        def r64(a: int) -> int:
+            return struct.unpack("<Q", uc.mem_read(a, 8))[0]
+
+        def r32(a: int) -> int:
+            return struct.unpack("<I", uc.mem_read(a, 4))[0]
+
+        def w64(a: int, v: int) -> None:
+            uc.mem_write(a, struct.pack("<Q", v & 0xFFFFFFFFFFFFFFFF))
+
+        def w32(a: int, v: int) -> None:
+            uc.mem_write(a, struct.pack("<I", v & 0xFFFFFFFF))
+
+        def ret(val: int | None = None) -> None:
+            if val is not None:
+                uc.reg_write(UC_ARM64_REG_X0, val & 0xFFFFFFFFFFFFFFFF)
+            uc.reg_write(UC_ARM64_REG_PC, uc.reg_read(UC_ARM64_REG_LR))
+
+        uc.hook_add(UC_HOOK_CODE, lambda u, a, s, _: u.emu_stop(), begin=RET, end=RET)
+        for lock_va in (0x2DBA780, 0x2DBA38C, 0x25A02B8):
+            uc.hook_add(UC_HOOK_CODE, lambda u, a, s, _: ret(), begin=lock_va, end=lock_va)
+
+        def _null_guard(u, a, s, _):
+            raise AssertionError(f"call to null from lr={u.reg_read(UC_ARM64_REG_LR):#x}")
+        uc.hook_add(UC_HOOK_CODE, _null_guard, begin=0, end=3)
+
+        def _plt_hook(u, addr, size, _):
+            if (addr - plt["sh_addr"]) % 0x10 or addr < plt["sh_addr"] + 0x20:
+                return
+            name = plt_names.get(addr, "")
+            if addr == 0x17DE7C0 or name == "dlsym":
+                return ret(0)
+            if re.fullmatch(r"__(float|trunc|extend|fix|mul|add|sub|div|lt|le|gt|ge|eq|ne|unord|cmp)\w*(tf|df|sf|di|si)\w*", name):
+                return ret(0)
+            if "_M_next_bkt" in name:
+                return ret(13)
+            if "_M_need_rehash" in name:
+                u.reg_write(UC_ARM64_REG_X1, 0)
+                return ret(0)
+            if name in ("_Znwm", "_Znam"):
+                p = brk[0]
+                brk[0] += (u.reg_read(UC_ARM64_REG_X0) + 0x1F) & ~0xF
+                return ret(p)
+            if name in ("__cxa_atexit", "_ZdlPv", "_ZdaPv", "_ZdlPvm"):
+                return ret(0)
+            if name in ("memcpy", "memmove"):
+                sz = u.reg_read(UC_ARM64_REG_X2)
+                if sz:
+                    u.mem_write(u.reg_read(UC_ARM64_REG_X0), bytes(u.mem_read(u.reg_read(UC_ARM64_REG_X1), sz)))
+                return ret(u.reg_read(UC_ARM64_REG_X0))
+            if name == "memset":
+                sz = u.reg_read(UC_ARM64_REG_X2)
+                u.mem_write(u.reg_read(UC_ARM64_REG_X0), bytes([u.reg_read(UC_ARM64_REG_X1) & 0xFF]) * sz)
+                return ret(u.reg_read(UC_ARM64_REG_X0))
+            if name == "_ZSt29_Rb_tree_insert_and_rebalancebPSt18_Rb_tree_node_baseS0_RS_":
+                left, n, p, h = u.reg_read(UC_ARM64_REG_X0) & 1, u.reg_read(UC_ARM64_REG_X1), u.reg_read(UC_ARM64_REG_X2), u.reg_read(UC_ARM64_REG_X3)
+                w32(n, 1)
+                w64(n + 8, p); w64(n + 0x10, 0); w64(n + 0x18, 0)
+                if left:
+                    w64(p + 0x10, n)
+                    if p == h:
+                        w64(h + 8, n); w64(h + 0x18, n)
+                    elif p == r64(h + 0x10):
+                        w64(h + 0x10, n)
+                else:
+                    w64(p + 0x18, n)
+                    if p == r64(h + 0x18):
+                        w64(h + 0x18, n)
+                return ret()
+            if name in ("_ZSt18_Rb_tree_incrementPSt18_Rb_tree_node_base", "_ZSt18_Rb_tree_incrementPKSt18_Rb_tree_node_base"):
+                n = u.reg_read(UC_ARM64_REG_X0)
+                if r64(n + 0x18):
+                    n = r64(n + 0x18)
+                    while r64(n + 0x10):
+                        n = r64(n + 0x10)
+                else:
+                    y = r64(n + 8)
+                    while n == r64(y + 0x18):
+                        n, y = y, r64(y + 8)
+                    if r64(n + 0x18) != y:
+                        n = y
+                return ret(n)
+            if name in ("_ZSt18_Rb_tree_decrementPSt18_Rb_tree_node_base", "_ZSt18_Rb_tree_decrementPKSt18_Rb_tree_node_base"):
+                n = u.reg_read(UC_ARM64_REG_X0)
+                if r32(n) == 0 and r64(r64(n + 8) + 8) == n:
+                    n = r64(n + 0x18)
+                elif r64(n + 0x10):
+                    y = r64(n + 0x10)
+                    while r64(y + 0x18):
+                        y = r64(y + 0x18)
+                    n = y
+                else:
+                    y = r64(n + 8)
+                    while n == r64(y + 0x10):
+                        n, y = y, r64(y + 8)
+                    n = y
+                return ret(n)
+            raise AssertionError(f"Unhandled PLT call: {name} at {addr:#x} (lr={u.reg_read(UC_ARM64_REG_LR):#x})")
+
+        uc.hook_add(UC_HOOK_CODE, _plt_hook, begin=plt["sh_addr"], end=plt["sh_addr"] + plt["sh_size"])
+
+        def call(fn: int, *args: int) -> int:
+            for idx, arg in enumerate(args):
+                uc.reg_write(UC_ARM64_REG_X0 + idx, arg & 0xFFFFFFFFFFFFFFFF)
+            uc.reg_write(UC_ARM64_REG_SP, STACK)
+            uc.reg_write(UC_ARM64_REG_LR, RET)
+            uc.emu_start(fn, RET, count=500_000_000)
+            self.assertEqual(uc.reg_read(UC_ARM64_REG_PC), RET)
+            return uc.reg_read(UC_ARM64_REG_X0)
+
+        call(0x17F55BC)  # menu containers & RB-trees init
+        sysvar = call(0x28A6740)
+
+        # Apply nrmenu_zv_v1 patches, tree remaps, PB_BLOCK, and pointers into live appFw memory
+        for p in design["s0_patches"] + design["ds_patches"]:
+            uc.mem_write(int(p["va"], 16), bytes.fromhex(p["new"]))
+        for tv in design["trees"]:
+            root, stack, matches = r64(int(tv["container"], 16) + 0x10), [], []
+            n = root
+            while stack or n:
+                while n:
+                    stack.append(n)
+                    n = r64(n + 0x10)
+                n = stack.pop()
+                if struct.unpack("<i", uc.mem_read(n + 0x20, 4))[0] == tv["key"]:
+                    matches.append(n)
+                n = r64(n + 0x18)
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(r32(matches[0] + 0x24), tv["old"])
+            w32(matches[0] + 0x24, tv["new"])
+
+        blk = bytearray(bytes.fromhex(design["block"]["image"]))
+        struct.pack_into("<QQ", blk, 8, 0, DATA_PAGE)
+        uc.mem_write(BLOCK, bytes(blk))
+        uc.mem_write(DATA_PAGE, bytes(0x200))
+        entries = {k: int(v, 16) for k, v in design["block"]["entries"].items()}
+        for ptr in design["pointers"]:
+            va = int(ptr["va"], 16)
+            self.assertEqual(r64(va), int(ptr["old_target"], 16))
+            w64(va, BLOCK + entries[ptr["sym"]])
+
+        # Construct ux menu utility object with VTABLE 0x5453FA0, PRODUCT=19 (ZV-E1), sysmode=3 (movie)
+        obj = brk[0]
+        brk[0] += 0x400
+        VTABLE = 0x5453FA0
+        w64(obj, VTABLE)
+        w32(0x567F480, 19)
+        w32(sysvar, 3)
+
+        def vt(slot: int) -> int:
+            return r64(VTABLE + 8 * slot)
+
+        self.assertEqual(call(vt(153), obj) & 0xFF, 13)  # column 13
+        self.assertEqual(call(vt(2), obj, 1014), 0x550D900)  # leaf_of_group(1014)
+
+        out = brk[0]
+        brk[0] += 0x200
+        n_rows = call(vt(90), obj, 1014, out, 0x4B) & 0xFFFFFFFF
+        self.assertEqual(n_rows, 5)
+        self.assertEqual(list(struct.unpack(f"<{n_rows}i", uc.mem_read(out, 4 * n_rows))), [3100, 3101, 3102, 3103, 3104])
+
+        self.assertEqual(call(vt(337), obj, 1014) & 0xFF, 0)  # enabled in movie
+        self.assertEqual(call(vt(133), obj, 1014) & 0xFFFFFFFF, 0x2160070)  # press_event
+        self.assertEqual(call(vt(137), obj, 0x2160070) & 0xFFFFFFFF, 1014)
+        self.assertEqual(call(vt(137), obj, 0x2160071) & 0xFFFFFFFF, 1014)
+        self.assertEqual(call(vt(34), obj, 1014) & 0xFFFFFFFF, 0xC5)  # key selector screen
+
+        for ktype in (0x8, 0x9, 0xD, 0xE, 0xF, 0x13):
+            buf = brk[0]
+            brk[0] += 0x40000
+            uc.mem_write(buf, bytes(0x40000))
+            call(vt(237), obj, ktype, buf)
+            mids = []
+            for tab in range(6):
+                for grp in range(15):
+                    gb = buf + tab * 0xC70 + grp * 0xD4
+                    cnt = r32(gb + 0x14)
+                    if 0 < cnt <= 23:
+                        mids.extend(r32(gb + 0x18 + 8 * k) for k in range(cnt))
+            self.assertIn(1014, mids, f"Custom Key type {ktype:#x} missing group 1014")
+        self.assertEqual(rw_delta, 0x10000)
 
 
 if __name__ == "__main__":

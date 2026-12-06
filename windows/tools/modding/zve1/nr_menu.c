@@ -33,7 +33,7 @@ typedef int (*mktext_t)(void *table, const char *text, void *record_ptr);
 #define WORD_NRS          6u
 
 #define STATES            5u
-#define NLABELS           6u
+#define NLABELS           5u
 #define NONE              99u
 #define READ              97u
 
@@ -44,7 +44,6 @@ static const u32 NRV_VAL[STATES] = { 0x00000000u, 0x00000100u, 0x00000100u, 0x00
 static const u32 NRS_VAL[STATES] = { 0x00000000u, 0x00000100u, 0x01000100u, 0x00000000u, 0x00000100u };
 
 static const struct label LABELS[NLABELS] = {
-    { 0x550d900u, 0x550d90cu, 0x021c63dbu, 0x021c63ccu, "Video NR" },
     { 0x54c7184u, 0x54c718cu, 0x021c63d0u, 0x021c63ceu, "Stock NR" },
     { 0x54c723cu, 0x54c7244u, 0x021c63d2u, 0x021c63ceu, "NR Off" },
     { 0x54c72f4u, 0x54c72fcu, 0x021c63d4u, 0x021c63ceu, "NR+LIM Off" },
@@ -64,7 +63,7 @@ struct hdr {
 };
 
 struct data {
-    u32 staged, gets, commits, last, label, label_id, reserved0, reserved1;
+    u32 staged, gets, commits, last, label, label_id, active, reserved1;
     u64 rec[2 * NLABELS];
 };
 
@@ -111,7 +110,8 @@ static inline long sc6(long n, long a, long b, long c, long d, long e, long f)
 
 static u32 sysmode(void)
 {
-    return *FN(mode_t_, APPFW_SYSTEM_MODE)();
+    u32 *m = FN(mode_t_, APPFW_SYSTEM_MODE)();
+    return m ? *m : 0u;
 }
 
 static u32 shooting(void)
@@ -241,10 +241,9 @@ u32 nr_get(void)
     label();
     u32 s = d->staged;
     d->gets++;
-    if (s) return s - 1;
-    u32 now = nr_lines(READ);
-    d->last = now;
-    return now < STATES ? now : 0;
+    if (s) return s - 1u;
+    u32 cur = d->active;
+    return cur < STATES ? cur : 0u;
 }
 
 void nr_set(u32 raw)
@@ -265,5 +264,9 @@ u32 nr_commit(u32 alias)
     if (t >= STATES || !shooting()) return 0;
     u32 r = nr_lines(t);
     d->last = r;
-    return r == t;
+    if (r == t) {
+        d->active = t;
+        return 1;
+    }
+    return 0;
 }
