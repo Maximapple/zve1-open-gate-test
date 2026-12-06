@@ -102,7 +102,7 @@ for P in "V nrvoff" "Y nrsoff" "U lim28off" "Z nrslim28off"; do
     "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$2_zv_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_zv_$1$L.so"
   done
 done
-# Video NR native menu + Custom Key + 2560p playback classifier (nrmenu_zv_v1; offline-emulated only).
+# Video NR native menu + Custom Key (nrmenu_zv_v1; offline-emulated only).
 for L in 36 37 38; do
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_nrmenu_zv_v1.h"' readcheck.c -o "$H/libJit_zv_n$L.so"
 done

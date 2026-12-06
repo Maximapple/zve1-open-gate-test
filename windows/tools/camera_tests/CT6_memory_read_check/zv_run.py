@@ -134,10 +134,10 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
-    # n36 / n37 / n38: RAM-only Video NR native menu + Custom Key + My Menu + 2560p playback classifier (nrmenu_zv_v1; offline-emulated only, not yet tested on physical hardware)
-    "n36": ("libJit_zv_n36.so", "eef289d7f85e1a848a26b8c014a53927dd7b64138b7017de3e77bc7f12ce9a84", "check (read-only) nrmenu_zv_v1: every guard and every site, no write (offline-emulated only)"),
-    "n37": ("libJit_zv_n37.so", "7ca3cff9c2f2f23a93e1eaaf972a2142522ec71259c2aaf30fabdb32a486ab48", "apply nrmenu_zv_v1 (RAM-only Video NR menu [Setup > Display Option + Custom Key > Shooting] + 2560p playback classifier; offline-emulated only)"),
-    "n38": ("libJit_zv_n38.so", "d6b8c91adbf166311effc843c3b8aef527dd63c76826fdd89001fd0f6b63d3c3", "put back nrmenu_zv_v1 (the code block stays mapped; offline-emulated only)"),
+    # n36 / n37 / n38: RAM-only Video NR native menu + Custom Key + My Menu (nrmenu_zv_v1; offline-emulated only, not yet tested on physical hardware)
+    "n36": ("libJit_zv_n36.so", "073006b1080e6d2b72d2134eb0a3aebe70160933eaa6da6de8e94a997264a77f", "check (read-only) nrmenu_zv_v1: every guard and every site, no write (offline-emulated only)"),
+    "n37": ("libJit_zv_n37.so", "a46401a887377a42875066e39bdbb64a952be2638e4cca75631292fa910868b9", "apply nrmenu_zv_v1 (RAM-only Video NR menu [Setup > Display Option + Custom Key > Shooting]; offline-emulated only)"),
+    "n38": ("libJit_zv_n38.so", "a5dc98914da483c5f77853b9533c7e52090cd9ce07bd0cd05c9e3c878ee20543", "put back nrmenu_zv_v1 (the code block stays mapped; offline-emulated only)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "n": 4000, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})

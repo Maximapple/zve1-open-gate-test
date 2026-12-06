@@ -228,18 +228,18 @@
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
   },
   {
-   "name": "Video NR native menu + 2560p playback (offline-emulated)",
+   "name": "Video NR native menu (offline-emulated)",
    "args": [
     "nrmenu"
    ],
-   "text": "Add Video NR menu item (5 presets), Custom Key binding, and 3840x2560 4K playback support in RAM only (n36, n37; offline-emulated only, not yet tested on physical hardware)."
+   "text": "Add Video NR menu item (5 presets) and Custom Key binding in RAM only (n36, n37; offline-emulated only, not yet tested on physical hardware)."
   },
   {
-   "name": "Put back Video NR menu + 2560p playback",
+   "name": "Put back Video NR menu",
    "args": [
     "nrmenu-putback"
    ],
-   "text": "Put the Video NR menu, Custom Key, and 2560p playback classifier back to stock (n38; code block stays mapped until battery pull)."
+   "text": "Put the Video NR menu and Custom Key back to stock (n38; code block stays mapped until battery pull)."
   }
  ],
  "boxes": [
@@ -300,12 +300,12 @@
    "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
   },
   {
-   "name": "Add Video NR native menu + 2560p playback (offline-emulated)",
+   "name": "Add Video NR native menu (offline-emulated)",
    "args": [
     "--nr-menu"
    ],
    "default": false,
-   "text": "Also install the RAM-only Video NR native menu, Custom Key binding, and 3840x2560 playback height classifier (n36/n37 on apply, n38 on put back; offline-emulated only, not yet tested on physical hardware)."
+   "text": "Also install the RAM-only Video NR native menu and Custom Key binding (n36/n37 on apply, n38 on put back; offline-emulated only, not yet tested on physical hardware)."
   }
  ],
  "extra": [

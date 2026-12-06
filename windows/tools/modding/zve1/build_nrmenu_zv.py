@@ -2,8 +2,7 @@
 """Build nrmenu_zv_v1 design JSON and expected_pb_nrmenu_zv_v1.h for ZV-E1 2.02.
 
 RAM-only native menu item ('Video NR' on leaf 0x550d900 / group 1014 -> Setup > Display Option
-and Custom Key > Shooting group 0x3abc204 gid=0x03 slot 5, rows 3100..3104)
-+ appFw.so 2560-height 4K playback classifier bypass.
+and Custom Key > Shooting group 0x3abc204 gid=0x03 slot 5, rows 3100..3104).
 Offline-emulated only, not yet tested on physical hardware.
 """
 from __future__ import annotations
@@ -39,23 +38,13 @@ S0_GUARDS = [
     (0x0000000, 16, bytes.fromhex("7f454c46020101030000000000000000"), "ELF64 header magic"),
     (0x3AB7550, 4, bytes.fromhex("06000000"), "custom-key table tab count (6)"),
     (0x3ABC204, 8, bytes.fromhex("0300000074600002"), "custom-key table group 0x03 header"),
-    (0x2518810, 16, bytes.fromhex("c0035fd600e001511fdc1f71e0879f1a"), "playback 4K height classifier guard"),
-    (0x2D0F1B8, 16, bytes.fromhex("5fbc2171e3df81522080437a20008052"), "playback resolution classify pre-guard"),
-    (0x2D0F1DC, 16, bytes.fromhex("00080011c0035fd660008052c0035fd6"), "playback resolution classify post-guard"),
 ]
 
-# seg0 patches: Custom Key group 0x03 (Shooting) free slot 5 (data index 0x3f7 -> group 1014) + 6 playback 4K height sites
+# seg0 patches: Custom Key group 0x03 (Shooting) free slot 5 (data index 0x3f7 -> group 1014)
 S0_PATCHES = [
     (0x3ABC760, "00000000", "f7030000", "custom-key group 0x03 slot 5: data index 0x3f7 (Video NR)"),
     (0x3ABC81A, "0000000000000000000000000000", "0101000000010101000000010000", "custom-key group 0x03 slot 5 column-13 key types"),
     (0x3ABC20C, "05000000", "06000000", "custom-key group 0x03 item count 5 -> 6"),
-    # 3840x2560 height acceptance in appFw.so playback UI (complements P29/P30 avdec32)
-    (0x2518824, "1fc02171", "00c02151", "playback height 2160..2560 check: sub w0, w0, #0x870"),
-    (0x2518828, "e0179f1a", "1f400671", "playback height 2160..2560 check: cmp w0, #0x190"),
-    (0x251882C, "c0035fd6", "fcffff17", "playback height 2160..2560 check: b 0x251881c"),
-    (0x2518830, "00c42151", "00042851", "playback height >2560 bucket: sub w0, w0, #0xa01"),
-    (0x2D0F1CC, "5fc02171", "5f002871", "classify resolution 2160..2560 cmp w2, #0xa00"),
-    (0x2D0F1D4, "2000407a", "2090407a", "classify resolution 2160..2560 ccmp ls"),
 ]
 
 # seg1 (PT_LOAD[1], file_off = VA - 0x10000): leaf 0x550d900 + rows 3100..3104
@@ -84,8 +73,6 @@ DS_PATCHES = [
 
 # M-label slots in seg1 (kind = 2; written in RAM by label_make() on first menu open, restored to file bytes on putback)
 DS_LABELS = [
-    (0x550D900, "db631c02", "leaf 1015 +0x0 (text) -> Video NR"),
-    (0x550D90C, "cc631c02", "leaf 1015 +0xc (help) -> Video NR"),
     (0x54C7184, "d0631c02", "row 3100 +0x4 (text) -> Stock NR"),
     (0x54C718C, "ce631c02", "row 3100 +0xc (help) -> Stock NR"),
     (0x54C723C, "d2631c02", "row 3101 +0x4 (text) -> NR Off"),
@@ -258,7 +245,7 @@ def write_outputs(blob: bytes, sym: dict[str, int]) -> None:
         "design": "nrmenu_zv_v1",
         "build": "zve1_202",
         "camera": "ZV-E1, firmware 2.02",
-        "title": "RAM-only Video NR native menu + Custom Key + 2560p playback classifier (volatile RAM)",
+        "title": "RAM-only Video NR native menu + Custom Key (volatile RAM)",
         "status": "offline-emulated only, not yet tested on physical hardware",
         "target_library": "appFw.so",
         "persistent_writes": False,
