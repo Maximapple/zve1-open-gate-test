@@ -135,8 +135,65 @@ WRITE_STEPS = {
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
 }
+# --- loader steps: begin (helper_zv/sdboot/update_runner.py writes this block)
+# The start-up loader, build zvboot_v1 ("sdboot": helper_zv/sdboot/, offline-emulated only; NOT run on hardware).
+# W1..W26 stage its files to RAM (/tmp_wbshd/zvboot), W50..W63 choose a RAM-run plan, W30 runs from RAM, W42 reads status;
+# W40 installs on flash (/etc/zvboot and /etc/ld.so.preload), W41 uninstalls, W58/W59 toggle /etc/zvboot/off.
+# Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
+LOADER_STEPS = {
+    "W1": ("sdboot/libJit_zv_W1.so", "c521d511ba834d2c0c9e88bef245122b63ed005d659e9a720cc28721ea061476", "RAM only: bring zvboot_helper (29552 bytes) of the start-up loader to the camera's RAM disk"),
+    "W2": ("sdboot/libJit_zv_W2.so", "5712ee7e8514ee2c20ebc69b0588e4343e348ecaaef781eca92c8931d5f61dd8", "RAM only: bring zvboot_cp.so (6048 bytes) of the start-up loader to the camera's RAM disk"),
+    "W3": ("sdboot/libJit_zv_W3.so", "9a04bf4af86f0db1cc0f8c90e86dde663202013e1bdb00b1e4ef530a951cf367", "RAM only: bring zvboot_hook.so (8256 bytes) of the start-up loader to the camera's RAM disk"),
+    "W4": ("sdboot/libJit_zv_W4.so", "ee7b711984523b6ec45ddccfb0289dd66166317b313af2db0a52e2420740b5d3", "RAM only: bring libJit_zv_X21.so (55360 bytes) of the start-up loader to the camera's RAM disk"),
+    "W5": ("sdboot/libJit_zv_W5.so", "3a54b09c45ec1541f5f17c3877c77576449e60b886595fd8f725f05cf6820a35", "RAM only: bring libJit_zv_X18.so (26864 bytes) of the start-up loader to the camera's RAM disk"),
+    "W6": ("sdboot/libJit_zv_W6.so", "226fc04751ff761668dbdb95b111b206633c18c12ad33991e0d924de1927c54f", "RAM only: bring libJit_zv_X19.so (27672 bytes) of the start-up loader to the camera's RAM disk"),
+    "W7": ("sdboot/libJit_zv_W7.so", "0ad01f36a3536d4f06349b035c2dda36c5b8454f6e6ab0cffba5cd3cd0fcb364", "RAM only: bring libJit_zv_X20.so (27680 bytes) of the start-up loader to the camera's RAM disk"),
+    "W8": ("sdboot/libJit_zv_W8.so", "8acb58900498b274c055bf573e385a78bab3c32d116563b45852a89c9465fd28", "RAM only: bring libJit_zv_X22.so (32904 bytes) of the start-up loader to the camera's RAM disk"),
+    "W9": ("sdboot/libJit_zv_W9.so", "91e9db9a9c8be0c60cd8d44ccb31ca23ea54444e19f2f1dcd9c9fbc4ccbb8da8", "RAM only: bring libJit_zv_X23.so (32912 bytes) of the start-up loader to the camera's RAM disk"),
+    "W10": ("sdboot/libJit_zv_W10.so", "ac7c2237d88dfa8f06f9389c65bfa43fdda547002b181891dd4e608e4c79e181", "RAM only: bring libJit_zv_X24.so (26624 bytes) of the start-up loader to the camera's RAM disk"),
+    "W11": ("sdboot/libJit_zv_W11.so", "3e9788c622b95a49430c00c1aa04fd6e47d50f9658c843728dda70daa43308d3", "RAM only: bring libJit_zv_X25.so (26624 bytes) of the start-up loader to the camera's RAM disk"),
+    "W12": ("sdboot/libJit_zv_W12.so", "af3a2b276876139216f6a10822c7e7b9f685471fc060c3dcf64879303a525e65", "RAM only: bring libJit_zv_X26.so (34232 bytes) of the start-up loader to the camera's RAM disk"),
+    "W13": ("sdboot/libJit_zv_W13.so", "e60fdc45d4983a78aadb7ea523bd834294d5b7e2b66e62a10190d8f2df307e93", "RAM only: bring libJit_zv_X27.so (34240 bytes) of the start-up loader to the camera's RAM disk"),
+    "W14": ("sdboot/libJit_zv_W14.so", "315633f1a50e15a3bfbf3f13e186a01a1b9adee573058cf53ea5fdaca5d9e1fc", "RAM only: bring libJit_zv_X28.so (22752 bytes) of the start-up loader to the camera's RAM disk"),
+    "W15": ("sdboot/libJit_zv_W15.so", "5ace2c634e6f1280b5d4681c23c071f4bc7fb583d175a5b9e94fa03ad9aaaede", "RAM only: bring libJit_zv_X29.so (22768 bytes) of the start-up loader to the camera's RAM disk"),
+    "W16": ("sdboot/libJit_zv_W16.so", "f7dbf0b935b4282298d689ed471ee09dd6e174c480f7a13595466088d74db517", "RAM only: bring libJit_zv_L13.so (19032 bytes) of the start-up loader to the camera's RAM disk"),
+    "W17": ("sdboot/libJit_zv_W17.so", "b585aa6a8815eb252309dcf96e83c154a8b00e7428ac9fc3d51fad557c25880b", "RAM only: bring libJit_zv_L5.so (32736 bytes) of the start-up loader to the camera's RAM disk"),
+    "W18": ("sdboot/libJit_zv_W18.so", "918a5e687f63a8b9628be9791586361a1795d7cc71ad133385ea7321ad4c28e3", "RAM only: bring libJit_zv_P5.so (32720 bytes) of the start-up loader to the camera's RAM disk"),
+    "W19": ("sdboot/libJit_zv_W19.so", "fcbf55e87cf83b5823be991a0be99220499affb7bc33769f624b1863642bf098", "RAM only: bring libJit_zv_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
+    "W20": ("sdboot/libJit_zv_W20.so", "48ec9568fd71778c3b718c3cf3a1321202ca091f463c943bac9c5f6dca4fb58d", "RAM only: bring libJit_zv_N16.so (17096 bytes) of the start-up loader to the camera's RAM disk"),
+    "W21": ("sdboot/libJit_zv_W21.so", "b2d6146f98db41d0670291e3335dcc3d45cf1b648459ea863c97e4181d8ca128", "RAM only: bring libJit_zv_H5.so (32736 bytes) of the start-up loader to the camera's RAM disk"),
+    "W22": ("sdboot/libJit_zv_W22.so", "551ea6f2219935d75faf8ac7cde141adda2f99ecb90e649192b80cf02cbb1f65", "RAM only: bring libJit_zv_A5.so (36672 bytes) of the start-up loader to the camera's RAM disk"),
+    "W23": ("sdboot/libJit_zv_W23.so", "6a111e3052d99555795c3f26eb39850b576d0395bd0aafe84664b8ab2b9af090", "RAM only: bring libJit_zv_B5.so (36672 bytes) of the start-up loader to the camera's RAM disk"),
+    "W24": ("sdboot/libJit_zv_W24.so", "f71b79a6c75f06ced502c330feacb087d31e342e992ae05ede4624c85ad9c081", "RAM only: bring libJit_zv_Q5.so (32720 bytes) of the start-up loader to the camera's RAM disk"),
+    "W25": ("sdboot/libJit_zv_W25.so", "397c83cdb3f9549ff7f6ed77858eb38a514650f190b94ae10b89587af731d569", "RAM only: bring libJit_zv_K16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
+    "W26": ("sdboot/libJit_zv_W26.so", "b8529c073c3b7200eb3df29ca83553bafdd2af64784c5a88d6cb9758ce7897f6", "RAM only: bring libJit_zv_S16.so (16632 bytes) of the start-up loader to the camera's RAM disk"),
+    "W30": ("sdboot/libJit_zv_W30.so", "17470067da89d48cdea900ad28bc24c0c4d5d6818adf997243d401eb9f0a7a38", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "W40": ("sdboot/libJit_zv_W40.so", "72c824d2c425179f44becef7f1532f4ddc2b4c98a66da91cb2e678f798ef4c00", "FLASH: install the start-up loader (copies its checked files to /etc/zvboot and writes /etc/ld.so.preload)"),
+    "W41": ("sdboot/libJit_zv_W41.so", "36a8db42a1a2d05fa46945b18bd08661eff1c2ede03c745db38921aaee4cb6ec", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/zvboot and RAM marks)"),
+    "W42": ("sdboot/libJit_zv_W42.so", "a43b785b7c993107a9a0bc9a84e000c5625a851f577a614d7f3541c1b2965e9c", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "W50": ("sdboot/libJit_zv_W50.so", "d9cb757198369ee795bcf82802c7fb49c3b6976d83181bbb3d180f52d90f92f9", "RAM only: choose the helper's plan for W30: check (read-only X21 from outside im.elf)"),
+    "W51": ("sdboot/libJit_zv_W51.so", "486773e7b9ad6ceec7ed212bf802600e3ddc5879872b1afe79c79eba411c4fa2", "RAM only: choose the helper's plan for W30: og2560 (3840x2560 open gate 23.98p/24p)"),
+    "W52": ("sdboot/libJit_zv_W52.so", "3352e94424009d10a2fee9c99b8073a78c22f34577dbf2c865de4f8ba54f30eb", "RAM only: choose the helper's plan for W30: og2560pal (3840x2560 open gate PAL 25p)"),
+    "W53": ("sdboot/libJit_zv_W53.so", "58985c268f4a503d13061490af18e545af92e1a72871bf18bcb03cb22a9d7ac7", "RAM only: choose the helper's plan for W30: og4224 (4224x2816 open gate NTSC 24p)"),
+    "W54": ("sdboot/libJit_zv_W54.so", "dc991f0044bc1d23e15fcb43cfb22daf65825a50d24a4dc6aa1e949c51785b56", "RAM only: choose the helper's plan for W30: og4224pal (4224x2816 open gate PAL 25p + Active)"),
+    "W55": ("sdboot/libJit_zv_W55.so", "0a6deb0f14f5f936943e367a3a0373eed6b6ce62bf05c920f3f6ca0a269cd417", "RAM only: choose the helper's plan for W30: og4224active (4224x2816 open gate NTSC 24p + Active)"),
+    "W56": ("sdboot/libJit_zv_W56.so", "8eae9cf9c2d7a6f25345cf1c5f56b9778ed99b6216417f84eb8894f55494b777", "RAM only: choose the helper's plan for W30: og4224r300 (4224x2816 300 Mbps NTSC 24p)"),
+    "W57": ("sdboot/libJit_zv_W57.so", "8048c99647ea647dd7e4fe3ca68f283220a6135a5092ffe7b462a955a7b634da", "RAM only: choose the helper's plan for W30: og4224palr300 (4224x2816 300 Mbps PAL 25p)"),
+    "W58": ("sdboot/libJit_zv_W58.so", "505539ceb33f232af24f5c284243b6ad72ecb53c781a66a53fbf3c4d153026c9", "FLASH (one empty file): switch the start-up hook off (/etc/zvboot/off)"),
+    "W59": ("sdboot/libJit_zv_W59.so", "756f066dd467e326900c06cbc8851e5db84225af2e673212ae0779c8134596f3", "FLASH: switch the start-up hook on again (removes /etc/zvboot/off)"),
+    "W60": ("sdboot/libJit_zv_W60.so", "2096f89531e9fc495fa1aa3f3050094b4c3b5f21dc2552258b9660ab5d574fe2", "RAM only: choose the helper's plan for W30: og2560si (3840x2560 + XAVC S-I 4K NTSC)"),
+    "W61": ("sdboot/libJit_zv_W61.so", "14e05062f347612ee646ac3ad9e81445a01a5a796fe7b2584b5269be8264abf5", "RAM only: choose the helper's plan for W30: og2560palsi (3840x2560 + XAVC S-I 4K PAL)"),
+    "W62": ("sdboot/libJit_zv_W62.so", "dab799f2cc082687b8fd736ad49479a8a22db711e6f50bb13996d59d5a38782d", "RAM only: choose the helper's plan for W30: realrows (4224x2816 sensor into 3840x2560 NTSC)"),
+    "W63": ("sdboot/libJit_zv_W63.so", "55d5068bf99b0e9b978ab25f15d3260ec7808f5ede39badc28b4fe497889e469", "RAM only: choose the helper's plan for W30: realrowspal (4224x2816 sensor into 3840x2560 PAL)"),
+}
+LOADER_STAGE = ("W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12", "W13", "W14", "W15", "W16", "W17", "W18", "W19", "W20", "W21", "W22", "W23", "W24", "W25", "W26")
+LOADER_PLANS = {"check": "W50", "og2560": "W51", "og2560pal": "W52", "og4224": "W53", "og4224pal": "W54", "og4224active": "W55", "og4224r300": "W56", "og4224palr300": "W57", "og2560si": "W60", "og2560palsi": "W61", "realrows": "W62", "realrowspal": "W63"}
+LOADER_FLASH = ("W40", "W41", "W58", "W59")
+LOADER_BUILD = "zvboot_v1"
+# --- loader steps: end
+WRITE_STEPS.update(LOADER_STEPS)
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
@@ -638,9 +695,12 @@ def main():
     ap.add_argument("--clear-result", metavar="SHA256", help="first delete the result file of an earlier run from the RAM disk, only if its SHA-256 is this")
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (L13, L14, L5, L6, L16, L17, L19, L20, M19, M20, S16, S17, C19, C20, and the 4224x2816 state's H, D, K, J, R steps): it changes the running camera's memory")
+    ap.add_argument("--writes-flash", action="store_true", help="needed besides --writes-memory for a start-up loader step that can write the camera's flash (%s)" % ", ".join(LOADER_FLASH))
     a = ap.parse_args()
     if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use zv_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
+    if a.which in LOADER_FLASH and a.go and not (a.dry_run or a.selftest) and not a.writes_flash:
+        raise SystemExit("%s can write the camera's FLASH: %s. It needs --writes-flash as well. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     lib = use(a.which)
     if a.dry_run or a.selftest:
         if a.selftest:                              # --dry-run and --selftest win over --go (the launchers always pass --go): nothing is sent
