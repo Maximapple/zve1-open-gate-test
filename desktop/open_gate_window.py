@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """The desktop window of this kit (Windows, macOS, Linux; tkinter): the same applies as the launchers, with buttons and boxes.
 
     windows\\open_gate_window.cmd, macos/open_gate_window.command, linux/open_gate_window.sh   (after the setup script of your system)
@@ -91,6 +93,18 @@ def root_command(desk, o, cmd):
     """macOS/Linux, live run: the same command in one root shell through sudo (password on standard input, -k: always asked)."""
     env = ["env"] + (["LD_LIBRARY_PATH=" + os.environ["LD_LIBRARY_PATH"]] if os.environ.get("LD_LIBRARY_PATH") else [])
     return ["sudo", "-k", "-S", "-p", "", "--"] + env + ["/bin/bash", "-c", AS_ROOT, "run", str(desk.parent / o["sessions"])] + cmd
+
+
+def about_lines(o):
+    """The About text (Appropriate Legal Notices). kit_options.json may lack the kit keys (an older options file): then the title stands in."""
+    kit = o.get("kit_name") or o.get("title", "Open gate kit")
+    version = o.get("kit_version") or o.get("version")
+    build = o.get("kit_build")
+    return ["%s%s%s" % (kit, " " + version if version else "", ", build " + build if build else ""),
+            "Copyright (C) 2026 Arcane Lantern \u2014 https://github.com/ArcaneLantern",
+            "Licensed under GPL-3.0-only with additional terms under section 7 (see LICENSE and NOTICE in the kit folder).",
+            "Contributors: %s. Not affiliated with Sony." % (o.get("contributors") or "see NOTICE"),
+            "This program comes with ABSOLUTELY NO WARRANTY. Patching a camera is at your own risk."]
 
 
 class App:
@@ -188,10 +202,17 @@ class App:
         self.b_folder = ttk.Button(buttons, text="Sessions folder", command=self.open_folder)
         for b in [self.b_apply] + self.mode_buttons + [self.b_stop, self.b_folder]:
             b.pack(side="left", padx=(0, 6))
+        ttk.Button(buttons, text="About", command=self.about).pack(side="right")
         self.cmdline = ttk.Label(right, text="", foreground="#1E5FA8", wraplength=640)
         self.cmdline.pack(anchor="w", pady=(6, 0))
         self.log = ScrolledText(right, font=("Courier", 9), wrap="none", height=40, undo=False)
         self.log.pack(fill="both", expand=True, pady=(6, 0))
+        ttk.Label(self.root, text="%s \u2014 Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern" % about_lines(o)[0],
+                  foreground="#555", padding=(10, 0, 10, 6)).pack(side="bottom", anchor="w")
+
+    def about(self):
+        """Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b): kit, build id, copyright, licence, contributors, no warranty."""
+        messagebox.showinfo("About", "\n\n".join(about_lines(self.o)), parent=self.root)
 
     def heading(self, parent, text):
         ttk.Label(parent, text=text, font=("TkDefaultFont", 12, "bold"), foreground="#1E5FA8").pack(anchor="w", pady=(10, 2))

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """ZV-E1 firmware 2.02: apply, or put back, the open-gate state in the camera's MEMORY. (ZV-E1 port of the A7S III kit,
 2026-11-24; made from s3_apply.py. Run once on a ZV-E1, 2026-11-23, without the raw write buffer step: every step applied, then the camera
 restarted on entering movie mode. This version adds that step, L13, first.)
@@ -107,6 +109,11 @@ import ct1_common as c  # noqa: E402
 import zv_run  # noqa: E402
 
 FIRMWARE = zv_run.FIRMWARE
+KIT_NAME = "ZV-E1 open gate test kit"
+KIT_VERSION = "1.0"                              # shown by every launcher; the app's versionName goes with it
+KIT_BUILD = "622b76863cb7ffaa679c7a23b4708a9c"   # this kit's build id (also in ct1_common.py: every session manifest records it)
+CREDIT = ["%s %s (build %s) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern" % (KIT_NAME, KIT_VERSION, KIT_BUILD),
+          "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."]
 STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "L14"), "screen": ("S16", "C19"), "screen-putback": ("C20", "S17"),
          # the 4224x2816 state (the two memory steps first), NTSC and PAL, and its first half alone into the 3840x2560 file
          "apply4224": ("L13", "N16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "N17", "L14"),
@@ -385,7 +392,8 @@ def one_session_apply(what, plan, applying, new_state):
     with simulated_check():
         libs = osn.libraries(list(plan), ad)
         res = osn.run_live(list(plan), libs, ad, FIRMWARE, first_clear=last_result_sha(),
-                           record={"model": zv_run.MODEL, "form": what, "pc": {"platform": platform.platform(), "python": sys.version.split()[0]}})
+                           record={"model": zv_run.MODEL, "form": what, "kit": "%s %s build %s" % (KIT_NAME, KIT_VERSION, KIT_BUILD),
+                                   "pc": {"platform": platform.platform(), "python": sys.version.split()[0]}})
     rec = res.get("one_session") or {}
     say()
     for n, e in enumerate(rec.get("steps", []), 1):
@@ -431,6 +439,9 @@ def one_session_apply(what, plan, applying, new_state):
 
 
 def main():
+    for line in CREDIT:                                                     # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
+        say(line)
+    say()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -654,6 +665,8 @@ def main():
             say("  Please report: does it record; the clip; the live view; and send camera_private.")
         say("If the camera stops or restarts: do NOT pull the battery yet. Shooting mode stills, replug USB and run dump_info, then send camera_private.")
         say("To return to stock: battery out for 10 seconds.")
+    say()
+    say("(%s %s, build %s, finished)" % (KIT_NAME, KIT_VERSION, KIT_BUILD))
 
 
 if __name__ == "__main__":

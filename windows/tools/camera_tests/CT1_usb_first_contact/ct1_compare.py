@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """CT1: compare what the camera returned with the frozen predictions. Offline; sends nothing.
 
   python -I -B ct1_compare.py --stage1 <session folder> --stage2 <session folder> --out <evidence folder>

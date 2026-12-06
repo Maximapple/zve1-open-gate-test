@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # Shared by the .command launchers: runs the Windows kit's own tools (zv_run.py or zv_apply.py) with this folder's Python.
 #   run.sh run <zv_run.py arguments>      run.sh apply <zv_apply.py arguments>
 # macOS keeps its own mass-storage driver on the camera, and only root may take the camera over from it, so a live
@@ -7,7 +8,7 @@ cd "$(dirname "$0")" || exit 1
 PY="$PWD/.venv/bin/python"
 TOOLS="$PWD/../windows/tools/camera_tests/CT6_memory_read_check"
 PRIVATE="$PWD/../windows/camera_private"
-close() { echo; read -r -p "Press Return to close. "; exit "$1"; }
+close() { echo; [ -n "${KIT_LAUNCHER:-}" ] && echo "($KIT_LAUNCHER, kit $KIT_VERSION, finished)"; read -r -p "Press Return to close. "; exit "$1"; }
 case "$1" in
   run) SCRIPT="$TOOLS/zv_run.py" ;;
   apply) SCRIPT="$TOOLS/zv_apply.py" ;;

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """CT1 predictions, generated from the map and frozen before the camera is touched.
 
 Writes predictions.json. It has no date in it, so running this again on an

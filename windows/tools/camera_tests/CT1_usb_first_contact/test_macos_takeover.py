@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Offline checks of the macOS takeover: finding the camera and its card in the I/O Registry, and unmounting the card
 before Apple's mass-storage driver is detached. No device is touched: ioreg, diskutil and the USB driver are stubbed.
 

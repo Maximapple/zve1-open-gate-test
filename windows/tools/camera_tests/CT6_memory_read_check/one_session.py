@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """All the steps of an apply in ONE service session (2026-11-29): each pinned library in turn, each through the runner's
 own checks (ct6_level1_run.py), each result saved and removed before the next; it stops at the first step that is not
 done. Before the camera, the whole plan runs on the simulated camera. Used by zv_apply.py unless --replug: an apply

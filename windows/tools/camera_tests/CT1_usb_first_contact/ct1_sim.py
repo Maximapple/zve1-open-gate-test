@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """A stand-in for the camera's service-mode USB endpoints, for the dry run and the self-test.
 
 It plays the camera's side of the exchange as PMCA-RE's client code expects it,

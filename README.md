@@ -202,5 +202,20 @@ Every stop prints a reason, and says either "Nothing was sent" or what was sent.
 - `android/ZVE1-OpenGate.apk`: the phone app, carrying `windows/tools` as published here.
 - `desktop/`: the desktop window (`open_gate_window.py`; `kit_options.json` lists this kit's launchers and options; `desktop/README.md`); `windows/open_gate_window.cmd` and `macos/open_gate_window.command` start it.
 - `PORT_NOTES.md`: how the A7S III kit maps onto the ZV-E1, what is the same, what differs, and what is guessed.
+- `LICENSE`, `NOTICE`: the licence and its additional terms (below).
 
-Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `windows/tools/third_party`, MIT licence).
+## Licence and credit
+
+Copyright (C) 2026 Arcane Lantern — https://github.com/ArcaneLantern
+
+Licensed under the GNU General Public License, version 3 only (GPL-3.0-only), with additional terms under section 7. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+If you use this work, or anything taken from it (code, designs, patch sites and values, helper libraries, findings), including a port to another camera:
+
+- keep the copyright line and the link above, and the LICENSE and NOTICE files;
+- credit **Arcane Lantern** with a link to https://github.com/ArcaneLantern, in your source, your README and where your program shows its legal notices;
+- mark your changes, and don't present this work, or a work based on it, as your own original work or claim copyright in it.
+
+Contributors keep the copyright in their own contributions (see NOTICE). Not affiliated with Sony. This kit comes with ABSOLUTELY NO WARRANTY; patching a camera is at your own risk.
+
+The macOS launchers and USB takeover come from **leogenot**'s work on the A7 IV kit; the 4224×2816 planes, PAL/NTSC, dsqmenu, XAVC S-I, macOS takeover and session-log privacy fixes are **Maximapple**'s; the coherent read-only preflight and JIRITSU mount fallback are **jeromykovatana**'s. Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `windows/tools/third_party`, MIT licence). See [NOTICE](NOTICE) for every contribution and third-party licence.

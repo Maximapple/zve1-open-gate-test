@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """The work process of the desktop window (open_gate_window.py): runs one of this kit's own scripts, unchanged, and talks to the window.
 
     python -I -B -X utf8 desktop/run_child.py <kit script> [its arguments]

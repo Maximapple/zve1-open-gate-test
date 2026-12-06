@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Shared pieces of camera test CT1 (first contact over USB-C, reads only).
 
 Holds the things every stage relies on:
@@ -25,6 +27,12 @@ REPO = MAP_ROOT.parent                        # ...\A7iv Firmware
 CAMERA_RE = MAP_ROOT / "third_party"
 PMCA_ROOT = CAMERA_RE / "sony-pmca-re"
 PMCA_COMMIT = "a82f5baaa8e9c3d9f28f94699e860fb2e48cc8e0"
+# This kit and its build id: written into every session's manifest and transcript (and printed by zv_apply.py, which carries the same
+# values), so a session folder always says which kit made it.
+KIT_NAME = "ZV-E1 open gate test kit"
+KIT_VERSION = "1.0"
+KIT_BUILD = "622b76863cb7ffaa679c7a23b4708a9c"
+KIT_CREDIT = "Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern. GPL-3.0-only with additional terms (see NOTICE)."
 BK4_DIR = CAMERA_RE / "a7iv" / "sony-a7iv-feature-research" / "scripts"
 PRIVATE_ROOT = REPO / "camera_private"        # outside the map's git repository
 PREDICTIONS = HERE / "predictions.json"
@@ -117,6 +125,7 @@ class Session:
         if write:
             self.dir = Path(root or PRIVATE_ROOT) / ("%s_%s_%s" % (test, stamp, stage))
             self.dir.mkdir(parents=True, exist_ok=False)
+        self.log("kit", kit="%s %s build %s" % (KIT_NAME, KIT_VERSION, KIT_BUILD), credit=KIT_CREDIT)
 
     def log(self, kind, **fields):
         event = {"t": round(time.monotonic() - self.t0, 4), "kind": kind}
@@ -144,6 +153,8 @@ class Session:
         manifest = {
             "test": self.test,
             "stage": self.stage,
+            "kit": "%s %s build %s" % (KIT_NAME, KIT_VERSION, KIT_BUILD),
+            "credit": KIT_CREDIT,
             "started_utc": self.started_utc,
             "status": status,
             "error": error,
@@ -180,6 +191,12 @@ def mask_instance_id(instance_id):
     if len(parts) >= 3 and len(parts[-1]) > 4:
         parts[-1] = "***" + parts[-1][-2:]
     return "\\".join(parts)
+
+
+def mask_device_rows(rows):
+    """Copies of the device rows for the saved session log: the Windows instance id ends in the device's USB serial number, which
+    must not be stored (testers zip and send the session folders). print_pnp always masked what it printed; the log held the raw rows."""
+    return [dict(r, instance_id=mask_instance_id(r["instance_id"])) if isinstance(r.get("instance_id"), str) else dict(r) for r in rows]
 
 
 def mask_serial(serial):
@@ -244,7 +261,7 @@ def unmount_sony_disks(session, volumes_root=Path("/Volumes")):
     writing to the card is cut off. Unmount only: the card is not ejected and nothing is written to it. Stops when
     the camera can't be found in the I/O Registry: its card might still be mounted."""
     rows = ioreg_sony_devices()
-    session.log("pnp", label="before the unmount", devices=rows)
+    session.log("pnp", label="before the unmount", devices=mask_device_rows(rows))
     if not rows or any("error" in r for r in rows):
         raise StopTest("the camera was not found in the macOS I/O Registry, so its memory card could not be unmounted "
                        "(%s). Nothing was sent" % (rows[0]["error"] if rows else "no Sony USB device listed"))
@@ -268,7 +285,7 @@ def unmount_sony_disks(session, volumes_root=Path("/Volumes")):
 
 def print_pnp(session, label):
     rows = pnp_sony_devices()
-    session.log("pnp", label=label, devices=rows)
+    session.log("pnp", label=label, devices=mask_device_rows(rows))
     print("Sony USB devices %s shows (%s):" % (OS_NAME, label))
     for r in rows:
         if "error" in r:

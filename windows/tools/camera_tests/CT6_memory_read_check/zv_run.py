@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """ZV-E1 firmware 2.02: run one of the helper libraries of the ZV-E1 kit and save what it reports. (ZV-E1 port of the A7S III kit,
 2026-11-24; made from s3_run.py. Nothing of it has run on a ZV-E1.)
 

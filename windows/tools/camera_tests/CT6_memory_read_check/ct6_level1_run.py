@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """CT6: send the level 1 read-check helper, remove it again, fetch its result. NOT A READ-ONLY TEST.
 
 This is the only camera script in the map that writes a file to the camera and makes the camera run code that

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Optional: package the desktop window as an app with PyInstaller, ON THE SYSTEM IT IS FOR (PyInstaller cannot build for another one).
 
     Windows:  windows\\.venv\\Scripts\\python.exe -m pip install -r desktop\\requirements-build.txt

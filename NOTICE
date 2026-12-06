@@ -1,0 +1,97 @@
+ZV-E1 open gate test kit
+Copyright (C) 2026 Arcane Lantern
+https://github.com/ArcaneLantern
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License, version 3 only
+(SPDX: GPL-3.0-only), as published by the Free Software Foundation, with
+the additional terms below. The full licence text is in LICENSE.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+Public License for more details. Patching a camera's memory is at your
+own risk.
+
+
+Additional terms (GNU GPL version 3, section 7)
+-----------------------------------------------
+
+These terms apply to all material in this repository that Arcane Lantern
+holds the copyright in, and to every copy, modified version and work based
+on it. They are additional terms permitted by section 7 of the licence.
+
+1. Credit (section 7(b)).
+   Every copy, modified version and work based on this material must keep
+   intact the line "Copyright (C) 2026 Arcane Lantern" together with the
+   link https://github.com/ArcaneLantern, both:
+     a. in the source: in LICENSE and NOTICE, and in the copyright header
+        of each file that carries one; and
+     b. where the program shows Appropriate Legal Notices (in this kit:
+        the banner the launchers and scripts print when they start, the
+        desktop window's About box and the Android app's About section),
+        or, for a work without such a place, in its documentation.
+   This applies equally to designs, patch sites and values, build ids,
+   helper libraries, file formats, findings and documentation taken from
+   this repository, whether copied, ported to another camera, translated
+   into another language, or rewritten.
+
+2. No false origin (section 7(c)).
+   No one may misrepresent the origin of this material. In particular, no
+   one may present this material, or a work based on it, as their own
+   original work, or state or imply that they hold the copyright in the
+   parts that come from Arcane Lantern. A modified version must be marked
+   in reasonable ways as different from the Arcane Lantern original, and
+   must say that it is based on Arcane Lantern's work.
+
+3. Names and marks (section 7(e)).
+   This licence grants no right to use the name "Arcane Lantern" as a
+   trade name, trademark or service mark, except as needed to give the
+   credit required by term 1 and to describe the origin of the work
+   truthfully.
+
+Removing these terms from a copy is not permitted (section 7, fourth
+paragraph): they travel with the material.
+
+
+Contributions
+-------------
+
+Contributors keep the copyright in their own contributions, which are
+licensed under the GNU GPL version 3 as they were contributed; the
+additional terms above cover Arcane Lantern's material. Thank you to:
+
+  jeromykovatana          the coherent zvread_v3 read-only preflight
+                          (stock_preflight.h, tests/test_readonly_preflight.py,
+                          tests/preflight_counts.c), the JIRITSU_MOUNT
+                          fallback (tests/test_service_mount.py), and the
+                          open_gate_apply_no_meta launchers
+  Maximapple              the 4224x2816 planes, PAL/NTSC, dsqmenu, XAVC S-I,
+                          and macOS takeover fixes, and keeping the device
+                          serial number out of the session log
+  leogenot                the macOS layer this kit carries: the macOS
+                          launchers, setup.command and run.sh, and the macOS
+                          USB takeover from Apple's driver with its tests
+                          (test_macos_takeover.py), first written for the
+                          A7 IV kit
+
+Their work is credited in the git history and in the files they wrote.
+
+
+Third-party software
+--------------------
+
+This repository contains, or its launchers install, software by others
+under their own licences, all compatible with GPL-3.0-only. Each keeps
+its own copyright and licence:
+
+  Sony-PMCA-RE (vendored in windows/tools/third_party/sony-pmca-re)
+                          MIT, Copyright (c) 2015 ma1co
+  pyusb (installed by setup)              BSD-3-Clause
+  pycryptodomex (installed by setup)      BSD-2-Clause and public domain
+  libusb-package (macOS, installed by setup)  Apache-2.0; it carries
+                          libusb, LGPL-2.1-or-later
+  libusb-win32 (Windows, installed with Zadig, see README.md)
+                          LGPL-2.1-or-later (Zadig: GPL-3.0-or-later)
+  PyInstaller (optional, to package the window; desktop/README.md)
+                          GPL-2.0-or-later with bootloader exception
