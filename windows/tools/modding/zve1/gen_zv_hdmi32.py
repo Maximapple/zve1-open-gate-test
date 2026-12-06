@@ -7,8 +7,10 @@
 
   - hdmi32_pro_zv_v1 (steps m46 check / m47 apply / m48 putback)
       HDMI Cinema OSD 3:2 (HDMI Info. Display = On + Cinema OSD rect preservation
-      via a 232-byte Thumb-2 cave in 0xc0fc98..0xc0fd80 inside executable .text
-      tail, disjoint from h16 0xc0fd80..0xc0fe88 and ddxbase 0xc0ff30..0xc10000).
+      via a 184-byte Thumb-2 cave in 0xc0fca8..0xc0fd60 inside executable .text
+      tail [0x128000..0xc10000) XN=0, bracketed by 16B zero guards 0xc0fc98..0xc0fca8
+      and 0xc0fd60..0xc0fd70; disjoint from hfr-fallback 0xc0fd70..0xc0fe90 and
+      ddxbase 0xc0ff30..0xc0ffec; .rodata >= 0xc10000 is XN=1 per MMU 0x108398).
 
 All patch sites are strictly 4-byte-aligned 32-bit words (ram_address % 4 == 0) with
 16-byte guards, and no 32-bit Thumb-2 instruction crosses a 4-byte word boundary.
@@ -31,8 +33,8 @@ HELPER = REPO / "windows/tools/camera_tests/CT6_memory_read_check/helper"
 
 CP_BASE = 0x108000
 CP_SHA256 = "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
-CAVE_BASE = 0xC0FC98
-CAVE_ALLOC = (0xC0FC98, 0xC0FD80)
+CAVE_BASE = 0xC0FCA8
+CAVE_ALLOC = (0xC0FCA8, 0xC0FD70)  # 200 B window before hfr-fallback pre-guard 0xc0fd70; tightened cave <= 192 B
 
 MD = Cs(CS_ARCH_ARM, CS_MODE_THUMB)
 
@@ -348,113 +350,60 @@ def build_hdmi32_zv_v1(img: bytes):
 
 
 def build_hdmi32_pro_cave(cave_base: int = CAVE_BASE) -> bytes:
-    """Assemble and verify the 232-byte Thumb-2 cave at CAVE_BASE (0xc0fc98..0xc0fd80, executable .text)."""
-    # Offsets inside cave:
-    #   +0x00: Helper 1 pillarbox_rect_3x2(u16 *rect = r0)
-    #   +0x56: Helper 2 should_apply_3x2() -> r0 in {0, 1}
-    #   +0x70: Hook 1 VDF HDMI Cinema OSD / Info Display @ 0x1f6074
-    #   +0xa4: Hook 2 VDF chunk 0x17 OSD layout @ 0x6ba6bc
-    #   +0xc8: Helper 3 is_open_gate_drive_mode()
+    """Assemble and verify the 184-byte Thumb-2 cave at CAVE_BASE (0xc0fca8..0xc0fd60, executable .text XN=0)."""
+    # Offsets inside cave (184 B = 46 aligned 32-bit words <= 192 B):
+    #   +0x00: Helper 1 pillarbox_rect_3x2(u16 *rect = r0)  [64 B]
+    #   +0x40: Helper 2 should_apply_3x2() -> r0 in {0, 1}   [46 B]
+    #   +0x6e: Hook 1 VDF HDMI Cinema OSD / Info Display @ 0x1f6074 [38 B]
+    #   +0x94: Hook 2 VDF chunk 0x17 OSD layout @ 0x6ba6bc   [36 B]
     p1_va = cave_base
-    p1_bhi = p1_va + 0x3A
-    p1_ret = p1_va + 0x54
+    p1_bhi = p1_va + 0x26
+    p1_tail = p1_va + 0x2E
+    p1_ret = p1_va + 0x3E
     p1 = (
         bytes.fromhex(
-            "8188"      # ldrh r1, [r0, #4]      (w)
-            "c288"      # ldrh r2, [r0, #6]      (h)
-        )
-        + bytes.fromhex("31b3")   # cbz r1, p1_ret
-        + bytes.fromhex("2ab3")   # cbz r2, p1_ret
-        + bytes.fromhex(
-            "4b00"      # lsls r3, r1, #1        (2*w)
-            "02eb420c"  # add.w ip, r2, r2, lsl #1 (3*h)
+            "8188"      # ldrh r1, [r0, #4]         (w)
+            "c288"      # ldrh r2, [r0, #6]         (h)
+            "d9b1"      # cbz r1, p1_ret (+0x3e)
+            "d2b1"      # cbz r2, p1_ret (+0x3e)
+            "4b00"      # lsls r3, r1, #1           (2*w)
+            "02eb420c"  # add.w ip, r2, r2, lsl #1  (3*h)
             "6345"      # cmp r3, ip
         )
         + encode_thumb_bcc(p1_va + 0x10, 0, p1_ret)  # beq p1_ret
         + encode_thumb_bcc(p1_va + 0x12, 8, p1_bhi)  # bhi p1_bhi
         + bytes.fromhex(
-            "4af6ab2c"  # movw ip, #0xaaab
-            "caf6aa2c"  # movt ip, #0xaaaa
-            "a3fb0cc3"  # umull ip, r3, r3, ip
-            "5b08"      # lsrs r3, r3, #1
+            "4ff0030c"  # mov.w ip, #3
+            "b3fbfcf3"  # udiv r3, r3, ip
             "23f00103"  # bic r3, r3, #1
-            "b2eb030c"  # subs.w ip, r2, r3
-            "4288"      # ldrh r2, [r0, #2]
-            "02eb5c02"  # add.w r2, r2, ip, lsr #1
-            "22f00102"  # bic r2, r2, #1
-            "4280"      # strh r2, [r0, #2]
-            "c380"      # strh r3, [r0, #6]
-            "7047"      # bx lr
+            "0230"      # adds r0, #2               (shift rect ptr to y/h)
+            "1146"      # mov r1, r2
+        )
+        + encode_thumb_b(p1_va + 0x24, p1_tail)      # b p1_tail
+        + bytes.fromhex(
             "5fea5c03"  # lsrs.w r3, ip, #1
             "23f00303"  # bic r3, r3, #3
-            "b1eb030c"  # subs.w ip, r1, r3
+            "ca1a"      # subs r2, r1, r3
             "0188"      # ldrh r1, [r0]
-            "01eb5c01"  # add.w r1, r1, ip, lsr #1
+            "01eb5201"  # add.w r1, r1, r2, lsr #1
             "21f00101"  # bic r1, r1, #1
             "0180"      # strh r1, [r0]
             "8380"      # strh r3, [r0, #4]
             "7047"      # bx lr
         )
     )
-    p2_va = cave_base + 0x56
+    p2_va = cave_base + 0x40
     assert p1_va + len(p1) == p2_va
 
-    # Helper 2 @ +0x56: should_apply_3x2() -> r0 in {0, 1}
-    p5_va = cave_base + 0xC8
+    # Helper 2 @ +0x40: should_apply_3x2() -> r0 in {0, 1}
+    #   Checks hdmi32 sentinel *(u8*)0x1f5eda == 2 OR active open-gate drive mode
+    #   (*(u16*)0x17f2728 & 0x1fff) in {0x8c0 (NTSC 24p), 0x820 (PAL 25p)}.
     p2 = (
-        bytes.fromhex("00b5")
-        + encode_movw(0, 0x5EDA)
+        encode_movw(0, 0x5EDA)
         + encode_movt(0, 0x001F)
-        + bytes.fromhex("00780028")
-        + encode_thumb_bcc(p2_va + 0x0E, 1, p2_va + 0x16)
-        + encode_thumb2_bl(p2_va + 0x10, p5_va)
-        + bytes.fromhex("00bd012000bd")
-    )
-    p3_va = cave_base + 0x70
-    assert p2_va + len(p2) == p3_va
-
-    # Hook 1 target @ +0x70: VDF HDMI Cinema OSD / Info Display @ 0x1f6074
-    p3 = (
-        bytes.fromhex("0fb5")                             # push {r0, r1, r2, r3, lr}
-        + encode_thumb2_bl(p3_va + 0x02, p2_va)           # bl should_apply_3x2
-        + bytes.fromhex("78b1")                           # cbz r0, p3_va + 0x28
-        + bytes.fromhex("5046")                           # mov r0, sl
-        + encode_thumb2_bl(p3_va + 0x0A, 0x6CF0F0)        # bl get_panel_type(sl)
-        + bytes.fromhex("0128")                           # cmp r0, #1
-        + encode_thumb_bcc(p3_va + 0x10, 0, p3_va + 0x20) # beq p3_va + 0x20
-        + bytes.fromhex("17a8")                           # add r0, sp, #0x5c (orig sp+0x48)
-        + encode_thumb2_bl(p3_va + 0x14, p1_va)           # bl pillarbox_rect_3x2
-        + bytes.fromhex("bde80f40")                       # pop.w {r0, r1, r2, r3, lr}
-        + encode_thumb2_b_w(p3_va + 0x1C, 0x1F612C)       # b.w 0x1f612c
-        + bytes.fromhex("bde80f40")                       # pop.w {r0, r1, r2, r3, lr}
-        + encode_thumb2_b_w(p3_va + 0x24, 0x1F6106)       # b.w 0x1f6106
-        + bytes.fromhex("bde80f40")                       # pop.w {r0, r1, r2, r3, lr}
-        + bytes.fromhex("bdf84000")                       # ldrh.w r0, [sp, #0x40]
-        + encode_thumb2_b_w(p3_va + 0x30, 0x1F6078)       # b.w 0x1f6078
-    )
-    p4_va = cave_base + 0xA4
-    assert p3_va + len(p3) == p4_va
-
-    # Hook 2 target @ +0xa4: VDF chunk 0x17 OSD layout @ 0x6ba6bc
-    p4 = (
-        bytes.fromhex("0eb5")                             # push {r1, r2, r3, lr}
-        + bytes.fromhex("0c990229")                       # ldr r1, [sp, #0x30]; cmp r1, #2
-        + encode_thumb_bcc(p4_va + 0x06, 1, p4_va + 0x1E) # bne p4_va + 0x1e
-        + bytes.fromhex("2046")                           # mov r0, r4
-        + encode_thumb2_bl(p4_va + 0x0A, 0x6CF0F0)        # bl get_panel_type(r4)
-        + bytes.fromhex("0128")                           # cmp r0, #1
-        + encode_thumb_bcc(p4_va + 0x10, 0, p4_va + 0x1E) # beq p4_va + 0x1e
-        + encode_thumb2_bl(p4_va + 0x12, p2_va)           # bl should_apply_3x2
-        + bytes.fromhex("10b1")                           # cbz r0, p4_va + 0x1e
-        + bytes.fromhex("14a8")                           # add r0, sp, #0x50 (orig sp+0x40)
-        + encode_thumb2_bl(p4_va + 0x1A, p1_va)           # bl pillarbox_rect_3x2
-        + bytes.fromhex("bdf854000ebd")                   # ldrh.w r0, [sp, #0x54]; pop {r1, r2, r3, pc}
-    )
-    assert p4_va + len(p4) == p5_va
-
-    # Helper 3 @ +0xc8: is_open_gate_drive_mode()
-    p5 = (
-        encode_movw(0, 0x2728)
+        + bytes.fromhex("00780228")                  # ldrb r0, [r0]; cmp r0, #2
+        + encode_thumb_bcc(p2_va + 0x0C, 0, p2_va + 0x26)  # beq -> ite eq
+        + encode_movw(0, 0x2728)
         + encode_movt(0, 0x017F)
         + bytes.fromhex(
             "0088"      # ldrh r0, [r0]
@@ -468,10 +417,46 @@ def build_hdmi32_pro_cave(cave_base: int = CAVE_BASE) -> bytes:
             "7047"      # bx lr
         )
     )
-    assert p5_va + len(p5) == cave_base + 0xE8
+    p3_va = cave_base + 0x6E
+    assert p2_va + len(p2) == p3_va
 
-    cave = p1 + p2 + p3 + p4 + p5
-    assert len(cave) == 232 and len(cave) % 4 == 0
+    # Hook 1 target @ +0x6e: VDF HDMI Cinema OSD / Info Display @ 0x1f6074 (r0-r3, ip, lr dead)
+    p3 = (
+        encode_thumb2_bl(p3_va + 0x00, p2_va)            # bl should_apply_3x2
+        + bytes.fromhex("58b1")                          # cbz r0, p3_va + 0x1e
+        + bytes.fromhex("5046")                          # mov r0, sl
+        + encode_thumb2_bl(p3_va + 0x08, 0x6CF0F0)       # bl get_panel_type(sl)
+        + bytes.fromhex("0128")                          # cmp r0, #1
+        + encode_thumb_bcc(p3_va + 0x0E, 0, p3_va + 0x18)  # beq p3_va + 0x18
+        + bytes.fromhex("12a8")                          # add r0, sp, #0x48
+        + encode_thumb2_bl(p3_va + 0x12, p1_va)          # bl pillarbox_rect_3x2
+        + encode_thumb2_b_w(p3_va + 0x16, 0x1F612C)      # b.w 0x1f612c
+        + encode_thumb2_b_w(p3_va + 0x1A, 0x1F6106)      # b.w 0x1f6106
+        + bytes.fromhex("bdf84000")                      # ldrh.w r0, [sp, #0x40]
+        + encode_thumb2_b_w(p3_va + 0x22, 0x1F6078)      # b.w 0x1f6078
+    )
+    p4_va = cave_base + 0x94
+    assert p3_va + len(p3) == p4_va
+
+    # Hook 2 target @ +0x94: VDF chunk 0x17 OSD layout @ 0x6ba6bc
+    p4 = (
+        bytes.fromhex("00b5")                            # push {lr}
+        + bytes.fromhex("09990229")                      # ldr r1, [sp, #0x24]; cmp r1, #2
+        + encode_thumb_bcc(p4_va + 0x06, 1, p4_va + 0x1E)  # bne p4_va + 0x1e
+        + bytes.fromhex("2046")                          # mov r0, r4
+        + encode_thumb2_bl(p4_va + 0x0A, 0x6CF0F0)       # bl get_panel_type(r4)
+        + bytes.fromhex("0128")                          # cmp r0, #1
+        + encode_thumb_bcc(p4_va + 0x10, 0, p4_va + 0x1E)  # beq p4_va + 0x1e
+        + encode_thumb2_bl(p4_va + 0x12, p2_va)          # bl should_apply_3x2
+        + bytes.fromhex("10b1")                          # cbz r0, p4_va + 0x1e
+        + bytes.fromhex("11a8")                          # add r0, sp, #0x44 (orig sp+0x40)
+        + encode_thumb2_bl(p4_va + 0x1A, p1_va)          # bl pillarbox_rect_3x2
+        + bytes.fromhex("bdf8480000bd")                  # ldrh.w r0, [sp, #0x48]; pop {pc}
+    )
+    assert p4_va + len(p4) == cave_base + 0xB8
+
+    cave = p1 + p2 + p3 + p4
+    assert len(cave) == 184 and len(cave) <= 192 and len(cave) % 4 == 0
     assert cave_base >= CAVE_ALLOC[0] and cave_base + len(cave) <= CAVE_ALLOC[1]
     assert_disasm_full(cave, cave_base)
     return cave
@@ -487,13 +472,13 @@ def build_hdmi32_pro_zv_v1(img: bytes):
     # Verify hooks
     old_h1 = rd(0x1F6074, 4)
     assert_disasm_full(old_h1, 0x1F6074, ["ldrh.w r0, [sp, #0x40]"])
-    new_h1 = encode_thumb2_b_w(0x1F6074, cave_addr + 0x70)
-    assert_disasm_full(new_h1, 0x1F6074, [f"b.w #{cave_addr + 0x70:#x}"])
+    new_h1 = encode_thumb2_b_w(0x1F6074, cave_addr + 0x6E)
+    assert_disasm_full(new_h1, 0x1F6074, [f"b.w #{cave_addr + 0x6e:#x}"])
 
     old_h2 = rd(0x6BA6BC, 4)
     assert_disasm_full(old_h2, 0x6BA6BC, ["ldrh.w r0, [sp, #0x44]"])
-    new_h2 = encode_thumb2_bl(0x6BA6BC, cave_addr + 0xA4)
-    assert_disasm_full(new_h2, 0x6BA6BC, [f"bl #{cave_addr + 0xa4:#x}"])
+    new_h2 = encode_thumb2_bl(0x6BA6BC, cave_addr + 0x94)
+    assert_disasm_full(new_h2, 0x6BA6BC, [f"bl #{cave_addr + 0x94:#x}"])
 
     # Verify callee/return targets in cpapp-b.bin
     assert_disasm_full(rd(0x6CF0F0, 12), 0x6CF0F0, ["push {r4, r5, r6, r7, lr}", "add r7, sp, #0xc", "str fp, [sp, #-0x4]!", "sub sp, #8", "mov r6, r0"])
@@ -525,7 +510,8 @@ def build_hdmi32_pro_zv_v1(img: bytes):
     })
 
     guard_specs = [
-        (0xC0FC88, "stock .text tail immediately before cave"),
+        (0xC0FC98, "stock .text tail immediately before cave"),
+        (0xC0FD60, "stock .text tail immediately after cave (before hfr-fallback 0xc0fd70)"),
         (0x1F6064, "VDF Cinema OSD call prelude before 0x1f6074"),
         (0x1F6078, "VDF Cinema OSD branch after 0x1f6074"),
         (0x6BA6AC, "VDF chunk 0x17 margin math before 0x6ba6bc"),
@@ -549,6 +535,13 @@ def build_hdmi32_pro_zv_v1(img: bytes):
         "ordered": True,
         "cave_range": [hex(cave_addr), hex(cave_addr + len(cave))],
         "cave_allocation": [hex(CAVE_ALLOC[0]), hex(CAVE_ALLOC[1])],
+        "mmu_proof": {
+            "init_fn": "0x108398..0x108780",
+            "table_va": "0x12812c",
+            "text_rwx_xn0": ["0x128000", "0xc10000"],
+            "rodata_ro_xn1": ["0xc10000", "0x1097000"],
+            "note": "Relocated from XN=1 .rodata 0xc44390 into XN=0 .text tail 0xc0fca8..0xc0fd60 (184 B <= 192 B), strictly disjoint from hfr-fallback 0xc0fd70..0xc0fe90 and ddxbase 0xc0ff30..0xc0ffec.",
+        },
         "compatible_with": [
             "ogsq_zv_v2",
             "hdmi32_zv_v1",

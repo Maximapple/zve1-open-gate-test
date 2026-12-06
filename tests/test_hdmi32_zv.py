@@ -15,13 +15,16 @@ from pathlib import Path
 from unicorn import (
     UC_ARCH_ARM,
     UC_ARCH_ARM64,
+    UC_ERR_FETCH_PROT,
     UC_HOOK_CODE,
     UC_HOOK_INTR,
     UC_MODE_ARM,
     UC_MODE_THUMB,
     UC_PROT_ALL,
     UC_PROT_READ,
+    UC_PROT_WRITE,
     Uc,
+    UcError,
 )
 from unicorn.arm64_const import (
     UC_ARM64_REG_CPACR_EL1,
@@ -55,9 +58,9 @@ from unicorn.arm_const import (
 ROOT = Path(__file__).resolve().parents[1]
 CT6 = ROOT / "windows/tools/camera_tests/CT6_memory_read_check"
 sys.path.insert(0, str(CT6))
-import ct1_common as c  # noqa: E402
-import zv_apply  # noqa: E402
 import zv_run  # noqa: E402
+import zv_apply  # noqa: E402
+import ct1_common as c  # noqa: E402
 
 DESIGNS = ROOT / "windows/tools/modding/designs"
 HELPER = CT6 / "helper"
@@ -263,11 +266,11 @@ def apply_design_to_ram(ram: bytearray, design_name: str):
 def make_thumb_uc(ram: bytearray):
     """Map coprocessor image/RAM [0x100000..0x1800000) with XN .rodata [0xc10000..0x1097000) + stack + stub page."""
     mu = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
-    # Enforce ZV-E1 2.02 .rodata Execute-Never boundary:
-    # 0x100000..0xc10000 RWX, 0xc10000..0x1097000 UC_PROT_READ (non-exec!), 0x1097000..0x1800000 RW.
+    # Enforce ZV-E1 2.02 startup MMU (0x108398, table 0x12812c):
+    # 0x100000..0xc10000 RWX (XN=0), 0xc10000..0x1097000 UC_PROT_READ (XN=1), 0x1097000..0x1800000 RW (XN=1).
     mu.mem_map(0x100000, 0xC10000 - 0x100000, UC_PROT_ALL)
     mu.mem_map(0xC10000, 0x1097000 - 0xC10000, UC_PROT_READ)
-    mu.mem_map(0x1097000, 0x1800000 - 0x1097000, UC_PROT_ALL)
+    mu.mem_map(0x1097000, 0x1800000 - 0x1097000, UC_PROT_READ | UC_PROT_WRITE)
     mu.mem_write(0x100000, bytes(ram[0 : 0x1700000]))
     STACK, STUB, STOP = 0x20000000, 0x21000000, 0x22000000
     mu.mem_map(STACK, 0x20000)
@@ -325,10 +328,12 @@ class Hdmi32StaticAndLifecycleTests(unittest.TestCase):
                 self.assertEqual(bytes(int(x, 16) for x in st_s.split(",")).hex(), s["old"])
                 self.assertEqual(bytes(int(x, 16) for x in ch_s.split(",")).hex(), s["new"])
 
-        # Cave allocation check (must live strictly inside executable .text < 0xc10000)
+        # Cave allocation check (must live strictly inside 0xc0fca8..0xc0fd70 <= 192 B, < 0xc10000, before hfr-fallback 0xc0fd70..0xc0fe90)
         pro = json.loads((DESIGNS / "hdmi32_pro_zv_v1.json").read_text(encoding="utf8"))
-        self.assertEqual(pro["cave_range"], ["0xc0fc98", "0xc0fd80"])
-        self.assertGreaterEqual(int(pro["cave_range"][0], 16), 0xC0FC98)
+        self.assertEqual(pro["cave_range"], ["0xc0fca8", "0xc0fd60"])
+        self.assertLessEqual(pro["summary"]["cave_bytes"], 192)
+        self.assertGreaterEqual(int(pro["cave_range"][0], 16), 0xC0FCA8)
+        self.assertLessEqual(int(pro["cave_range"][1], 16), 0xC0FD70)
         self.assertLessEqual(int(pro["cave_range"][1], 16), 0xC10000)
 
         # Mutual & sibling overlap check
@@ -495,7 +500,7 @@ class Hdmi32ElfEmulationTests(unittest.TestCase):
         rep, st = run_elf_on_ram(self.elves["m47"], ram)
         self.assertTrue(rep.startswith("readcheck 1 level 47\n"), rep)
         self.assertIn("DONE: every site holds the target bytes (apply)", rep)
-        self.assertEqual(len(st["dma_writes"]), 60)
+        self.assertEqual(len(st["dma_writes"]), 48)
         self.assertEqual(st["dma_writes"][-2:], [0x1F6074 & ~63, 0x6BA6BC & ~63])
 
         # m46 after apply -> APPLIED
@@ -507,20 +512,21 @@ class Hdmi32ElfEmulationTests(unittest.TestCase):
         rep, st = run_elf_on_ram(self.elves["m48"], ram)
         self.assertTrue(rep.startswith("readcheck 1 level 48\n"), rep)
         self.assertIn("DONE: every site holds the target bytes (put back)", rep)
-        self.assertEqual(len(st["dma_writes"]), 60)
+        self.assertEqual(len(st["dma_writes"]), 48)
         self.assertEqual(st["dma_writes"][:2], [0x6BA6BC & ~63, 0x1F6074 & ~63])
         self.assertEqual(ram, stock)
 
-        # Guard refusal on pre-cave guard
-        bad = bytearray(stock)
-        bad[0xC0FC88 - CP_RAM_BASE] ^= 0xFF
-        rep, st = run_elf_on_ram(self.elves["m47"], bad)
-        self.assertIn("nothing is written", rep)
-        self.assertEqual(st["dma_writes"], [])
+        # Guard refusal on pre-cave and post-cave guards
+        for ga in (0xC0FC98, 0xC0FD60):
+            bad = bytearray(stock)
+            bad[ga - CP_RAM_BASE] ^= 0xFF
+            rep, st = run_elf_on_ram(self.elves["m47"], bad)
+            self.assertIn("nothing is written", rep)
+            self.assertEqual(st["dma_writes"], [])
 
         # Rollback on last write (hook) restores bit-exact stock
         r_app = bytearray(stock)
-        rep, _ = run_elf_on_ram(self.elves["m47"], r_app, fail_on_write_num=60)
+        rep, _ = run_elf_on_ram(self.elves["m47"], r_app, fail_on_write_num=48)
         self.assertIn("NOT DONE: a step failed", rep)
         self.assertEqual(r_app, stock)
 
@@ -530,8 +536,16 @@ class Hdmi32Thumb2EmulationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.cpapp = find_cpapp()
 
+    def test_rodata_xn_enforced(self):
+        """Confirm Unicorn rejects execution inside .rodata >= 0xc10000 with UC_ERR_FETCH_PROT."""
+        ram = make_ram_from_designs(self.cpapp)
+        mu, _, _, STOP = make_thumb_uc(ram)
+        with self.assertRaises(UcError) as ctx:
+            mu.emu_start(0xC44390 | 1, STOP, count=10)
+        self.assertEqual(ctx.exception.errno, UC_ERR_FETCH_PROT)
+
     def test_cave_pillarbox_3x2_geometry_standalone(self):
-        """Run our 232-byte cave helper 0xc0fc98 directly in Unicorn ARM32 Thumb-2 (works even without cpapp-b.bin)."""
+        """Run our 184-byte cave helper 0xc0fca8 directly in Unicorn ARM32 Thumb-2 (works even without cpapp-b.bin)."""
         ram = make_ram_from_designs(self.cpapp)
         apply_design_to_ram(ram, "hdmi32_pro_zv_v1")
         mu, _, _, STOP = make_thumb_uc(ram)
@@ -548,7 +562,7 @@ class Hdmi32Thumb2EmulationTests(unittest.TestCase):
             mu.mem_write(rect_addr, struct.pack("<4H", *inp))
             mu.reg_write(UC_ARM_REG_R0, rect_addr)
             mu.reg_write(UC_ARM_REG_LR, STOP | 1)
-            mu.emu_start(0xC0FC98 | 1, STOP, count=10000)
+            mu.emu_start(0xC0FCA8 | 1, STOP, count=10000)
             got = struct.unpack("<4H", mu.mem_read(rect_addr, 8))
             self.assertEqual(got, want, f"input {inp} -> {got} != {want}")
 
