@@ -268,6 +268,27 @@
     "lens-af-putback"
    ],
    "text": "Put 3rd-party lens AF compatibility filter bypass back to stock (laf17)."
+  },
+  {
+   "name": "FHD 50p/59.94p 3:2 Open Gate (check, read-only)",
+   "args": [
+    "fhd60-3x2-check"
+   ],
+   "text": "Read-only check of fhd60_3x2_zv_v1 (1920x1280 50p/59.94p 3:2 Open Gate across cpapp, av-cam, and libmpr). OFFLINE-EMULATED ONLY."
+  },
+  {
+   "name": "FHD 50p/59.94p 3:2 Open Gate (apply)",
+   "args": [
+    "fhd60-3x2"
+   ],
+   "text": "Apply 1920x1280 50p/59.94p 3:2 Open Gate (fhd60_3x2_zv_v1; cpapp cave @ 0xc44500, libmpr cave @ 0x675e0, av-cam, 0 B BK4). OFFLINE-EMULATED ONLY."
+  },
+  {
+   "name": "Put back FHD 50p/59.94p 3:2 Open Gate",
+   "args": [
+    "fhd60-3x2-putback"
+   ],
+   "text": "Put 1920x1280 50p/59.94p 3:2 Open Gate back to stock (fhd20, fhd6)."
   }
  ],
  "boxes": [

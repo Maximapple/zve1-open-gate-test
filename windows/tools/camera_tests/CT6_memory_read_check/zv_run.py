@@ -142,9 +142,16 @@ WRITE_STEPS = {
     "laf43": ("libJit_zv_laf43.so", "fe9b99f1e9bce920c205af434a4f47682a11121712664160f3705bb2b2acd166", "check (read-only) lens_af_bypass_zv_v1: cpapp-b.bin 0xc44480 cave, 5 BL sites & guards"),
     "laf16": ("libJit_zv_laf16.so", "7bc56340f557965c4698b6947d298a1adb4e7c89947861ad6efa0f10021e06ee", "apply lens_af_bypass_zv_v1 (3rd-party lens AF compatibility filter bypass; OFFLINE-EMULATED ONLY)"),
     "laf17": ("libJit_zv_laf17.so", "0299aec718db9233e2294b154ba709d09db60a544b0eb389a4df5d4a6f648328", "put back lens_af_bypass_zv_v1"),
+    # 1920x1280 50p/59.94p 3:2 Open Gate (fhd60_3x2_zv_v1; contrib/zv-e1/fhd60_3x2; OFFLINE-EMULATED ONLY): cpapp cave 0xc44500..0xc445e0 + libmpr cave 0x675e0..0x67700 + av-cam
+    "fhd49": ("libJit_zv_fhd49.so", "b9c10db55971780732e8ac681591dbeb24d20421f55b985370e9e38301634bc4", "check (read-only) fhd60_3x2_zv_v1: 16 cpapp-b.bin sites, 11 guards (incl. hdmi32 exclusion) & 0x0ae0 NTSC/PAL record"),
+    "fhd5": ("libJit_zv_fhd5.so", "87d9a05fc3c14285bcaca445debb39d797fa74ac5af3ec977403b64a64f02193", "apply fhd60_3x2_zv_v1 coprocessor tables & Thumb-2 hooks (16 sites + 0x0ae0 record; OFFLINE-EMULATED ONLY)"),
+    "fhd6": ("libJit_zv_fhd6.so", "6e69b1b79811c1339305d4e7b82fa10346956c28b237d3a27c89b763d8880eac", "put back fhd60_3x2_zv_v1 coprocessor sites"),
+    "fhd18": ("libJit_zv_fhd18.so", "2f524d04d12b33ed025ffb92a9962505cf4401c4c4054fcfd8150d5c71f87b1c", "check (read-only) fhd60_3x2_zv_v1: 115 av-cam.bin & 27 libmpr.so sites + 27 guards"),
+    "fhd19": ("libJit_zv_fhd19.so", "7d8546a46b2461be25b92a79397a67b5a1694389394a77ab4fb32f814503d70f", "apply fhd60_3x2_zv_v1 main-processor sites (115 av-cam.bin + 27 libmpr.so chunks; OFFLINE-EMULATED ONLY)"),
+    "fhd20": ("libJit_zv_fhd20.so", "3f0e85a944adb749326bc0e228afd6906382ca6e19c765f54d37f229b45b1aad", "put back fhd60_3x2_zv_v1 main-processor sites"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-_LEVEL_BASES = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "awb": 8000, "laf": 8100}
+_LEVEL_BASES = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "awb": 8000, "laf": 8100, "fhd": 8200}
 
 
 def _step_parts(step):
