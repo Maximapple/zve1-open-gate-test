@@ -247,6 +247,27 @@
     "awb-putback"
    ],
    "text": "Put FX2-style AWB priority tuning back to stock (awb17)."
+  },
+  {
+   "name": "3rd-Party Lens AF Filter Bypass (check, read-only)",
+   "args": [
+    "lens-af-check"
+   ],
+   "text": "Read-only check of lens_af_bypass_zv_v1 (cpapp-b.bin 0xc44480 cave, 5 BL hooks and guards). OFFLINE-EMULATED ONLY."
+  },
+  {
+   "name": "3rd-Party Lens AF Filter Bypass (apply)",
+   "args": [
+    "lens-af"
+   ],
+   "text": "Apply 3rd-party lens AF compatibility filter bypass (lens_af_bypass_zv_v1; 36 B cave @ 0xc44480, 0 B BK4). OFFLINE-EMULATED ONLY."
+  },
+  {
+   "name": "Put back 3rd-Party Lens AF Filter Bypass",
+   "args": [
+    "lens-af-putback"
+   ],
+   "text": "Put 3rd-party lens AF compatibility filter bypass back to stock (laf17)."
   }
  ],
  "boxes": [

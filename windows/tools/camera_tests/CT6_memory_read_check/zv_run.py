@@ -138,9 +138,13 @@ WRITE_STEPS = {
     "awb43": ("libJit_zv_awb43.so", "6c64e3f2b2aeb0c613ef3bea61176a1902dd922c4c76cf13d79406766eabe5db", "check (read-only) awb_fx2_zv_v1: cpapp-b.bin AWB priority sites & guards"),
     "awb16": ("libJit_zv_awb16.so", "350fbafbaecc4a7df0ed543d0bb72c9002f201748615181975b50988c0c8efb2", "apply awb_fx2_zv_v1 (FX2-style AWB priority: White +97, Ambience -1; OFFLINE-EMULATED ONLY)"),
     "awb17": ("libJit_zv_awb17.so", "ef08b16db81796c2d922a0962fe16c49bdaf5173c52531fbc779c6db79d19c60", "put back awb_fx2_zv_v1"),
+    # 3rd-Party Lens AF Compatibility Filter Bypass (lens_af_bypass_zv_v1; contrib/zv-e1/lens_af_bypass; OFFLINE-EMULATED ONLY): 34 B cave @ 0xc44480 + 5 BL hooks
+    "laf43": ("libJit_zv_laf43.so", "fe9b99f1e9bce920c205af434a4f47682a11121712664160f3705bb2b2acd166", "check (read-only) lens_af_bypass_zv_v1: cpapp-b.bin 0xc44480 cave, 5 BL sites & guards"),
+    "laf16": ("libJit_zv_laf16.so", "7bc56340f557965c4698b6947d298a1adb4e7c89947861ad6efa0f10021e06ee", "apply lens_af_bypass_zv_v1 (3rd-party lens AF compatibility filter bypass; OFFLINE-EMULATED ONLY)"),
+    "laf17": ("libJit_zv_laf17.so", "0299aec718db9233e2294b154ba709d09db60a544b0eb389a4df5d4a6f648328", "put back lens_af_bypass_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-_LEVEL_BASES = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "awb": 8000}
+_LEVEL_BASES = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "awb": 8000, "laf": 8100}
 
 
 def _step_parts(step):
