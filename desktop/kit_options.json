@@ -226,6 +226,27 @@
     "--lim28-off"
    ],
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+  },
+  {
+   "name": "FX2-style AWB Priority Tuning (check, read-only)",
+   "args": [
+    "awb-check"
+   ],
+   "text": "Read-only check of awb_fx2_zv_v1 (cpapp-b.bin AWB priority sites and guards). OFFLINE-EMULATED ONLY."
+  },
+  {
+   "name": "FX2-style AWB Priority Tuning (apply)",
+   "args": [
+    "awb"
+   ],
+   "text": "Apply FX2-style AWB priority tuning (awb_fx2_zv_v1: White +97, Ambience -1; 0 B cave, 0 B BK4). OFFLINE-EMULATED ONLY."
+  },
+  {
+   "name": "Put back FX2-style AWB Priority Tuning",
+   "args": [
+    "awb-putback"
+   ],
+   "text": "Put FX2-style AWB priority tuning back to stock (awb17)."
   }
  ],
  "boxes": [

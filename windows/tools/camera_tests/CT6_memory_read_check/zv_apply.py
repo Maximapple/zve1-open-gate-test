@@ -121,11 +121,16 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         # FX2-style AWB Priority Tuning (awb_fx2_zv_v1; contrib/zv-e1/awb_fx2; OFFLINE-EMULATED ONLY)
+         "awb-check": ("awb43",), "awb": ("awb43", "awb16"), "awb-putback": ("awb17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
+AWB_STATES = ("awb-check", "awb", "awb-putback")
+CUSTOM_OWN_CHECK = ("d36", "awb43")
+READONLY_FORMS = ("dsqmenu-check", "awb-check")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -338,8 +343,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # features that bring their own read-only check skip the generic open-gate check (which does not know unrelated states)
+    return (("check",) if applying and not any(k in CUSTOM_OWN_CHECK for k in steps) else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -464,17 +469,17 @@ def main():
     state = a.what in APPLIES or a.what in APPLIES.values()          # an open-gate state or its put back (not the screen steps alone)
     if a.hevc and not state:
         raise SystemExit("--hevc goes with an open-gate apply or its put back (hevc25 / hevc25-putback are the HEVC step on its own). Nothing was sent.")
-    if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES:
+    if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES + AWB_STATES:
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
-    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES:
+    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES + AWB_STATES:
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if any_nr and a.what == "dsqmenu-check":
-        raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in READONLY_FORMS:
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -491,7 +496,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "awb")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -559,8 +564,11 @@ def main():
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    if a.what in AWB_STATES:
+        say("FX2-STYLE AWB PRIORITY TUNING (awb_fx2_zv_v1, contrib/zv-e1/awb_fx2, OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):")
+        say("  100% volatile cpapp-b.bin RAM-only (0 B cave, 0 B BK4/Backup writes): White +97 (0x61), Ambience -1 (0xff), Standard untouched.")
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES + AWB_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
@@ -574,7 +582,7 @@ def main():
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
         say("Step 1 refuses if a movie buffer is open (the camera was in movie mode since it was switched on): then pull the battery and start again.")
-    elif a.what in NR_STATES:
+    elif a.what in NR_STATES + AWB_STATES:
         say("Before you go on: shooting mode stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Press C2 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
@@ -627,7 +635,7 @@ def main():
         say("  shape (other movie formats look squeezed). Please report: the screen in each state, the focus frames in each, and anything C2 does that is not this.")
         if movie:
             say("  The closing session below saves a dump that reads the display tables: leave the preview at 3:2 for it.")
-    if applying and a.what not in NR_STATES:
+    if applying and a.what not in NR_STATES + AWB_STATES:
         if not movie:
             say(">>> BEFORE you unplug: switch to MOVIE mode (Still/Movie/S&Q button). Then unplug USB.")
             say("    If the live view is glitchy: start and stop a short recording, or run dump_info in movie mode.")

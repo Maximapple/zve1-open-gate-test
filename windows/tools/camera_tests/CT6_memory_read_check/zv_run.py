@@ -134,9 +134,23 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # FX2-style AWB Priority Tuning (awb_fx2_zv_v1; contrib/zv-e1/awb_fx2; OFFLINE-EMULATED ONLY): cpapp-b.bin 0x253dec..0x253df8 in-place (White +97 / Ambience -1), 0 B cave, 0 B BK4
+    "awb43": ("libJit_zv_awb43.so", "6c64e3f2b2aeb0c613ef3bea61176a1902dd922c4c76cf13d79406766eabe5db", "check (read-only) awb_fx2_zv_v1: cpapp-b.bin AWB priority sites & guards"),
+    "awb16": ("libJit_zv_awb16.so", "350fbafbaecc4a7df0ed543d0bb72c9002f201748615181975b50988c0c8efb2", "apply awb_fx2_zv_v1 (FX2-style AWB priority: White +97, Ambience -1; OFFLINE-EMULATED ONLY)"),
+    "awb17": ("libJit_zv_awb17.so", "ef08b16db81796c2d922a0962fe16c49bdaf5173c52531fbc779c6db79d19c60", "put back awb_fx2_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+_LEVEL_BASES = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "awb": 8000}
+
+
+def _step_parts(step):
+    m = re.fullmatch(r"([A-Za-z]+)(\d+)", step)
+    if not m:
+        raise KeyError(step)
+    return m.group(1), int(m.group(2))
+
+
+LEVELS.update({k: _LEVEL_BASES[_step_parts(k)[0]] + _step_parts(k)[1] for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
@@ -151,7 +165,8 @@ def write_result(data):
     outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    clvl = str(_step_parts(WHICH)[1])
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % clvl),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
@@ -455,7 +470,11 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E1: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zv/emu_zv_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        clvl = _step_parts(WHICH)[1]
+        if clvl in (18, 36, 43, 49):
+            text = "readcheck 1 level %d\neuid 0\n== level %d\n== level %d verdict: READY: canned check\n== done, bytes written before this line: 0\n" % (clvl, clvl, clvl)
+        else:
+            text = "readcheck 1 level %d\neuid 0\n== level %d\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (clvl, clvl)
         return text.encode(), "canned"
     try:
         import emu_zv
