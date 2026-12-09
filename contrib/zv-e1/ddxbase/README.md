@@ -14,11 +14,11 @@ In `cpapp-b.bin` (load base `0x108000`), `0x8c1ab6` loads the sensor defect-pixe
 
 Atomic two-step RAM-only patch in `cpapp-b.bin`:
 
-1. **`b15` (`ddxbase-check`)**: read-only verification of all 4 bracketing 16-byte guards, 39 cave words, and 1 commit word. Zero writes.
-2. **`a16` (Step 1 — cave)**: writes 39 Thumb-2 words (`156` bytes) into the dead-zero text tail at `0xc0ff40..0xc0ffdc`. Unreachable until Step 2 commits.
+1. **`b15` (`ddxbase-check`)**: read-only verification of all 4 bracketing 16-byte guards, 44 cave words, and 1 commit word. Zero writes.
+2. **`a16` (Step 1 — cave)**: writes 44 Thumb-2 words (`176` bytes) into the dead-zero text tail at `0xc0ff40..0xc0fff0` (leaving the 16-byte zero post-guard strictly `< 0xc10000`). Unreachable until Step 2 commits.
 3. **`b16` (Step 2 — commit)**: writes a single 4-byte aligned word at `0x8c1bb8` (`b.w 0xc0ff40`) inside `0x8c1ab6`.
    - Fires **only** when `drive_mode` is one of `0x08c0`, `0x28c0`, `0x0820`, `0x2820`, defect correction is active, the Backup entry is not already BASE (`attr_flags & 2 == 0`), and `runtime rect_h > 2408` mismatches the Backup entry's `rect_h`.
-   - Calls Sony's own `0x8c1d1e` for BASE (`0x8000`, preserving `flip_v`/`flip_h`, `hwid2 = 0x10`). If a valid BASE entry (`attr_flags & 2 != 0`) is found, passes it to `0x8c10b0`; otherwise falls back cleanly to the original descriptor.
+   - Calls Sony's own `0x8c1d1e` for BASE (`0x8000`, preserving `flip_v`/`flip_h`, `hwid2 = 0x10`). If a valid BASE entry (`attr_flags & 2 != 0`) is found, adjusts stack-local `rect.y_off += (2848 - rect_h) >> 1` (`0` for `3840x2560` `h=2848`, `+8` for `4224x2816` `h=2832` whose picture-record front crop starts at `y=36` instead of `y=28`) and passes the BASE descriptor to `0x8c10b0`; otherwise falls back cleanly to the original descriptor.
    - All stock movie and still modes take the fast pass-through untouched.
 4. **`b17` + `a17` (`ddxbase-putback`)**: restores the single commit word at `0x8c1bb8` **first** (`b17`), then zeroes the cave (`a17`). A cold boot (battery out for 10 seconds) also restores stock.
 
@@ -58,4 +58,4 @@ Both check -> apply -> putback (`b15`, `a16`, `b16`, `b17`, `a17`, `b15`) and li
 
 ### Not Yet Hardware-Tested
 - NTSC 24p (`0x08c0` / `0x28c0`) on an NTSC ZV-E1 body (emulated only; identical code path).
-- `4224x2816` open gate (`rect_h = 2832` matches the same `> 2408` trigger; emulated only).
+- `4224x2816` open gate (`rect_h = 2832`): **updated (`+8`-row `rect_y` offset fix, offline-emulated only)** after Issue #30 showed the initial `ddxbase` left hot pixels uncorrected at `4224x2816` because `ogh2816*` shifts `y_start` from `28 -> 36`. Needs hardware re-test at `4224x2816`.
