@@ -135,13 +135,13 @@ WRITE_STEPS = {
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
     # m43..m45: Clean 3:2 pillarboxed HDMI (1620x1080 / 3240x2160) & uncropped 3:2 anamorphic HDMI de-squeeze (hdmi32_zv_v1; offline-emulated only, not yet tested on physical hardware)
-    "m43": ("libJit_zv_m43.so", "e062d8db3468d41458400eed60c9156cc78ca18f096e4b702d0ca79101d1942d", "check (read-only) hdmi32_zv_v1: every guard and every site, no write (offline-emulated only, not yet tested on physical hardware)"),
-    "m44": ("libJit_zv_m44.so", "2cd1600223397d6e225f171ba03933d49535a53ab6982c711d9a8a67cda4331b", "apply hdmi32_zv_v1 (Clean 3:2 HDMI & uncropped 3:2 anamorphic HDMI de-squeeze; offline-emulated only, not yet tested on physical hardware)"),
-    "m45": ("libJit_zv_m45.so", "8b593b43d6c6bf87b8e1c7c9f606996695473a58a8a7f37a8bf2c0b593da16a3", "put back hdmi32_zv_v1 (offline-emulated only)"),
+    "m43": ("libJit_zv_m43.so", "04acf8162008a6339b280dacbe8efe006101bd8717b5a5c9be5ef77c725ed0fd", "check (read-only) hdmi32_zv_v1: every guard and every site, no write (offline-emulated only, not yet tested on physical hardware)"),
+    "m44": ("libJit_zv_m44.so", "9a6a4445a6cd61aa6459dd1ef8da1b6260d7800352a2e7da1861c5e2f3c3a847", "apply hdmi32_zv_v1 (Clean 3:2 HDMI & uncropped 3:2 anamorphic HDMI de-squeeze; offline-emulated only, not yet tested on physical hardware)"),
+    "m45": ("libJit_zv_m45.so", "cf1fa70618b05ca519fc65a5065555975d96d8d3384465c6f3453370778e0507", "put back hdmi32_zv_v1 (offline-emulated only)"),
     # m46..m48: HDMI Cinema OSD 3:2 (hdmi32_pro_zv_v1; offline-emulated only, not yet tested on physical hardware)
-    "m46": ("libJit_zv_m46.so", "4d4be50e5df740be48f71f839bce92d745c8d6fdbe3b5303719e9923553211f0", "check (read-only) hdmi32_pro_zv_v1: every guard and every site, no write (offline-emulated only, not yet tested on physical hardware)"),
-    "m47": ("libJit_zv_m47.so", "2797b241be47ac147b642c57d990f8a6181fb5b67107f5e495a7d1079532cbc7", "apply hdmi32_pro_zv_v1 (HDMI Info Display / Cinema OSD 3:2 rect preservation; offline-emulated only, not yet tested on physical hardware)"),
-    "m48": ("libJit_zv_m48.so", "66c316fa32c744788c457f30374b9fd273f721f773469e97eb0d74bb8568cd6c", "put back hdmi32_pro_zv_v1 (offline-emulated only)"),
+    "m46": ("libJit_zv_m46.so", "24f6759d6a8c190bb1aa2ff5bf3d218ee667bceeffc813cb546f9fc9a8d67067", "check (read-only) hdmi32_pro_zv_v1: every guard and every site, no write (offline-emulated only, not yet tested on physical hardware)"),
+    "m47": ("libJit_zv_m47.so", "9de12816c59b9e2a20e50359434a5fce2e24c09b5ec16acf72df26e41dc03ca2", "apply hdmi32_pro_zv_v1 (HDMI Info Display / Cinema OSD 3:2 rect preservation; offline-emulated only, not yet tested on physical hardware)"),
+    "m48": ("libJit_zv_m48.so", "1aa051f2024c68bf4c7e4a715c0b1ca0a78301e6fb1cd74441e74970139dcb9c", "put back hdmi32_pro_zv_v1 (offline-emulated only)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "m": 2600}[k[0]] + int(k[1:]) for k in WRITE_STEPS})

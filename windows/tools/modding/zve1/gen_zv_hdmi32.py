@@ -227,8 +227,28 @@ def build_hdmi32_zv_v1(img: bytes):
         ],
     )
     check_no_straddling_32bit(new_pict, 0x1F5ED0)
-    # Write 0x1f5ed8 (which opens entry 0x1f5eda) LAST within this block so targets exist first
-    pict_order = [0x1F5ED0, 0x1F5ED4, 0x1F5EDC, 0x1F5EE0, 0x1F5EE4, 0x1F5ED8]
+    # Two-phase safe ordering for 0x1f5ed0..0x1f5ee8 so every intermediate state k=0..8
+    # during apply AND putback decodes cleanly and yields exact stock or final rects:
+    #   - 0x1f5edc phase 1: lsrs r0, r1, #16; b #0x1f5f1a  (stock-equivalent fill tail)
+    #   - 0x1f5ed0 phase 1: bhs #0x1f5f2e; b #0x1f5edc     (routes w < r0 over 0x1f5ed4/0x1f5ed8 while they change)
+    phase1_edc = bytes.fromhex("080c") + encode_thumb_b(0x1F5EDE, 0x1F5F1A)
+    assert_disasm_full(phase1_edc, 0x1F5EDC, ["lsrs r0, r1, #0x10", "b #0x1f5f1a"])
+    check_no_straddling_32bit(phase1_edc, 0x1F5EDC)
+
+    phase1_ed0 = rd(0x1F5ED0, 2) + encode_thumb_b(0x1F5ED2, 0x1F5EDC)
+    assert_disasm_full(phase1_ed0, 0x1F5ED0, ["bhs #0x1f5f2e", "b #0x1f5edc"])
+    check_no_straddling_32bit(phase1_ed0, 0x1F5ED0)
+
+    pict_steps = [
+        (0x1F5EDC, stock_pict[0x0C:0x10], phase1_edc, "picture_ratio 3:2 phase-1 fill tail (lsrs r0,r1,#16; b #0x1f5f1a) @ 0x1f5edc"),
+        (0x1F5ED0, stock_pict[0x00:0x04], phase1_ed0, "picture_ratio 3:2 phase-1 overflow redirect (bhs #0x1f5f2e; b #0x1f5edc) @ 0x1f5ed0"),
+        (0x1F5ED4, stock_pict[0x04:0x08], new_pict[0x04:0x08], "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ed4 (4B aligned)"),
+        (0x1F5EE0, stock_pict[0x10:0x14], new_pict[0x10:0x14], "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ee0 (4B aligned)"),
+        (0x1F5EE4, stock_pict[0x14:0x18], new_pict[0x14:0x18], "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ee4 (4B aligned)"),
+        (0x1F5ED0, phase1_ed0, new_pict[0x00:0x04], "picture_ratio 3:2 phase-2 final word @ 0x1f5ed0"),
+        (0x1F5ED8, stock_pict[0x08:0x0C], new_pict[0x08:0x0C], "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ed8 (sentinel + 3:2 trampoline)"),
+        (0x1F5EDC, phase1_edc, new_pict[0x0C:0x10], "picture_ratio 3:2 phase-2 activation (bne #0x1f5ed2; cmp r3,#0) @ 0x1f5edc"),
+    ]
 
     # 2. hdmi_desqueeze_ratio (0x1f6250):
     #    2.0x (code 2): 0x1f6270..0x1f6278
@@ -272,13 +292,12 @@ def build_hdmi32_zv_v1(img: bytes):
     assert_disasm_full(new_c2, 0x6BC3C8, ["cmp r0, #3", "bne #0x6bc494"])
 
     sites = []
-    for a in pict_order:
-        off = a - 0x1F5ED0
+    for a, old_b, new_b, note in pict_steps:
         sites.append({
             "ram_address": hex(a),
-            "old": stock_pict[off : off + 4].hex(),
-            "new": new_pict[off : off + 4].hex(),
-            "note": f"picture_ratio 3:2 HDMI pillarbox word @ {a:#x} (4B aligned, 0x1f5ed8 last)",
+            "old": old_b.hex(),
+            "new": new_b.hex(),
+            "note": note,
         })
     for base, stock_b, new_b, label in (
         (0x1F6270, stock_hd20, new_hd20, "hdmi_desqueeze_ratio 2.0x 3/8 -> 1/3 (3:1 whole 3:2 frame)"),
@@ -339,7 +358,8 @@ def build_hdmi32_zv_v1(img: bytes):
         ],
         "summary": {
             "sites": len(sites),
-            "bytes": len(sites) * 4,
+            "unique_sites": len({s["ram_address"] for s in sites}),
+            "bytes": len({s["ram_address"] for s in sites}) * 4,
             "guards": len(guards),
             "all_words_4byte_aligned": True,
             "zero_torn_thumb2_halfwords": True,
@@ -569,15 +589,26 @@ def validate_design(design: dict, img: bytes):
     name = design["design"]
     sites = design["sites"]
     guards = design["guards"]
-    seen = set()
+    cur_val = {}
+    vals_seen = {}
     for s in sites:
         a = int(s["ram_address"], 16)
         old, new = bytes.fromhex(s["old"]), bytes.fromhex(s["new"])
         assert a % 4 == 0, f"{name}: unaligned site {a:#x}"
         assert len(old) == len(new) == 4 and old != new, f"{name}: bad site len/val at {a:#x}"
-        assert img[a - CP_BASE : a - CP_BASE + 4] == old, f"{name}: cpapp mismatch at {a:#x}"
-        assert a not in seen, f"{name}: duplicate site {a:#x}"
-        seen.add(a)
+        if a not in cur_val:
+            assert img[a - CP_BASE : a - CP_BASE + 4] == old, f"{name}: cpapp mismatch at {a:#x}"
+            cur_val[a] = new
+            vals_seen[a] = {old, new}
+        else:
+            assert design.get("ordered"), f"{name}: duplicate site {a:#x} requires ordered=True"
+            assert old == cur_val[a], f"{name}: broken chain at {a:#x}: {old.hex()} != {cur_val[a].hex()}"
+            assert new not in vals_seen[a], f"{name}: repeated state in chain at {a:#x}: {new.hex()}"
+            cur_val[a] = new
+            vals_seen[a].add(new)
+    for a, target in cur_val.items():
+        assert target != img[a - CP_BASE : a - CP_BASE + 4], f"{name}: net no-op chain at {a:#x}"
+    seen = set(cur_val.keys())
     for g in guards:
         a = int(g["ram_address"], 16)
         b = bytes.fromhex(g["bytes"])
@@ -590,8 +621,12 @@ def validate_design(design: dict, img: bytes):
 def check_sibling_overlaps(designs_list):
     ours = []
     for d in designs_list:
+        seen_sites = set()
         for s in d["sites"]:
-            ours.append((int(s["ram_address"], 16), 4, d["design"], "site"))
+            sa = int(s["ram_address"], 16)
+            if sa not in seen_sites:
+                seen_sites.add(sa)
+                ours.append((sa, 4, d["design"], "site"))
         for g in d["guards"]:
             ours.append((int(g["ram_address"], 16), len(bytes.fromhex(g["bytes"])), d["design"], "guard"))
 
