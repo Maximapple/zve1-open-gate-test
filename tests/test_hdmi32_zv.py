@@ -12,6 +12,7 @@ import sys
 import unittest
 from pathlib import Path
 
+from capstone import CS_ARCH_ARM, CS_MODE_THUMB, Cs
 from unicorn import (
     UC_ARCH_ARM,
     UC_ARCH_ARM64,
@@ -246,9 +247,12 @@ def make_ram_from_designs(cpapp: Path = None) -> bytearray:
     else:
         for fname in ("hdmi32_zv_v1.json", "hdmi32_pro_zv_v1.json"):
             d = json.loads((DESIGNS / fname).read_text(encoding="utf8"))
+            seen = set()
             for s in d["sites"]:
                 a = int(s["ram_address"], 16)
-                ram[a - CP_RAM_BASE : a - CP_RAM_BASE + 4] = bytes.fromhex(s["old"])
+                if a not in seen:
+                    seen.add(a)
+                    ram[a - CP_RAM_BASE : a - CP_RAM_BASE + 4] = bytes.fromhex(s["old"])
             for g in d["guards"]:
                 a = int(g["ram_address"], 16)
                 b = bytes.fromhex(g["bytes"])
@@ -302,15 +306,27 @@ class Hdmi32StaticAndLifecycleTests(unittest.TestCase):
             self.assertIn(f'#define WORDS_DESIGN "{d["design"]}"', hdr)
             self.assertIn("#define WORDS_ORDERED 1", hdr)
             sites = d["sites"]
-            seen = set()
+            cur_val = {}
+            vals_seen = {}
             for s in sites:
                 a = int(s["ram_address"], 16)
+                old_b = bytes.fromhex(s["old"])
+                new_b = bytes.fromhex(s["new"])
                 self.assertEqual(a % 4, 0, f"{fname} unaligned {a:#x}")
-                self.assertEqual(len(bytes.fromhex(s["old"])), 4)
-                self.assertEqual(len(bytes.fromhex(s["new"])), 4)
-                self.assertNotIn(a, seen)
-                seen.add(a)
-                ours.append((a, 4, d["design"], "site"))
+                self.assertEqual(len(old_b), 4)
+                self.assertEqual(len(new_b), 4)
+                self.assertNotEqual(old_b, new_b)
+                if a not in cur_val:
+                    cur_val[a] = new_b
+                    vals_seen[a] = {old_b, new_b}
+                    ours.append((a, 4, d["design"], "site"))
+                else:
+                    self.assertTrue(d.get("ordered"), f"{fname}: duplicate {a:#x} requires ordered=True")
+                    self.assertEqual(old_b, cur_val[a], f"{fname}: broken chain at {a:#x}")
+                    self.assertNotIn(new_b, vals_seen[a], f"{fname}: cycle in chain at {a:#x}")
+                    cur_val[a] = new_b
+                    vals_seen[a].add(new_b)
+            seen = set(cur_val.keys())
             for g in d["guards"]:
                 a = int(g["ram_address"], 16)
                 n = len(bytes.fromhex(g["bytes"]))
@@ -437,11 +453,11 @@ class Hdmi32ElfEmulationTests(unittest.TestCase):
         self.assertEqual(st["mmap_rw"], 0)
         self.assertEqual(ram, stock)
 
-        # m44 apply -> DONE, 16 writes
+        # m44 apply -> DONE, 18 writes (16 unique sites, 2 two-phase words at 0x1f5edc & 0x1f5ed0)
         rep, st = run_elf_on_ram(self.elves["m44"], ram)
         self.assertTrue(rep.startswith("readcheck 1 level 44\n"), rep)
         self.assertIn("DONE: every site holds the target bytes (apply)", rep)
-        self.assertEqual(len(st["dma_writes"]), 16)
+        self.assertEqual(len(st["dma_writes"]), 18)
 
         # m43 check after apply -> APPLIED, 0 DMA writes
         rep, st = run_elf_on_ram(self.elves["m43"], ram)
@@ -459,6 +475,7 @@ class Hdmi32ElfEmulationTests(unittest.TestCase):
         rep, st = run_elf_on_ram(self.elves["m45"], ram)
         self.assertTrue(rep.startswith("readcheck 1 level 45\n"), rep)
         self.assertIn("DONE: every site holds the target bytes (put back)", rep)
+        self.assertEqual(len(st["dma_writes"]), 18)
         self.assertEqual(ram, stock)
 
         # Guard refusal (0 writes)
@@ -473,8 +490,8 @@ class Hdmi32ElfEmulationTests(unittest.TestCase):
             self.assertEqual(st["dma_writes"], [])
             self.assertEqual(bytes(bad), before)
 
-        # Mid-apply & mid-putback rollback -> bit-exact
-        for wnum in (1, 6, 16):
+        # Mid-apply & mid-putback rollback -> bit-exact (including phase-1 / phase-2 boundaries)
+        for wnum in (1, 2, 6, 8, 9, 18):
             r_app = bytearray(stock)
             rep, _ = run_elf_on_ram(self.elves["m44"], r_app, fail_on_write_num=wnum)
             self.assertIn("NOT DONE: a step failed", rep)
@@ -484,6 +501,81 @@ class Hdmi32ElfEmulationTests(unittest.TestCase):
             rep, _ = run_elf_on_ram(self.elves["m45"], r_pb, fail_on_write_num=wnum)
             self.assertIn("NOT DONE: a step failed", rep)
             self.assertEqual(bytes(r_pb), after_apply)
+
+    def test_m43_m44_m45_two_phase_partly_resume_and_rollback(self):
+        stock = make_ram_from_designs(self.cpapp)
+        d1 = json.loads((DESIGNS / "hdmi32_zv_v1.json").read_text(encoding="utf8"))
+        sites = d1["sites"]
+        after_apply = bytearray(stock)
+        apply_design_to_ram(after_apply, "hdmi32_zv_v1")
+
+        # Every partial prefix state k=1..17:
+        #   - m43 reports PARTLY APPLIED (and PARTLY for phase-1 sites) with 0 writes
+        #   - m44 resumes from k and finishes in (18 - k) writes -> exact after_apply
+        #   - m45 resumes putback from k and finishes in k writes -> exact stock
+        for k in range(1, len(sites)):
+            partial = bytearray(stock)
+            for s in sites[:k]:
+                a = int(s["ram_address"], 16)
+                partial[a - CP_RAM_BASE : a - CP_RAM_BASE + 4] = bytes.fromhex(s["new"])
+            pre_bytes = bytes(partial)
+
+            rep_chk, st_chk = run_elf_on_ram(self.elves["m43"], partial)
+            self.assertIn("== level 43 verdict: PARTLY APPLIED:", rep_chk, f"k={k}: {rep_chk}")
+            if k < 8:
+                self.assertIn(": PARTLY\n", rep_chk, f"k={k}: expected PARTLY site")
+            self.assertEqual(st_chk["dma_writes"], [])
+            self.assertEqual(st_chk["mmap_rw"], 0)
+            self.assertEqual(bytes(partial), pre_bytes)
+
+            r_res = bytearray(pre_bytes)
+            rep_app, st_app = run_elf_on_ram(self.elves["m44"], r_res)
+            self.assertIn("DONE: every site holds the target bytes (apply)", rep_app, f"k={k}: {rep_app}")
+            self.assertEqual(len(st_app["dma_writes"]), len(sites) - k)
+            self.assertEqual(bytes(r_res), bytes(after_apply))
+
+            r_pb = bytearray(pre_bytes)
+            rep_pb, st_pb = run_elf_on_ram(self.elves["m45"], r_pb)
+            self.assertIn("DONE: every site holds the target bytes (put back)", rep_pb, f"k={k}: {rep_pb}")
+            self.assertEqual(len(st_pb["dma_writes"]), k)
+            self.assertEqual(bytes(r_pb), bytes(stock))
+
+        # Failure during resumed apply / resumed putback rolls back strictly to pre-run partial state
+        partial_k2 = bytearray(stock)
+        for s in sites[:2]:
+            a = int(s["ram_address"], 16)
+            partial_k2[a - CP_RAM_BASE : a - CP_RAM_BASE + 4] = bytes.fromhex(s["new"])
+        pre_k2 = bytes(partial_k2)
+        for wnum in (1, 4, 6):
+            r_fail = bytearray(pre_k2)
+            rep, _ = run_elf_on_ram(self.elves["m44"], r_fail, fail_on_write_num=wnum)
+            self.assertIn("NOT DONE: a step failed", rep)
+            self.assertEqual(bytes(r_fail), pre_k2)
+
+        partial_k10 = bytearray(stock)
+        for s in sites[:10]:
+            a = int(s["ram_address"], 16)
+            partial_k10[a - CP_RAM_BASE : a - CP_RAM_BASE + 4] = bytes.fromhex(s["new"])
+        pre_k10 = bytes(partial_k10)
+        for wnum in (1, 5, 10):
+            r_fail = bytearray(pre_k10)
+            rep, _ = run_elf_on_ram(self.elves["m45"], r_fail, fail_on_write_num=wnum)
+            self.assertIn("NOT DONE: a step failed", rep)
+            self.assertEqual(bytes(r_fail), pre_k10)
+
+        # Unrecognized bytes at a two-phase site -> m43 NOT READY, m44 & m45 refuse with 0 writes
+        corrupt = bytearray(stock)
+        corrupt[0x1F5EDC - CP_RAM_BASE : 0x1F5EDC - CP_RAM_BASE + 4] = bytes.fromhex("deadbeef")
+        pre_corrupt = bytes(corrupt)
+        rep_c, st_c = run_elf_on_ram(self.elves["m43"], corrupt)
+        self.assertIn("== level 43 verdict: NOT READY:", rep_c)
+        self.assertEqual(st_c["dma_writes"], [])
+        for step in ("m44", "m45"):
+            r_c = bytearray(pre_corrupt)
+            rep_w, st_w = run_elf_on_ram(self.elves[step], r_c)
+            self.assertIn("nothing is written", rep_w)
+            self.assertEqual(st_w["dma_writes"], [])
+            self.assertEqual(bytes(r_c), pre_corrupt)
 
     def test_m46_m47_m48_ordered_cave_and_hooks_lifecycle(self):
         stock = make_ram_from_designs(self.cpapp)
@@ -790,6 +882,233 @@ class Hdmi32Thumb2EmulationTests(unittest.TestCase):
         self.assertEqual(run_c17_hook(patched_ram, 2, (0, 135, 1920, 810), aspect=2), (354, 135, 1212, 810))
         self.assertEqual(run_c17_hook(patched_ram, 1, (0, 0, 720, 480), aspect=2), (0, 0, 720, 480))
         self.assertEqual(run_c17_hook(patched_ram, 2, (0, 0, 1920, 1080), aspect=0), (0, 0, 1920, 1080))
+
+    def test_intermediate_states_cfg_and_thumb2_unicorn(self):
+        """Verify EVERY intermediate state k=0..N of m44 apply, m45 putback, and m47/m48 pro."""
+        if self.cpapp is None:
+            self.skipTest("cpapp-b.bin not present on host")
+
+        d1 = json.loads((DESIGNS / "hdmi32_zv_v1.json").read_text(encoding="utf8"))
+        d2 = json.loads((DESIGNS / "hdmi32_pro_zv_v1.json").read_text(encoding="utf8"))
+        site_addrs_d1 = {int(s["ram_address"], 16) for s in d1["sites"]}
+        md = Cs(CS_ARCH_ARM, CS_MODE_THUMB)
+
+        def walk_cfg(ram: bytearray, entry: int, lo: int, hi: int, tbb_tables: dict):
+            work = [entry]
+            seen = {}
+            data_bytes = set()
+            while work:
+                addr = work.pop()
+                if addr in seen:
+                    continue
+                self.assertTrue(lo <= addr < hi, f"branch out of [{lo:#x}, {hi:#x}): {addr:#x}")
+                chunk = bytes(ram[addr - CP_RAM_BASE : addr - CP_RAM_BASE + 4])
+                insns = list(md.disasm(chunk, addr))
+                self.assertTrue(insns and insns[0].address == addr, f"decode error at {addr:#x}: {chunk.hex()}")
+                ins = insns[0]
+                self.assertNotIn(ins.mnemonic, ("udf",), f"UDF at {addr:#x}")
+                # No instruction may straddle a 4-byte patched word boundary
+                for sa in site_addrs_d1:
+                    if addr < sa + 4 and sa < addr + ins.size:
+                        self.assertTrue(
+                            sa <= addr and addr + ins.size <= sa + 4,
+                            f"straddling insn {ins.mnemonic} {ins.op_str} ({ins.size}B) at {addr:#x} vs word {sa:#x}",
+                        )
+                # No STR/STRH/STRB writing pc, and no unexpected pc write outside pop/bx
+                if ins.mnemonic.startswith("str"):
+                    dst_reg = ins.op_str.split(",")[0].strip()
+                    self.assertNotEqual(dst_reg, "pc", f"STR pc at {addr:#x}")
+                seen[addr] = ins.size
+
+                if ins.mnemonic in ("tbb", "tbh"):
+                    self.assertIn(addr, tbb_tables, f"unguarded {ins.mnemonic} at {addr:#x}")
+                    tbl_start, tbl_cnt, guard_addr = tbb_tables[addr]
+                    self.assertIn(guard_addr, seen, f"tbb at {addr:#x} reached without guard {guard_addr:#x}")
+                    for sa in site_addrs_d1:
+                        self.assertFalse(
+                            tbl_start < sa + 4 and sa < tbl_start + tbl_cnt,
+                            f"tbb table {tbl_start:#x}+{tbl_cnt} overlaps site {sa:#x}",
+                        )
+                    for b_off in range(tbl_cnt):
+                        data_bytes.add(tbl_start + b_off)
+                        val = ram[tbl_start + b_off - CP_RAM_BASE]
+                        work.append(addr + 4 + 2 * val)
+                elif ins.mnemonic.startswith("bl"):
+                    work.append(addr + ins.size)
+                elif ins.mnemonic in ("b", "b.w"):
+                    work.append(int(ins.op_str.split("#")[-1], 16))
+                elif ins.mnemonic.startswith(("b", "cb")):
+                    work.append(int(ins.op_str.split("#")[-1], 16))
+                    work.append(addr + ins.size)
+                elif (ins.mnemonic == "pop" and "pc" in ins.op_str) or (ins.mnemonic == "bx" and ins.op_str == "lr"):
+                    pass
+                else:
+                    work.append(addr + ins.size)
+
+            # Ensure no two reached instructions overlap and none overlap tbb data bytes
+            sorted_insns = sorted(seen.items())
+            for idx, (a1, sz1) in enumerate(sorted_insns):
+                for b in range(a1, a1 + sz1):
+                    self.assertNotIn(b, data_bytes, f"insn at {a1:#x} overlaps tbb table")
+                if idx + 1 < len(sorted_insns):
+                    a2, _ = sorted_insns[idx + 1]
+                    self.assertLessEqual(a1 + sz1, a2, f"overlapping insns at {a1:#x}+{sz1} vs {a2:#x}")
+
+        def sim_picture_ratio(ram, w, h, panel_type, aspect_idx, fit, flags=0):
+            mu, STACK, _, STOP = make_thumb_uc(ram)
+            out_rect = STACK + 0x2000
+            mu.mem_write(out_rect, b"\xaa" * 8)
+            sp = STACK + 0x10000
+            mu.mem_write(sp, struct.pack("<3I", fit, flags, out_rect))
+            mu.reg_write(UC_ARM_REG_SP, sp)
+            mu.reg_write(UC_ARM_REG_R0, 0)
+            mu.reg_write(UC_ARM_REG_R1, (h << 16) | w)
+            mu.reg_write(UC_ARM_REG_R2, panel_type)
+            mu.reg_write(UC_ARM_REG_R3, aspect_idx)
+            mu.reg_write(UC_ARM_REG_LR, STOP | 1)
+            mu.emu_start(0x1F5E5C | 1, STOP, count=20000)
+            return struct.unpack("<4H", mu.mem_read(out_rect, 8))
+
+        def sim_hdmi_dsq(ram, w, h, dsq_code):
+            mu, STACK, _, STOP = make_thumb_uc(ram)
+            obj = STACK + 0x3000
+            vt = obj + 0x200
+            mu.mem_write(obj, struct.pack("<I", vt))
+            dsq_ptr = obj + 0x1800
+            mu.mem_write(dsq_ptr, struct.pack("<B", dsq_code))
+            for idx, val in enumerate((dsq_ptr, 2, 0, 7)):
+                sa = obj + 0x1000 + idx * 0x20
+                mu.mem_write(sa, struct.pack("<HH", 0x4770, 0xBF00))
+                mu.hook_add(UC_HOOK_CODE, (lambda v: lambda u, *_: u.reg_write(UC_ARM_REG_R0, v))(val), begin=sa, end=sa + 1)
+                mu.mem_write(vt + (0x778, 0x468, 0x6A8, 0x4A8)[idx], struct.pack("<I", sa | 1))
+            out_rect = STACK + 0x2000
+            mu.mem_write(out_rect, struct.pack("<4H", 0, 0, w, h))
+            sp = STACK + 0x10000
+            mu.mem_write(sp, struct.pack("<I", obj))
+            mu.reg_write(UC_ARM_REG_SP, sp)
+            mu.reg_write(UC_ARM_REG_R0, 0)
+            mu.reg_write(UC_ARM_REG_R1, (h << 16) | w)
+            mu.reg_write(UC_ARM_REG_R2, (h << 16) | w)
+            mu.reg_write(UC_ARM_REG_R3, out_rect)
+            mu.reg_write(UC_ARM_REG_LR, STOP | 1)
+            mu.emu_start(0x1F6250 | 1, STOP, count=20000)
+            return struct.unpack("<4H", mu.mem_read(out_rect, 8))
+
+        def sim_auto_dsq(ram, w, h, dsq_code, aspect=2):
+            mu, STACK, _, STOP = make_thumb_uc(ram)
+            obj = STACK + 0x3000
+            vt = obj + 0x200
+            mu.mem_write(obj, struct.pack("<I", vt))
+            dsq_ptr = obj + 0x1800
+            mu.mem_write(dsq_ptr, struct.pack("<B", dsq_code))
+            for idx, val in enumerate((dsq_ptr, 0)):
+                sa = obj + 0x1000 + idx * 0x20
+                mu.mem_write(sa, struct.pack("<HH", 0x4770, 0xBF00))
+                mu.hook_add(UC_HOOK_CODE, (lambda v: lambda u, *_: u.reg_write(UC_ARM_REG_R0, v))(val), begin=sa, end=sa + 1)
+                mu.mem_write(vt + (0x778, 0x6A8)[idx], struct.pack("<I", sa | 1))
+            out_rect = STACK + 0x2000
+            sp = STACK + 0x10000
+            mu.mem_write(sp, struct.pack("<5I", 0, 0, out_rect, obj, 0))
+            mu.reg_write(UC_ARM_REG_SP, sp)
+            mu.reg_write(UC_ARM_REG_R0, 0)
+            mu.reg_write(UC_ARM_REG_R1, (h << 16) | w)
+            mu.reg_write(UC_ARM_REG_R2, 2)
+            mu.reg_write(UC_ARM_REG_R3, aspect)
+            mu.reg_write(UC_ARM_REG_LR, STOP | 1)
+            mu.emu_start(0x6BA80A | 1, STOP, count=20000)
+            return struct.unpack("<4H", mu.mem_read(out_rect, 8))
+
+        stock = make_ram_from_designs(self.cpapp)
+        final = bytearray(stock)
+        apply_design_to_ram(final, "hdmi32_zv_v1")
+
+        # Precompute stock vs final expected rects across all picture_ratio fit/aspect/panel/overflow cases
+        pict_cases = [
+            (1920, 1080, 2, 2, 0, 0),
+            (3840, 2160, 2, 2, 0, 0),
+            (720, 480, 1, 2, 0, 0),
+            (720, 480, 1, 2, 3, 0),
+            (720, 480, 2, 2, 2, 0),     # w < r0 overflow (would corrupt rect.x or rect.h without 0x1f5ed0 phase-1)
+            (1920, 1080, 2, 2, 2, 1),   # 2.35:1 w < r0 overflow
+            (1920, 1080, 2, 4, 0, 0),   # tbb case 4
+            (1920, 1080, 2, 9, 0, 0),   # cmp r3, #5 bhi
+            (1920, 1080, 2, 2, 2, 0),   # fit=2, 16:9
+            (1920, 1080, 2, 1, 2, 0),   # fit=2, 3:2
+            (1920, 1080, 2, 3, 2, 0),   # fit=2, 1:1
+            (1920, 1080, 2, 5, 2, 0),   # fit=2, case 5
+            (1920, 1080, 2, 2, 3, 0),   # letterbox
+        ]
+        pict_expect = {args: (sim_picture_ratio(stock, *args), sim_picture_ratio(final, *args)) for args in pict_cases}
+
+        # Verify ALL intermediate states k = 0..N of apply (m44) AND putback (m45)
+        sites = d1["sites"]
+        states = [("apply", 0, bytearray(stock))]
+        cur = bytearray(stock)
+        for k, s in enumerate(sites, 1):
+            a = int(s["ram_address"], 16)
+            cur[a - CP_RAM_BASE : a - CP_RAM_BASE + 4] = bytes.fromhex(s["new"])
+            states.append(("apply", k, bytearray(cur)))
+        for k, s in enumerate(reversed(sites), 1):
+            a = int(s["ram_address"], 16)
+            cur[a - CP_RAM_BASE : a - CP_RAM_BASE + 4] = bytes.fromhex(s["old"])
+            states.append(("putback", k, bytearray(cur)))
+        self.assertEqual(cur, stock)
+
+        for mode, k, ram in states:
+            walk_cfg(ram, 0x1F5E5C, 0x1F5E5C, 0x1F5F60, {0x1F5E6E: (0x1F5E72, 6, 0x1F5E64)})
+            walk_cfg(ram, 0x1F6250, 0x1F6250, 0x1F6320, {0x1F628A: (0x1F628E, 7, 0x1F6282)})
+            walk_cfg(ram, 0x6BA80A, 0x6BA80A, 0x6BA8E0, {})
+            walk_cfg(ram, 0x6BC35E, 0x6BC35E, 0x6BC4A0, {})
+
+            for args, (exp_stock, exp_final) in pict_expect.items():
+                got = sim_picture_ratio(ram, *args)
+                self.assertIn(got, (exp_stock, exp_final), f"{mode} k={k} args={args}: got={got}")
+                if (mode == "apply" and k == len(sites)) or (mode == "putback" and k == 0):
+                    self.assertEqual(got, exp_final)
+                elif (mode == "apply" and k < 8) or (mode == "putback" and k > len(sites) - 8):
+                    self.assertEqual(got, exp_stock)
+
+            for w, h in ((1920, 1080), (3840, 2160)):
+                for code in (1, 2):
+                    for fn in (sim_hdmi_dsq, sim_auto_dsq):
+                        x, y, rw, rh = fn(ram, w, h, code)
+                        self.assertEqual(x, 0, f"{mode} k={k}")
+                        self.assertEqual(rw, w, f"{mode} k={k}")
+                        self.assertTrue(0 <= y < h and 0 < rh <= h and y + rh <= h, f"{mode} k={k}: {(x, y, rw, rh)}")
+
+        # Also verify hdmi32_pro_zv_v1 cave-first / hook-last across all k=0..48 (apply + putback)
+        def sim_pro_osd(ram, drive_mode):
+            mu, STACK, _, STOP = make_thumb_uc(ram)
+            mu.mem_write(DRIVE_MODE_ADDR, struct.pack("<H", drive_mode))
+            mu.hook_add(UC_HOOK_CODE, lambda u, *_: (u.reg_write(UC_ARM_REG_R0, 2), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR))), begin=0x6CF0F0, end=0x6CF0F1)
+            mu.hook_add(UC_HOOK_CODE, lambda u, *_: (u.reg_write(UC_ARM_REG_R0, 1), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR))), begin=0x6BA7A2, end=0x6BA7A3)
+            for stop_a in (0x1F612C, 0x1F6106, 0x1F6088):
+                mu.hook_add(UC_HOOK_CODE, lambda u, *_: u.reg_write(UC_ARM_REG_PC, STOP), begin=stop_a, end=stop_a + 1)
+            sp = STACK + 0x10000
+            mu.mem_write(sp + 0x34, struct.pack("<HH", 1920, 1080))
+            mu.mem_write(sp + 0x40, struct.pack("<H", 0))
+            mu.mem_write(sp + 0x48, struct.pack("<4H", 0, 135, 1920, 810))
+            mu.reg_write(UC_ARM_REG_SP, sp)
+            mu.reg_write(UC_ARM_REG_R9, 4)
+            mu.reg_write(UC_ARM_REG_R10, STACK + 0x3000)
+            mu.emu_start(0x1F606E | 1, STOP, count=20000)
+            return struct.unpack("<4H", mu.mem_read(sp + 0x48, 8))
+
+        pro_cur = bytearray(stock)
+        pro_sites = d2["sites"]
+        pro_states = [("apply", 0, bytearray(pro_cur))]
+        for k, s in enumerate(pro_sites, 1):
+            a = int(s["ram_address"], 16)
+            pro_cur[a - CP_RAM_BASE : a - CP_RAM_BASE + 4] = bytes.fromhex(s["new"])
+            pro_states.append(("apply", k, bytearray(pro_cur)))
+        for k, s in enumerate(reversed(pro_sites), 1):
+            a = int(s["ram_address"], 16)
+            pro_cur[a - CP_RAM_BASE : a - CP_RAM_BASE + 4] = bytes.fromhex(s["old"])
+            pro_states.append(("putback", k, bytearray(pro_cur)))
+        self.assertEqual(pro_cur, stock)
+        for mode, k, ram in pro_states:
+            self.assertIn(sim_pro_osd(ram, 0x8C0), ((0, 135, 1920, 810), (354, 135, 1212, 810)), f"pro {mode} k={k}")
+            self.assertEqual(sim_pro_osd(ram, 0x100), (0, 135, 1920, 810), f"pro {mode} k={k}")
 
 
 if __name__ == "__main__":

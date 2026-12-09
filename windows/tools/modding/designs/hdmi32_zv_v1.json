@@ -24,7 +24,8 @@
   "hdmi32_pro_zv_v1"
  ],
  "summary": {
-  "sites": 16,
+  "sites": 18,
+  "unique_sites": 16,
   "bytes": 64,
   "guards": 12,
   "all_words_4byte_aligned": true,
@@ -32,40 +33,52 @@
  },
  "sites": [
   {
+   "ram_address": "0x1f5edc",
+   "old": "acf80000",
+   "new": "080c1ce0",
+   "note": "picture_ratio 3:2 phase-1 fill tail (lsrs r0,r1,#16; b #0x1f5f1a) @ 0x1f5edc"
+  },
+  {
    "ram_address": "0x1f5ed0",
    "old": "2dd20020",
-   "new": "2dd2080c",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ed0 (4B aligned, 0x1f5ed8 last)"
+   "new": "2dd203e0",
+   "note": "picture_ratio 3:2 phase-1 overflow redirect (bhs #0x1f5f2e; b #0x1f5edc) @ 0x1f5ed0"
   },
   {
    "ram_address": "0x1f5ed4",
    "old": "acf80410",
    "new": "21e00320",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ed4 (4B aligned, 0x1f5ed8 last)"
-  },
-  {
-   "ram_address": "0x1f5edc",
-   "old": "acf80000",
-   "new": "f9d1002b",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5edc (4B aligned, 0x1f5ed8 last)"
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ed4 (4B aligned)"
   },
   {
    "ram_address": "0x1f5ee0",
    "old": "acf80200",
    "new": "4ff0020e",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ee0 (4B aligned, 0x1f5ed8 last)"
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ee0 (4B aligned)"
   },
   {
    "ram_address": "0x1f5ee4",
    "old": "080c1de0",
    "new": "f7d0f4e7",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ee4 (4B aligned, 0x1f5ed8 last)"
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ee4 (4B aligned)"
+  },
+  {
+   "ram_address": "0x1f5ed0",
+   "old": "2dd203e0",
+   "new": "2dd2080c",
+   "note": "picture_ratio 3:2 phase-2 final word @ 0x1f5ed0"
   },
   {
    "ram_address": "0x1f5ed8",
    "old": "2de00020",
    "new": "ece7022a",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ed8 (4B aligned, 0x1f5ed8 last)"
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1f5ed8 (sentinel + 3:2 trampoline)"
+  },
+  {
+   "ram_address": "0x1f5edc",
+   "old": "080c1ce0",
+   "new": "f9d1002b",
+   "note": "picture_ratio 3:2 phase-2 activation (bne #0x1f5ed2; cmp r3,#0) @ 0x1f5edc"
   },
   {
    "ram_address": "0x1f6270",
