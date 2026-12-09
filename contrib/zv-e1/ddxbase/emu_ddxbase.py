@@ -103,8 +103,9 @@ _start:
     mov.w   r0, #0x8000
     str     r0, [sp, #0x20]
     ldrb    r0, [r6, #4]
-    and     r0, r0, #0x60
-    orr     r0, r0, #0x10
+    movs    r1, #0x60
+    ands    r0, r1
+    adds    r0, #0x10
     strb    r0, [sp, #0x24]
 
     mov     r0, sp
@@ -115,9 +116,20 @@ _p_bl_lookup:
     nop.w
 
     ldrb    ip, [sp, #0x14]
+    tst     ip, #2
+    beq     .Lrestore
+    ldrh    r0, [r5, #0]
+    movw    r1, #0x0b20
+    subs    r1, r1, r0
+    ble     .Lbase_ok
+    ldr     r0, [r5, #4]
+    add     r0, r0, r1, lsr #1
+    str     r0, [r5, #4]
+.Lbase_ok:
+    movs    r0, #1
+.Lrestore:
     add     lr, sp, #0x28
     ldm     lr, {r0, r1, r2, r3}
-    tst     ip, #2
     it      ne
     movne   r2, sp
 .global _p_bl_load_base
@@ -352,12 +364,15 @@ def run_end_to_end(cp_bytes, patched, mode, rect_h, split_ch,
     mu.mem_write(SP + 0x3C, struct.pack("<9I", *saved))
 
     # Build runtime rect_info: [h:u16, w:u16, y:s32, x:s32]
+    # Note: 4224x2816 (ogh2816*, h=2832) crops +8 rows top/bottom in picture records (y_start=36 vs 28),
+    # whereas 0x8c1be4 still supplies rect_y=0; the cave adds (2848 - rect_h) >> 1 (+8) when redirecting to BASE.
     rect_x = 0 if split_ch == 1 else 1672
     rect_w = 2408 if split_ch == 1 else 2592
     if mode == 0xE011:
-        rect_x, rect_w, rect_y = 0, 2152, 0
+        rect_x, rect_w, rect_y, slice_y = 0, 2152, 0, 0
     else:
         rect_y = 220 if rect_h == 2408 else 0
+        slice_y = 8 if rect_h == 2832 else rect_y
     mu.mem_write(RECT, struct.pack("<HHii", rect_h, rect_w, rect_y, rect_x))
     mu.mem_write(IMG5, struct.pack("<IB", mode, split_ch | flip_bits))
 
@@ -467,23 +482,28 @@ def run_end_to_end(cp_bytes, patched, mode, rect_h, split_ch,
     # Extract effective full-sensor pixels corrected by HW!
     corrected = []
     if trace["fast_dma_called"]:
-        # Fast DMA330 path: HW origin = (0, 0), slice-local coordinates map to sensor (x + rect_x, y + rect_y)
+        # Fast DMA330 path: HW origin = (0, 0), slice-local coordinates map to sensor (x + slice_x, y + slice_y)
         assert trace["hw_origin"] == (0, 0)
         for buf in trace["dma_lists"]:
-            corrected.extend(unpack_ddx_sram(buf, rect_x, rect_y))
+            corrected.extend(unpack_ddx_sram(buf, rect_x, slice_y))
     elif trace["mismatch_called"]:
-        # Mismatch path: HW origin = (rect_x, rect_y), HW compares pixel coords directly in full-sensor coords!
-        assert trace["hw_origin"] == (rect_x, rect_y)
+        # Mismatch path: HW compares SRAM coords directly using HW origin (hw_ox, hw_oy);
+        # physical sensor coord is (slice_x + ddx_x - hw_ox, slice_y + ddx_y - hw_oy).
+        base_ok = include_base_factory or include_base_user
+        live_patched = fw[LIVE - BASE:LIVE - BASE + 4] == COMMIT_WORD
+        exp_hw_y = slice_y if (live_patched and base_ok and mode in (0x08C0, 0x0820) and rect_h > 2408) else rect_y
+        assert trace["hw_origin"] == (rect_x, exp_hw_y), f"hw_origin={trace['hw_origin']} expected {(rect_x, exp_hw_y)}"
+        hw_ox, hw_oy = trace["hw_origin"]
         sram_base = 0xFF080000 if split_ch == 1 else 0xFF0B0000
         hw_base_off = 0 if split_ch == 1 else 0x30000
         for off, ln in zip(trace["sram_offs"], trace["sram_lens"]):
             if ln > 0:
                 raw = bytes(mu.mem_read(sram_base + (off - hw_base_off), ln))
-                corrected.extend(unpack_ddx_sram(raw, 0, 0))
+                corrected.extend(unpack_ddx_sram(raw, rect_x - hw_ox, slice_y - hw_oy))
 
     expected_all = [
         (x, y) for (x, y) in (factory_pixels + user_pixels)
-        if rect_x <= x < rect_x + rect_w and rect_y <= y < rect_y + rect_h
+        if rect_x <= x < rect_x + rect_w and slice_y <= y < slice_y + rect_h
     ]
     return trace, sorted(set(corrected)), sorted(set(expected_all))
 
@@ -508,14 +528,17 @@ def run_all_tests(cp_bytes):
             assert got == exp, f"stock {dm:#x} ch={ch}: got {got} != exp {exp}"
             results.append(f"stock {dm:#x} ch={ch}: fast-DMA exact ({len(got)}/{len(exp)})")
 
-    # 2. Unpatched Open Gate (0x08c0, h=2848) -> reproduces the EXACT bug (Left shifted 220 rows, Right 0!)
+    # 2. Unpatched Open Gate (0x08c0, h=2848 and h=2832) -> reproduces the exact bugs (shifted rows, Right 0!)
     tr_l, got_l, exp_l = run_end_to_end(cp_bytes, False, 0x08C0, 2848, 1)
     tr_r, got_r, exp_r = run_end_to_end(cp_bytes, False, 0x08C0, 2848, 2)
     assert tr_l["mismatch_called"] and got_l != exp_l  # shifted up 220 rows!
     assert tr_r["mismatch_called"] and len(got_r) == 0  # Right drops out completely!
-    results.append(f"unpatched OG 0x08c0: Left corrupted ({got_l[:2]}...), Right={len(got_r)} (bug reproduced)")
+    tr_l4, got_l4, exp_l4 = run_end_to_end(cp_bytes, False, 0x0820, 2832, 1)
+    tr_r4, got_r4, _ = run_end_to_end(cp_bytes, False, 0x0820, 2832, 2)
+    assert tr_l4["mismatch_called"] and got_l4 != exp_l4 and len(got_r4) == 0
+    results.append(f"unpatched OG 0x08c0/0x0820: Left shifted, Right={len(got_r)} (bug reproduced)")
 
-    # 3. Patched Open Gate (0x08c0 & 0x0820, h=2848 & h=2832, Left & Right, normal & flipped!) -> 100% EXACT HIT!
+    # 3. Patched Open Gate (0x08c0 & 0x0820, h=2848 [y_off=0] & h=2832 [y_off=+8], Left & Right, normal & flipped!)
     for dm in (0x08C0, 0x0820):
         for h in (2848, 2832):
             for ch in (1, 2):
@@ -523,8 +546,10 @@ def run_all_tests(cp_bytes):
                     tr, got, exp = run_end_to_end(cp_bytes, True, dm, h, ch, flip_h=fh, flip_v=fv)
                     assert tr["cave_entered"] and tr["mismatch_called"] and not tr["fast_dma_called"]
                     assert tr["lookup_calls"] == 2
+                    exp_y = 8 if h == 2832 else 0
+                    assert tr["hw_origin"][1] == exp_y, f"hw_origin_y={tr['hw_origin'][1]} != {exp_y}"
                     assert got == exp, f"patched OG {dm:#x} h={h} ch={ch} f=({fh},{fv}): {got} != {exp}"
-                results.append(f"patched OG {dm:#x} h={h} ch={ch}: 100% exact ({len(got)}/{len(exp)} pixels)")
+                results.append(f"patched OG {dm:#x} h={h} ch={ch} (hw_y={8 if h == 2832 else 0}): 100% exact ({len(got)}/{len(exp)} pixels)")
 
     # 4. Factory-only BASE (user never ran Pixel Mapping) -> 100% factory pixels exact, no crash
     tr, got, _ = run_end_to_end(cp_bytes, True, 0x08C0, 2848, 2, include_base_factory=True, include_base_user=False)

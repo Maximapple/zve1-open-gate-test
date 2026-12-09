@@ -135,14 +135,15 @@ WRITE_STEPS = {
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
     # b15 / a16 / a17 / b16 / b17: Issue #30 open-gate dead/hot-pixel fix (ddxbase_zv_v1, contrib/zv-e1/ddxbase).
-    # Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words into the dead-zero text tail 0xc0ff40..0xc0ffdc (a16);
+    # Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 44 cave words into the dead-zero text tail 0xc0ff40..0xc0fff0 (a16);
     # step 2 commits 1 single 4-byte word at 0x8c1bb8 (b16) so open-gate 0x8c0/0x28c0/0x820/0x2820 redirects its DDX lookup to
-    # Sony's full-sensor 0x8000 BASE defect list. Hardware A/B verified on one PAL ZV-E1 2.02 (2026-12-02, Issue #30).
-    "b15": ("libJit_zv_b15.so", "e6a4d46a13ef72ccd16c2cbe1d41ca14539fc5ee9734c28992818d85582fdec0", "check (read-only) ddxbase_zv_v1: all 4 guards, 39 cave words and 1 commit word; no write"),
-    "a16": ("libJit_zv_a16.so", "4003f07edb01778bc633f0ea25d7190108712dfefec78deffbea4b9670a47a67", "apply ddxbase_zv_v1 step 1 (cave: 39 dead-code words at 0xc0ff40..0xc0ffdc)"),
-    "a17": ("libJit_zv_a17.so", "ac16c184aa40a098233cb2b9db1a2ff6d384f9dcb4cf49ae5967abbd9a61a456", "put back ddxbase_zv_v1 step 2 (zero 39 cave words at 0xc0ff40..0xc0ffdc)"),
-    "b16": ("libJit_zv_b16.so", "5502130a26eae5567a319a60088bc75e38d3dc42996a1e5107d1de84e8db251b", "apply ddxbase_zv_v1 step 2 (1 single atomic commit word at 0x8c1bb8)"),
-    "b17": ("libJit_zv_b17.so", "f2b992f9ab7cabc785da44ace3a1cc6baf9dcf098b1661b6346dd534fe15546d", "put back ddxbase_zv_v1 step 1 (1 single atomic commit word at 0x8c1bb8 back to stock)"),
+    # Sony's full-sensor 0x8000 BASE defect list and adjusts rect.y_off += (2848 - rect_h) >> 1 (+8 for 4224x2816 h=2832).
+    # Hardware A/B verified on 3840x2560 PAL ZV-E1 2.02 (2026-12-02, Issue #30); 4224x2816 +8-row fix is offline-emulated.
+    "b15": ("libJit_zv_b15.so", "b4c27d3014897815ed19bde24b82696cd581a3e3f1ff717b1afba13297f4f56b", "check (read-only) ddxbase_zv_v1: all 4 guards, 44 cave words and 1 commit word; no write"),
+    "a16": ("libJit_zv_a16.so", "b4bcd8fa9d19d7d7d9ef718eeed91e4188b43b04899d379941f73a62966925b2", "apply ddxbase_zv_v1 step 1 (cave: 44 dead-code words at 0xc0ff40..0xc0fff0)"),
+    "a17": ("libJit_zv_a17.so", "046abb036a02445c3686f1730a9dc18bbb131f226be744f6325982ba9a857048", "put back ddxbase_zv_v1 step 2 (zero 44 cave words at 0xc0ff40..0xc0fff0)"),
+    "b16": ("libJit_zv_b16.so", "012d0cf71defd7c246b018814547c076cc5fbce730530cc363b0d40ff00b921a", "apply ddxbase_zv_v1 step 2 (1 single atomic commit word at 0x8c1bb8)"),
+    "b17": ("libJit_zv_b17.so", "09dd7a814fd014a84413e3aba718f25aa99e298231bd466492d7c3325508ba71", "put back ddxbase_zv_v1 step 1 (1 single atomic commit word at 0x8c1bb8 back to stock)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "a": 2900, "b": 3000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})

@@ -309,13 +309,13 @@ def emulate_all(cp, built, rows_cave, rows_main, g_cave, g_main):
     # 2. Apply step 1 (a16: cave) -> RAM still behaves 100% stock!
     out, st = run_write_elf(built["a16"], ram)
     assert "DONE: every site holds the target bytes (apply)" in out and "rolled" not in out, out
-    assert len(st["writes"]) == 39
+    assert len(st["writes"]) == len(rows_cave)
     tr_l, got_l, exp_l = T.run_end_to_end(bytes(ram), False, 0x08C0, 2848, 1)
     assert not tr_l["cave_entered"], "cave must be unreachable before commit word!"
     # b15 check on partial (cave only) -> NOT READY
     out_p, _ = run_check_elf(built["b15"], ram)
     assert "NOT READY: partial or foreign state" in out_p, out_p
-    print("[2/8] a16 cave apply: 39 words written, cave unreachable, b15 flags partial")
+    print(f"[2/8] a16 cave apply: {len(rows_cave)} words written, cave unreachable, b15 flags partial")
 
     # 3. Apply step 2 (b16: 1 single atomic commit word at 0x8c1bb8)
     out, st = run_write_elf(built["b16"], ram)
@@ -346,11 +346,11 @@ def emulate_all(cp, built, rows_cave, rows_main, g_cave, g_main):
     assert len(st_a["writes"]) == 0 and len(st_b["writes"]) == 0
     print("[5/8] idempotency: re-running a16 + b16 writes 0 bytes")
 
-    # 6. Putback (b17 FIRST -> 1 atomic word, then a17 -> 39 cave words) -> bit-exact stock!
+    # 6. Putback (b17 FIRST -> 1 atomic word, then a17 -> cave words) -> bit-exact stock!
     out, st = run_write_elf(built["b17"], ram)
     assert "DONE: every site holds the target bytes (put back)" in out and len(st["writes"]) == 1, out
     out, st = run_write_elf(built["a17"], ram)
-    assert "DONE: every site holds the target bytes (put back)" in out and len(st["writes"]) == 39, out
+    assert "DONE: every site holds the target bytes (put back)" in out and len(st["writes"]) == len(rows_cave), out
     assert bytes(ram) == cp, "putback did not restore bit-exact stock cpapp-b.bin!"
     out, _ = run_check_elf(built["b15"], ram)
     assert "verdict: READY: all guards and sites stock" in out
@@ -384,10 +384,10 @@ def emulate_all(cp, built, rows_cave, rows_main, g_cave, g_main):
     # 8. Readback-failure rollbacks on a16, b16, b17, a17
     rollbacks = 0
     for key, base_img, fail_pts in (
-        ("a16", cp, (1, 20, 39)),
+        ("a16", cp, (1, 20, len(rows_cave))),
         ("b16", cp, (1,)),
         ("b17", bytes(expected_ram), (1,)),
-        ("a17", bytes(expected_ram), (1, 20, 39)),
+        ("a17", bytes(expected_ram), (1, 20, len(rows_cave))),
     ):
         for k in fail_pts:
             bad = bytearray(base_img)
