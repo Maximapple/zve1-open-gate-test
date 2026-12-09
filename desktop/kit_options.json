@@ -88,6 +88,34 @@
    "text": "Put the 4224x2816 state back to stock (press C2 until the screen is at 3:2 first). After the 300 Mbps apply use open_gate_putback_4224x2816_300mbps."
   },
   {
+   "name": "Open Gate 3840 x 2560 at 30p (29.97p) [OFFLINE-EMULATED ONLY]",
+   "args": [
+    "apply30"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1. On a 59.94 Hz (NTSC) camera: open gate 3840 x 2560 at 24p/30p (29.97p), XAVC HS 4K and XAVC S 4K (steps O5 + O19), plus screen steps (L16) and raw write buffer (L13). Cold boot (battery out 10s) returns to stock."
+  },
+  {
+   "name": "Put back 3840 x 2560 at 30p (29.97p)",
+   "args": [
+    "putback30"
+   ],
+   "text": "Put the 30p (29.97p) 3840x2560 state back to stock (press C2 until the screen is at 3:2 first)."
+  },
+  {
+   "name": "Open Gate 4224 x 2816 at 30p (29.97p) [OFFLINE-EMULATED ONLY]",
+   "args": [
+    "apply4224-30"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1. On a 59.94 Hz (NTSC) camera: 4224 x 2816 open gate at 24p/30p (29.97p) (steps W5 + N16 + K16 + W19 + L13). Add --rate300 for 300 Mbps 100M paths. Camera playback is unsupported; play clips on a computer."
+  },
+  {
+   "name": "Put back 4224 x 2816 at 30p (29.97p)",
+   "args": [
+    "putback4224-30"
+   ],
+   "text": "Put the 30p (29.97p) 4224x2816 state back to stock (press C2 until the screen is at 3:2 first). Add --rate300 if applied with --rate300."
+  },
+  {
    "name": "Put back 4224 x 2816 at 300 Mbps",
    "args": [
     "putback4224",
@@ -283,10 +311,11 @@
     "--si"
    ],
    "default": false,
-   "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
+   "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, 30p OFFLINE-EMULATED ONLY, real rows): also the XAVC S-I 4K step (I19, or OI19 for apply30), so XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested at 24p/25p on one ZV-E1 with a V60 card; 29.97p (OI19) is offline-emulated only. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
   }
  ],
  "extra": [
+  "--rate30",
   "--no-screen",
   "--no-meta",
   "--nr-off",

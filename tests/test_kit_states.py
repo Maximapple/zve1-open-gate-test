@@ -11,7 +11,8 @@ import ct1_common as c  # noqa: E402
 import zv_run  # noqa: E402
 
 PAIR = {"L13": "L14", "L5": "L6", "L16": "L17", "M19": "M20", "S16": "S17", "C19": "C20", "H5": "H6", "P5": "P6", "X5": "X6", "Q5": "Q6", "A5": "A6", "B5": "B6",
-        "N16": "N17", "D16": "D17", "K16": "K17", "K19": "K20", "R19": "R20", "J19": "K20", "L19": "M20"}      # K20 / M20 put back either encoder step
+        "N16": "N17", "D16": "D17", "K16": "K17", "K19": "K20", "R19": "R20", "J19": "K20", "L19": "M20",
+        "O5": "O6", "O19": "O20", "ON19": "ON20", "OI19": "OI20", "W5": "W6", "W19": "W20", "WN19": "WN20", "WR19": "WR20"}      # K20 / M20 put back either encoder step
 FAILED_PLANES = ("D16", "E16", "F16", "G16")      # D16: black picture (issue 13); E16 / G16: one frame in nine with 160 wrong rows; F16: the camera restarts at record start
 
 

@@ -134,9 +134,32 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # 29.97p (30p) union steps (OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1):
+    # O5/O6: 3840x2560 merged 59.94 Hz sensor step (0x8c0, 0x28c0, 0x820, 0x2820), O19/O20: 3840x2560 Long-GOP {23.98p, 25p, 29.97p} + meta,
+    # ON19/ON20: same without MP4 height changes, OI19/OI20: XAVC S-I 3840x2560 {23.98p, 25p, 29.97p}.
+    "O5": ("libJit_zv_O5.so", "333e9b66895d95c84a8bb82d00939fa18c6ec66de94a298cad3994ea17134d28", "apply ogsq_zv_30_v1 (merged 59.94 Hz 3840x2560 sensor design for 23.98p & 29.97p + SteadyShot Active: 0x8c0, 0x28c0, 0x820, 0x2820; OFFLINE-EMULATED ONLY)"),
+    "O6": ("libJit_zv_O6.so", "4688f4a7d93fd79bed1f32eeb35cc1077f0eb3f13149e282e5119a2a777305ef", "put back ogsq_zv_30_v1 (OFFLINE-EMULATED ONLY)"),
+    "O19": ("libJit_zv_O19.so", "2511ee9dbf2b50683eb5d3f03f11a3b2e9f5e8ab7e2e8e16f473a0c4b17f371e", "apply ogfile2560_hs_s_zv_v3 (3840x2560 XAVC HS/S 4K at 23.98p, 25p and 29.97p + MP4 header height; OFFLINE-EMULATED ONLY)"),
+    "O20": ("libJit_zv_O20.so", "0f526842032c0eaf16edb87b313eaca5878e2f630028499bdc4a72e1bc53583d", "put back ogfile2560_hs_s_zv_v3 (OFFLINE-EMULATED ONLY)"),
+    "ON19": ("libJit_zv_ON19.so", "133e44c80c985ba5811026302168166c3c190d80b22e46865acf9bfe4b236213", "apply ogfile2560_hs_s_zv_v3nm (3840x2560 XAVC HS/S 4K at 23.98p, 25p and 29.97p, no MP4 height changes; OFFLINE-EMULATED ONLY)"),
+    "ON20": ("libJit_zv_ON20.so", "9333502a3028465cb6189762c597dac081fe26e60c99e802c1a54ae379239d74", "put back ogfile2560_hs_s_zv_v3nm (OFFLINE-EMULATED ONLY)"),
+    "OI19": ("libJit_zv_OI19.so", "1b40e2542cf8fda7a728b0e5833548d6a57efcdcfba98f1bd5ccec6fd8476b57", "apply ogfilesi2560_zv_v2 (XAVC S-I 4K at 3840x2560, 23.98p, 25p and 29.97p: 24 + 1 sites; OFFLINE-EMULATED ONLY)"),
+    "OI20": ("libJit_zv_OI20.so", "d893b7113e40bac2bae5f3fb3a83c3a186806433242255134b62b8f72d9fccac", "put back ogfilesi2560_zv_v2 (OFFLINE-EMULATED ONLY)"),
+    # W5/W6: 4224x2816 merged 59.94 Hz sensor step, W19/W20: 4224x2816 Long-GOP {23.98p, 25p, 29.97p} + meta,
+    # WN19/WN20: same without MP4 metadata, WR19/WR20: same with 300 Mbps on >=100M settings.
+    "W5": ("libJit_zv_W5.so", "4c6e02c2554e79492d5b71a3ff57e02ee2c818e6b4f6bcaebb822457a5d6951a", "apply ogh2816_zv_30_v1 (merged 59.94 Hz 4224x2816 sensor design for 23.98p & 29.97p + SteadyShot Active: 0x8c0, 0x28c0, 0x820, 0x2820; OFFLINE-EMULATED ONLY)"),
+    "W6": ("libJit_zv_W6.so", "90b0c39a9b21a4ceaad41ccf69549684e9133fd38ce1458cdc367fa8daf49808", "put back ogh2816_zv_30_v1 (OFFLINE-EMULATED ONLY)"),
+    "W19": ("libJit_zv_W19.so", "1e3bfcd0cdcb31992b58e2e95f9f70b2d80223a9203c506d7f116c72ae78d466", "apply ogfile4224_zv_v2 (4224x2816 XAVC HS/S 4K at 23.98p, 25p and 29.97p + MP4 metadata; OFFLINE-EMULATED ONLY)"),
+    "W20": ("libJit_zv_W20.so", "4dea983253c90471da9b69a3949272acc7cebb7b881dff92b96041c2763ad3fe", "put back ogfile4224_zv_v2 (OFFLINE-EMULATED ONLY)"),
+    "WN19": ("libJit_zv_WN19.so", "1decb257162ac6b78a57201252d5b38dc57dd57ab1d8338d9d20c48b4f5f8e99", "apply ogfile4224nm_zv_v2 (4224x2816 XAVC HS/S 4K at 23.98p, 25p and 29.97p, no MP4 metadata; OFFLINE-EMULATED ONLY)"),
+    "WN20": ("libJit_zv_WN20.so", "1135e1bb9b15cea338e204a7da7963a381eafec0a01cf68f9fdccfb2e5373fe7", "put back ogfile4224nm_zv_v2 (OFFLINE-EMULATED ONLY)"),
+    "WR19": ("libJit_zv_WR19.so", "c78bb169022a8fa261f45d363f10d6655a4836ff0697e9e62c0956faf4e0304e", "apply ogfile4224r300_zv_v2 (4224x2816 XAVC HS/S 4K at 23.98p, 25p and 29.97p, 300 Mbps on >=100M + MP4 metadata; OFFLINE-EMULATED ONLY)"),
+    "WR20": ("libJit_zv_WR20.so", "bddb23bb111f1e2178c25f43485ac3289e0574b16921ef2f2b680ca9787c5967", "put back ogfile4224r300_zv_v2 (OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+_PREFIX_BASE = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "O": 2600, "ON": 2700, "OI": 2800, "W": 2900, "WN": 3000, "WR": 3100}
+_split_step = lambda k: (re.match(r"^[A-Za-z]+", k).group(0), re.sub(r"^[A-Za-z]+", "", k))
+LEVELS.update({k: _PREFIX_BASE[_split_step(k)[0]] + int(_split_step(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
@@ -151,7 +174,7 @@ def write_result(data):
     outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _split_step(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
@@ -455,7 +478,8 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E1: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zv/emu_zv_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _split_step(WHICH)[1]
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_zv

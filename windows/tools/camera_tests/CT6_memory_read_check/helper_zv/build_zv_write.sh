@@ -102,5 +102,20 @@ for P in "V nrvoff" "Y nrsoff" "U lim28off" "Z nrslim28off"; do
     "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$2_zv_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_zv_$1$L.so"
   done
 done
+# 29.97p (30p) union states (OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1):
+# O5/O6: ogsq_zv_30_v1 (59.94 Hz merged 0x8c0/0x28c0/0x820/0x2820), W5/W6: ogh2816_zv_30_v1
+for P in "O ogsq_zv_30_v1" "W ogh2816_zv_30_v1"; do
+  set -- $P
+  for L in 5 6; do
+    "${CC[@]}" -DLEVEL=$L -DMULTI_REC "-DSITES_H=\"expected_sites_$2.h\"" "-DDESIGN_LABEL=\"$2\"" -DIMAGER=0x17f1f64UL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
+      readcheck.c "$SEN" -o "$H/libJit_zv_$1$L.so"
+  done
+done
+for P in "O ogfile2560_hs_s_zv_v3" "ON ogfile2560_hs_s_zv_v3nm" "OI ogfilesi2560_zv_v2" "W ogfile4224_zv_v2" "WN ogfile4224nm_zv_v2" "WR ogfile4224r300_zv_v2"; do
+  set -- $P
+  for L in 19 20; do
+    "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$2.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_$1$L.so"
+  done
+done
 cd "$H"
-for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
+for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20 O5 O6 O19 O20 ON19 ON20 OI19 OI20 W5 W6 W19 W20 WN19 WN20 WR19 WR20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done

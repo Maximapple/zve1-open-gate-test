@@ -115,6 +115,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "realrowspal25": ("L13", "Q5", "L16", "M19"), "putbackrealrowspal25": ("M20", "L17", "Q6", "L14"),
          # the default state (3840x2560, the rows squeezed to 2,392 first) for a PAL camera: P5 is the PAL counterpart of L5 (contrib/zv-e1/pal25)
          "applypal25": ("L13", "P5", "L16", "M19"), "putbackpal25": ("M20", "L17", "P6", "L14"),
+         # 29.97p (30p) union states (59.94 Hz merged 0x8c0/0x28c0/0x820/0x2820 + {23.98p, 25p, 29.97p}; OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1)
+         "apply30": ("L13", "O5", "L16", "O19"), "putback30": ("O20", "L17", "O6", "L14"),
+         "apply4224-30": ("L13", "N16", "W5", "K16", "W19"), "putback4224-30": ("W20", "K17", "W6", "N17", "L14"),
          # XAVC S 4K 25p 100M 4:2:0 8-bit recorded as HEVC 4:2:0 10-bit (libmpr.so only; contrib/zv-e1/hevc25): on its own, or added to an open-gate apply with --hevc
          "hevc25": ("H19",), "hevc25-putback": ("H20",),
          # RAW continuous shooting at 80 ms instead of 100 ms (contrib/zv-e1/burst), independent of the open-gate states
@@ -122,13 +125,14 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
-APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
+APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25", "apply30": "putback30", "apply4224-30": "putback4224-30"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
-STATES_4224 = ("apply4224", "apply4224pal25")
+STATES_4224 = ("apply4224", "apply4224pal25", "apply4224-30")
+STATES_30P = ("apply30", "putback30", "apply4224-30", "putback4224-30")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
-SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
+SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6", "O5", "O6", "W5", "W6")
 FIT_4224 = zv_run.FIT_4224
 
 
@@ -231,7 +235,7 @@ def movie_session(what="apply"):
     say("=" * 78)
     say("One more session, and it only READS. On the A7S III it is what corrected the glitchy live view after the apply.")
     say(">>> 1. Unplug the USB cable.")
-    fps = "25p" if what.endswith("pal25") else "24p"
+    fps = "25p" if what.endswith("pal25") else ("30p" if what.endswith("30") else "24p")
     say(">>> 2. Press the Still/Movie/S&Q button until the camera is in MOVIE mode (File Format XAVC HS 4K or XAVC S 4K, %s)." % fps)
     say(">>>    Look at the rear screen for five seconds and remember it: right, or glitchy?")
     say(">>> 3. Plug the USB cable in again, still in MOVIE mode.")
@@ -436,8 +440,9 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with the apply or the put back of a state: only the open-gate steps, without the two screen steps")
     ap.add_argument("--no-meta", action="store_true", help="with apply or realrows: the encoder step without the MP4 header height (L19, ogfile2560_hs_s_zv_v1); with apply4224: without the MP4 header size (J19). The headers say 3840x2160 as before 2026-11-24")
-    ap.add_argument("--rate300", action="store_true", help="with apply4224 or putback4224: the encoder step R19 / R20, whose 100M record settings record at 300 Mbps")
-    ap.add_argument("--si", action="store_true", help="with apply, applypal25, realrows or realrowspal25 (and their put back): also XAVC S-I 4K at 3840x2560 (I19 / I20; contributed from the FX3 kit, NOT run on a ZV-E1). Not with --no-meta. Never use S-I at 50p / 60p while it is applied (it froze a PAL FX3).")
+    ap.add_argument("--rate30", action="store_true", help="with apply, putback, apply4224 or putback4224: use the 29.97p (30p) union state (apply30 / apply4224-30; OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1)")
+    ap.add_argument("--rate300", action="store_true", help="with apply4224, putback4224, apply4224-30 or putback4224-30: the encoder step R19/R20 (or WR19/WR20), whose 100M record settings record at 300 Mbps")
+    ap.add_argument("--si", action="store_true", help="with apply, apply30, applypal25, realrows or realrowspal25 (and their put back): also XAVC S-I 4K at 3840x2560 (I19/I20, or OI19/OI20 for 29.97p). Not with --no-meta. Never use S-I at 50p / 60p.")
     ap.add_argument("--active", action="store_true", help="with apply4224, putback4224, realrows or their put back: the sensor step that also covers the SteadyShot Active mode (B5 / B6 for H5 / H6, A5 / A6 for Q5 / Q6; the PAL 4224 state has A5 already). Not run on an NTSC camera yet")
     ap.add_argument("--screen", action="store_true", help="accepted and ignored: the screen steps are part of apply and putback now")
     ap.add_argument("--hevc", action="store_true", help="with an open-gate apply or put back: also the HEVC step (H19 / H20: the menu entry XAVC S 4K 25p 100M 4:2:0 8-bit records HEVC 4:2:0 10-bit; "
@@ -455,6 +460,11 @@ def main():
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     a = ap.parse_args()
+    if a.rate30:
+        rate30_map = {"apply": "apply30", "putback": "putback30", "apply4224": "apply4224-30", "putback4224": "putback4224-30"}
+        if a.what not in rate30_map:
+            raise SystemExit("--rate30 goes with apply, putback, apply4224 or putback4224. Nothing was sent.")
+        a.what = rate30_map[a.what]
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
@@ -466,12 +476,12 @@ def main():
         raise SystemExit("--hevc goes with an open-gate apply or its put back (hevc25 / hevc25-putback are the HEVC step on its own). Nothing was sent.")
     if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES:
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
-    if a.no_meta and a.what not in APPLIES:
-        raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
+    if a.no_meta and a.what not in APPLIES and a.what not in ("putback30", "putback4224-30"):
+        raise SystemExit("--no-meta goes with apply, apply30, apply4224, apply4224-30 or realrows (or putback30 / putback4224-30). Nothing was sent.")
     if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES:
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
-    if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
-        raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
+    if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25", "apply4224-30", "putback4224-30") or a.no_meta):
+        raise SystemExit("--rate300 goes with apply4224, apply4224-30 or their put back, and not with --no-meta. Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if any_nr and a.what == "dsqmenu-check":
         raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
@@ -481,14 +491,14 @@ def main():
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
     if a.si:
-        si_ok = ("apply", "applypal25", "realrows", "realrowspal25", "putback", "putbackpal25", "realrows-putback", "putbackrealrowspal25")
+        si_ok = ("apply", "apply30", "applypal25", "realrows", "realrowspal25", "putback", "putback30", "putbackpal25", "realrows-putback", "putbackrealrowspal25")
         if a.what not in si_ok or a.no_meta:
-            raise SystemExit("--si goes with apply, applypal25, realrows, realrowspal25 or their put back (the 3840 x 2560 states), and not with --no-meta. Nothing was sent.")
-        steps = tuple(x for k in steps for x in ((k, "I19") if k == "M19" else ("I20", k) if k == "M20" else (k,)))
+            raise SystemExit("--si goes with apply, apply30, applypal25, realrows, realrowspal25 or their put back (the 3840 x 2560 states), and not with --no-meta. Nothing was sent.")
+        steps = tuple(x for k in steps for x in ((k, "I19") if k == "M19" else ("I20", k) if k == "M20" else (k, "OI19") if k == "O19" else ("OI20", k) if k == "O20" else (k,)))
     if a.no_meta:
-        steps = tuple({"M19": "L19", "K19": "J19"}.get(k, k) for k in steps)
+        steps = tuple({"M19": "L19", "K19": "J19", "O19": "ON19", "O20": "ON20", "W19": "WN19", "W20": "WN20"}.get(k, k) for k in steps)
     if a.rate300:
-        steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
+        steps = tuple({"K19": "R19", "K20": "R20", "W19": "WR19", "W20": "WR20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
     applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
@@ -498,14 +508,17 @@ def main():
         extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
     closing = a.what in APPLIES or a.what == "screen"
-    new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
+    new_state = a.what in STATES_4224 or a.what in STATES_30P or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
     pal = a.what.endswith("pal25")
-    fps = "25p (25.00p)" if a.what.endswith("pal25") else "24p (23.98p)"
+    is_30p = a.what in STATES_30P
+    fps = "23.98p or 29.97p (30p)" if is_30p else ("25p (25.00p)" if pal else "24p (23.98p)")
     if a.si:
-        say("THE S-I STEP (I19) is ported from the FX3 kit (which recorded on an NTSC and a PAL FX3). On one ZV-E1 (2.02) it recorded XAVC S-I 4K at 3840 x 2560 on PAL (25p) and on NTSC (23.98p):")
-        say("  every frame decoded, High 4:2:2 Intra 10-bit, about 230 Mbps. Both tests used a V60 card with the camera's card-speed check taken off (not part of this kit); the camera asks a V90 card for S-I 4K and that was not tried.")
-        say("  Do NOT use XAVC S-I at 50p or 60p while it is applied: on a PAL FX3 it froze the camera. Record in 4K 24p / 25p only.")
+        if is_30p:
+            say("THE 29.97p S-I STEP (OI19) IS OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1. It extends ogfilesi2560_zv_v1 to descriptors #112 and #115 (29.97p).")
+        else:
+            say("THE S-I STEP (I19) is ported from the FX3 kit (which recorded on an NTSC and a PAL FX3). On one ZV-E1 (2.02) it recorded XAVC S-I 4K at 3840 x 2560 on PAL (25p) and on NTSC (23.98p):")
+        say("  every frame decoded, High 4:2:2 Intra 10-bit. Never use XAVC S-I at 50p or 60p while it is applied (on a PAL FX3 it froze the camera). Record in %s only." % fps)
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = zv_run.WRITE_STEPS[k]
         p = zv_run.S3 / name
@@ -527,13 +540,26 @@ def main():
     say()
     say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if sensor:
-        modes = {"P5": "0x820", "P6": "0x820", "Q5": "0x820", "Q6": "0x820", "A5": "0x820 and its SteadyShot Active mode 0x2820", "A6": "0x820 and 0x2820", "X5": "0x820 and its SteadyShot Active mode 0x2820", "X6": "0x820 and 0x2820", "H5": "0x8c0", "H6": "0x8c0", "B5": "0x8c0 and its SteadyShot Active mode 0x28c0", "B6": "0x8c0 and 0x28c0"}[sensor]
+        modes = {
+            "P5": "0x820", "P6": "0x820", "Q5": "0x820", "Q6": "0x820",
+            "A5": "0x820 and its SteadyShot Active mode 0x2820", "A6": "0x820 and 0x2820",
+            "X5": "0x820 and its SteadyShot Active mode 0x2820", "X6": "0x820 and 0x2820",
+            "H5": "0x8c0", "H6": "0x8c0",
+            "B5": "0x8c0 and its SteadyShot Active mode 0x28c0", "B6": "0x8c0 and 0x28c0",
+            "O5": "0x8c0, 0x28c0, 0x820 and 0x2820 (23.98p + 29.97p, normal + Active)", "O6": "0x8c0, 0x28c0, 0x820 and 0x2820",
+            "W5": "0x8c0, 0x28c0, 0x820 and 0x2820 (23.98p + 29.97p, normal + Active)", "W6": "0x8c0, 0x28c0, 0x820 and 0x2820",
+        }[sensor]
         say("%s: the sensor step (%s) is for drive mode %s, the 4K %s of a %s camera. Needed: the camera set to %s, APS-C, Proxy and S&Q off." % (
-            "PAL 25p" if pal else "NTSC 24p", sensor, modes, "25p" if pal else "24p", "PAL" if pal else "59.94 (NTSC)", "PAL" if pal else "NTSC"))
+            "NTSC 24p + 30p" if is_30p else ("PAL 25p" if pal else "NTSC 24p"), sensor, modes,
+            "23.98p / 29.97p" if is_30p else ("25p" if pal else "24p"),
+            "PAL" if pal else "59.94 (NTSC)", "PAL" if pal else "NTSC"))
         if sensor in ("P5", "Q5", "H5"):
             say("  This sensor step patches the normal 4K mode only: SteadyShot Off or Standard are what it was made for (Active and Dynamic Active may run in another drive mode, per the PAL contrib's notes; --active also patches that one).")
         else:
-            say("  SteadyShot Off, Standard, Active and Dynamic Active are covered. Record only at %s." % ("25p" if pal else "24p"))
+            say("  SteadyShot Off, Standard, Active and Dynamic Active are covered. Record only at %s." % fps)
+    if a.what in ("apply30", "apply4224-30"):
+        say("29.97p (30p) STATE (%s): OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1." % a.what)
+        say("  Verified in offline Unicorn emulation (cpapp-b.bin, av-cam.bin, libmpr.so, vcd_firmware_imola2.bin, DmmCfg.bin, and ELF simulation); never record at 50p/59.94p/100p/120p while applied.")
     if a.what in STATES_4224:
         if pal:
             say("THE 4224x2816 STATE on a PAL camera has recorded clean clips on one PAL ZV-E1 (2026-11-28 / 29, all four SteadyShot settings, one 60 s take).")
@@ -635,13 +661,13 @@ def main():
             movie_session(a.what)
         say()
         say("Use only XAVC HS 4K or XAVC S 4K at %s while it is applied: 60p gives a garbage live view and recording at 60p crashed the camera." % fps)
-        if "M19" in steps:
+        if "M19" in steps or "O19" in steps:
             say("The MP4 headers say 3840x2560 (editors open the file at 3:2 without a remux); Sony's XML in and beside the file still says 3840x2160 16:9.")
             say("After the POWER SWITCH (no battery pull) the sensor side was stock but the encoder side and the header height stayed at 2560:")
             say("a 4K clip then came out 3840x2560 with the 16:9 picture letterboxed, and 60p crashed the camera. So after switching off and on:")
             say("battery out for 10 seconds before recording. (open_gate_putback is tried only without a power switch in between.)")
         if a.what in STATES_4224:
-            say("THE 4224x2816 STATE. Record a few seconds in %s first, stop, and check on a computer that the clip decodes." % ("XAVC S 4K at 25p" if pal else "XAVC HS 4K at 24p; then XAVC S 4K"))
+            say("THE 4224x2816 STATE. Record a few seconds in %s first, stop, and check on a computer that the clip decodes." % ("XAVC S 4K at 25p" if pal else ("XAVC HS 4K at 24p / 30p; then XAVC S 4K" if is_30p else "XAVC HS 4K at 24p; then XAVC S 4K")))
             say("  Expected: a 4224 x 2816 file, the central 4224 x 2816 of the sensor pixel for pixel, at the record setting's bit rate%s."
                 % (" (file size over duration was 280 to 320 Mbps on the 100M settings with --rate300)" if a.rate300 else ""))
             say("  The MP4 headers %s. THE CAMERA CANNOT PLAY THIS SIZE (\"nicht darstellbar\"; once a play attempt hung it): use a computer. Shoot 4K only (the HD layout's plane is out of the pool's use here)."
