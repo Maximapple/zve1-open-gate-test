@@ -226,6 +226,27 @@
     "--lim28-off"
    ],
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+  },
+  {
+   "name": "Check Custom MR during S1/S2 (read-only)",
+   "args": [
+    "custom-mr-s1s2-check"
+   ],
+   "text": "Read-only check of appFw.so model_idx=19 Custom MR during S1/S2 gate (0x35734fc) and guards."
+  },
+  {
+   "name": "Apply Custom MR during S1/S2 (offline-emulated)",
+   "args": [
+    "custom-mr-s1s2"
+   ],
+   "text": "Allow Custom Memory Recall during S1/S2 half-press in appFw.so (0x35734fc: 1 -> 0; volatile RAM only, OFFLINE-EMULATED ONLY)."
+  },
+  {
+   "name": "Put back Custom MR during S1/S2",
+   "args": [
+    "custom-mr-s1s2-putback"
+   ],
+   "text": "Restore stock Custom MR during S1/S2 half-press block in appFw.so (0x35734fc: 0 -> 1)."
   }
  ],
  "boxes": [

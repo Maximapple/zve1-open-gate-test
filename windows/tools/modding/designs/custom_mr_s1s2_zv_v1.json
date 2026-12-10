@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "design": "custom_mr_s1s2_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Custom Memory Recall during S1/S2 half-press (appFw.so 0x35734fc: 1 -> 0; volatile RAM only)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "persistent_writes": false,
+ "target_binary": "appFw.so",
+ "artifact_sha256": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8",
+ "generated_by": "contrib/zv-e1/custom_mr_s1s2/build_custom_mr_s1s2.py",
+ "guards": [
+  {
+   "file_off": "0x0",
+   "va": "0x0",
+   "length": 16,
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "file_off": "0x1914ed4",
+   "va": "0x1914ed4",
+   "length": 16,
+   "bytes": "40eb01f0018084b9e0e200f000c01291",
+   "note": "custom_mr_during_s1s2 getter"
+  },
+  {
+   "file_off": "0x1c3e5c0",
+   "va": "0x1c3e5c0",
+   "length": 16,
+   "bytes": "1f04007100080054435af397e0040034",
+   "note": "Custom MR S1/S2 caller sequence"
+  },
+  {
+   "file_off": "0x35734ec",
+   "va": "0x35734ec",
+   "length": 16,
+   "bytes": "01000000000000000100000001000000",
+   "note": "pre-site table entries [15..18]"
+  },
+  {
+   "file_off": "0x3573500",
+   "va": "0x3573500",
+   "length": 16,
+   "bytes": "01000000010000000100000001000000",
+   "note": "post-site table entries [20..23]"
+  }
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x35734fc",
+   "va": "0x35734fc",
+   "length": 4,
+   "old": "01000000",
+   "new": "00000000",
+   "segment": "PT_LOAD[0] (R-X), zero relocations",
+   "note": "Enable Custom MR recall during S1/S2 for model_idx=19 (0x35734b0 + 19*4)"
+  }
+ ]
+}
