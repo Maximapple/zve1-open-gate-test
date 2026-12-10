@@ -138,9 +138,13 @@ WRITE_STEPS = {
     "mrs36": ("libJit_zv_mrs36.so", "c316b87902fa3e36ece4af5e760cabce1df68bdf4ed5c5a7194dec1f44f00a03", "check (read-only) custom_mr_s1s2_zv_v1: appFw.so model_idx=19 gate & guards"),
     "mrs37": ("libJit_zv_mrs37.so", "5a546e68d19b82c71fe1a5834017c2b995169ccaa62d9a94790729f9802f952e", "apply custom_mr_s1s2_zv_v1 (allow Custom MR recall during S1/S2 half-press in appFw.so; OFFLINE-EMULATED ONLY)"),
     "mrs38": ("libJit_zv_mrs38.so", "2e809f86b89a5a7937138cfd953bf21e427766232042eaee8c5eff7dd1090039", "put back custom_mr_s1s2_zv_v1"),
+    # Read-only CT6 probe helpers (contrib/zv-e1/ro_probes; ZERO camera writes, /dev/mem O_RDONLY only; OFFLINE-EMULATED ONLY)
+    "am36": ("libJit_zv_am36.so", "940d6004a911eb09e2550a73951b8e83db6925cde797122a0880cfd1c7fb0ff3", "probe (read-only) 16-Ratio Aspect Markers (pid=0x400, COUNTERS 0x7df7c10, 0x7e44f74, BKID 0x02cf0325; OFFLINE-EMULATED ONLY)"),
+    "vs36": ("libJit_zv_vs36.so", "aab02231e6a0615e79455d1297cbffbebf705fa4b7d3cde03d4add82313f1550", "probe (read-only) Variable Shutter (pid=0x60b/0x8bb, cpapp 0x401c, BKID 0x02cf02e6; OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-_LEVEL_BASES = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "mrs": 8300}
+READONLY_STEPS = ("d36", "mrs36", "am36", "vs36")
+_LEVEL_BASES = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "mrs": 8300, "am": 8400, "vs": 8500}
 
 
 def _step_parts(step):
@@ -658,7 +662,7 @@ def main():
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (L13, L14, L5, L6, L16, L17, L19, L20, M19, M20, S16, S17, C19, C20, and the 4224x2816 state's H, D, K, J, R steps): it changes the running camera's memory")
     a = ap.parse_args()
-    if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
+    if a.which in WRITE_STEPS and a.which not in READONLY_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use zv_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     lib = use(a.which)
     if a.dry_run or a.selftest:
@@ -697,7 +701,7 @@ def main():
             print("Library sent: %s. On the camera now: %s." % (
                 "yes" if out.get("library_sent") else "no",
                 {False: "no (confirmed)", True: "YES", None: "not sent" if not out.get("library_sent") and not a.remove_only else "UNKNOWN"}[out.get("library_on_camera_after")]))
-            if a.which in WRITE_STEPS:
+            if a.which in WRITE_STEPS and a.which not in READONLY_STEPS:
                 print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. On the ZV-E1 the power switch undoes only part of it (the encoder side stays): keep the camera on between steps.")
             else:
                 print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")

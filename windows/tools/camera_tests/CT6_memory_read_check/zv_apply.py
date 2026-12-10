@@ -123,14 +123,17 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
          # Custom MR Recall during S1/S2 Half-Press (custom_mr_s1s2_zv_v1; contrib/zv-e1/custom_mr_s1s2; OFFLINE-EMULATED ONLY)
-         "custom-mr-s1s2-check": ("mrs36",), "custom-mr-s1s2": ("mrs36", "mrs37"), "custom-mr-s1s2-putback": ("mrs38",)}
+         "custom-mr-s1s2-check": ("mrs36",), "custom-mr-s1s2": ("mrs36", "mrs37"), "custom-mr-s1s2-putback": ("mrs38",),
+         # Read-only CT6 probes (contrib/zv-e1/ro_probes; ZERO camera writes, /dev/mem O_RDONLY only; OFFLINE-EMULATED ONLY)
+         "aspect-markers-probe": ("am36",), "var-shutter-probe": ("vs36",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
 MRS_STATES = ("custom-mr-s1s2-check", "custom-mr-s1s2", "custom-mr-s1s2-putback")
-CUSTOM_OWN_CHECK = ("d36", "mrs36")
-READONLY_FORMS = ("dsqmenu-check", "custom-mr-s1s2-check")
+PROBE_FORMS = ("aspect-markers-probe", "var-shutter-probe")
+CUSTOM_OWN_CHECK = ("d36", "mrs36", "am36", "vs36")
+READONLY_FORMS = ("dsqmenu-check", "custom-mr-s1s2-check", "aspect-markers-probe", "var-shutter-probe")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -473,7 +476,7 @@ def main():
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
-    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES + MRS_STATES:
+    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES + MRS_STATES + PROBE_FORMS:
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
@@ -530,7 +533,10 @@ def main():
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in READONLY_FORMS:
+        say("READ-ONLY CT6 probe (writes NOTHING to camera memory, firmware, or settings).")
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if sensor:
         modes = {"P5": "0x820", "P6": "0x820", "Q5": "0x820", "Q6": "0x820", "A5": "0x820 and its SteadyShot Active mode 0x2820", "A6": "0x820 and 0x2820", "X5": "0x820 and its SteadyShot Active mode 0x2820", "X6": "0x820 and 0x2820", "H5": "0x8c0", "H6": "0x8c0", "B5": "0x8c0 and its SteadyShot Active mode 0x28c0", "B6": "0x8c0 and 0x28c0"}[sensor]
         say("%s: the sensor step (%s) is for drive mode %s, the 4K %s of a %s camera. Needed: the camera set to %s, APS-C, Proxy and S&Q off." % (
@@ -567,28 +573,33 @@ def main():
     if a.what in MRS_STATES:
         say("CUSTOM MR DURING S1/S2 HALF-PRESS (custom_mr_s1s2_zv_v1, contrib/zv-e1/custom_mr_s1s2, OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):")
         say("  100% volatile appFw.so RAM-only (0 B BK4/Backup writes): 0x35734fc 1 -> 0 (model_idx=19).")
+    if a.what in PROBE_FORMS:
+        say("READ-ONLY PROBE (%s, contrib/zv-e1/ro_probes, OFFLINE-EMULATED ONLY): ZERO camera writes (/dev/mem O_RDONLY only)." % a.what)
     if applying:
-        if not new_state and a.what not in NR_STATES + MRS_STATES:
+        if not new_state and a.what not in NR_STATES + MRS_STATES + READONLY_FORMS:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
-        say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
+        if a.what not in READONLY_FORMS:
+            say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
             say("If screen steps of an earlier kit are still in the camera's memory: pull the battery first.")
-    else:
+    elif a.what not in READONLY_FORMS:
         say("It has to follow an apply of this kit.")
-    say("A cold boot (battery out for 10 seconds) returns the camera to stock. The power switch puts back only part of it (the encoder side")
-    say("stays): so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
+    if a.what not in READONLY_FORMS:
+        say("A cold boot (battery out for 10 seconds) returns the camera to stock. The power switch puts back only part of it (the encoder side")
+        say("stays): so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
     if a.what in APPLIES or a.what in ("hevc25", "burst80"):
         say("Before you go on: shooting mode stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
         say("Step 1 refuses if a movie buffer is open (the camera was in movie mode since it was switched on): then pull the battery and start again.")
-    elif a.what in NR_STATES + MRS_STATES:
+    elif a.what in NR_STATES + MRS_STATES + READONLY_FORMS:
         say("Before you go on: shooting mode stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Press C2 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    prompt_yes = "Type YES to run the read-only probe: " if a.what in READONLY_FORMS else "Type YES to write to the camera's memory: "
+    if input(prompt_yes).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, applying, new_state)
@@ -598,7 +609,9 @@ def main():
         say()
         say("=" * 78)
         say("Step %d of %d: %s, %s" % (n, len(steps), k, zv_run.WRITE_STEPS[k][2]))
-        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", FIRMWARE]
+        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--firmware-shown", FIRMWARE]
+        if k not in zv_run.READONLY_STEPS:
+            cmd.append("--writes-memory")
         clear = last_result_sha()
         if clear:
             cmd += ["--clear-result", clear]
@@ -635,7 +648,7 @@ def main():
         say("  shape (other movie formats look squeezed). Please report: the screen in each state, the focus frames in each, and anything C2 does that is not this.")
         if movie:
             say("  The closing session below saves a dump that reads the display tables: leave the preview at 3:2 for it.")
-    if applying and a.what not in NR_STATES + MRS_STATES:
+    if applying and a.what not in NR_STATES + MRS_STATES + READONLY_FORMS:
         if not movie:
             say(">>> BEFORE you unplug: switch to MOVIE mode (Still/Movie/S&Q button). Then unplug USB.")
             say("    If the live view is glitchy: start and stop a short recording, or run dump_info in movie mode.")

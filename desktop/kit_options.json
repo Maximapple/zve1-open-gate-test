@@ -247,6 +247,20 @@
     "custom-mr-s1s2-putback"
    ],
    "text": "Restore stock Custom MR during S1/S2 half-press block in appFw.so (0x35734fc: 0 -> 1)."
+  },
+  {
+   "name": "Probe 16-Ratio Aspect Markers (read-only)",
+   "args": [
+    "aspect-markers-probe"
+   ],
+   "text": "Read-only CT6 probe (am36): inspects appFw.so pid=0x400, COUNTERS 0x7df7c10, 0x7e44f74, and BKID 0x02cf0325 (ZERO writes, /dev/mem O_RDONLY only; OFFLINE-EMULATED ONLY)."
+  },
+  {
+   "name": "Probe Variable Shutter (read-only)",
+   "args": [
+    "var-shutter-probe"
+   ],
+   "text": "Read-only CT6 probe (vs36): inspects appFw.so pid=0x60b/0x8bb, BKID 0x02cf02e6, and cpapp 0x401c RAM via dir=0 DMA (ZERO writes, /dev/mem O_RDONLY only; OFFLINE-EMULATED ONLY)."
   }
  ],
  "boxes": [
