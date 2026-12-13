@@ -134,9 +134,14 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # q36 / q37 / q38: Dual Base ISO Toggle in Movie (dualbaseiso_zv_v1, contrib/zv-e1/dualbaseiso).
+    # OFFLINE-EMULATED ONLY -- not yet tested on physical hardware.
+    "q36": ("libJit_zv_q36.so", "64fb7962b94e3f21ac985eb52b987210617a796ba7249976a8779244818f79a2", "check (read-only) dualbaseiso_zv_v1: ELF guard, cave, and 5 hooks; no write"),
+    "q37": ("libJit_zv_q37.so", "993efd43d152769a53b2d6880b14a973ca5eb975bea382af944757748ad1e0b3", "apply dualbaseiso_zv_v1 (Trash/Delete or Switch Base ISO custom key toggles 800 <-> 12800 in Movie; shadow + Backup_write suppressed)"),
+    "q38": ("libJit_zv_q38.so", "e40bd040983d6a9ac38e3a4758405dd6397f9ef61abb401c3677c6c1d784ec29", "put back dualbaseiso_zv_v1 (5 hooks first, cave last)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "q": 8500, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 

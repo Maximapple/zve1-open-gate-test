@@ -226,6 +226,20 @@
     "--lim28-off"
    ],
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+  },
+  {
+   "name": "Apply Dual Base ISO toggle (OFFLINE-EMULATED ONLY)",
+   "args": [
+    "dualbaseiso"
+   ],
+   "text": "OFFLINE-EMULATED ONLY -- not yet tested on physical hardware. In Movie mode (non-Cine-EI), Trash/Delete or a Custom Key set to Switch Base ISO toggles ISO 800 <-> 12800 in volatile RAM (zero NVRAM backup writes)."
+  },
+  {
+   "name": "Put back Dual Base ISO toggle",
+   "args": [
+    "dualbaseiso-putback"
+   ],
+   "text": "Put the Dual Base ISO toggle hooks back to stock (q38)."
   }
  ],
  "boxes": [
