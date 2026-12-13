@@ -134,9 +134,39 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # Erlla Method 13 popup suppression (contrib/zv-e1/suppress_popups; 100% volatile RAM-only appFw.so patches; OFFLINE-EMULATED ONLY):
+    "HS36": ("libJit_zv_HS36.so", "5cbce55c8b9e788b67c9fc6a83732a77c7f18b8b6b0a5337fea6310542bbbfac",
+             "check (read-only) hs10bit_zve1_v1: 28 guards and 26 sites (13 seg0 + 13 .data.rel.ro, caution 0x42a -> 0x48b) in appFw.so"),
+    "HS37": ("libJit_zv_HS37.so", "709e7d221df40adf1ef2cb5111e6b17741d29cb9aa6bac4b7b16708a0d464e14",
+             "apply hs10bit_zve1_v1 (suppress XAVC HS 4:2:2 10bit caution 0x42a -> 0x48b in appFw.so; immediate in RAM; OFFLINE-EMULATED ONLY)"),
+    "HS38": ("libJit_zv_HS38.so", "b8b237a89b87082a53370bec885239d5ec86a9d4c5c95bbb22e4c841dcbabe4f",
+             "put back hs10bit_zve1_v1 (restore 26 sites to stock 0x42a / branch in appFw.so)"),
+    "NP36": ("libJit_zv_NP36.so", "f14562559da7d435e78fd39e4ba24dd8fcd46c4a89a525d9488516671808f223",
+             "check (read-only) ntscpal_zve1_v1: 5 guards and 2 sites (0x2145cfc, 0x21461d8) in appFw.so"),
+    "NP37": ("libJit_zv_NP37.so", "8fd15435c428984f1a75e8e6e92f72d78617536b520ee1be3e19cef50d4f4836",
+             "apply ntscpal_zve1_v1 (skip NTSC/PAL cautions 0x353/0x35b in appFw.so; warm standby/resume cycles only; OFFLINE-EMULATED ONLY)"),
+    "NP38": ("libJit_zv_NP38.so", "400b285b453e7fbb8fff1e50a4b25af4d24e9fac89d6cde4d8880eddf0988799",
+             "put back ntscpal_zve1_v1 (restore 2 cbz w21 branches in appFw.so)"),
 }
+DESIGN_BUILD = {
+    "HS36": "946681454a45d72e8bc886593857f4c1", "HS37": "946681454a45d72e8bc886593857f4c1", "HS38": "946681454a45d72e8bc886593857f4c1",
+    "NP36": "affd434d694ebeddd63e7ddc8116c505", "NP37": "affd434d694ebeddd63e7ddc8116c505", "NP38": "affd434d694ebeddd63e7ddc8116c505",
+}
+
+
+def step_prefix(step):
+    for pfx in ("HS", "NP"):
+        if step.startswith(pfx):
+            return pfx
+    return step[0]
+
+
+def step_level(step):
+    return int(step[len(step_prefix(step)):])
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "HS": 2600, "NP": 2700}[step_prefix(k)] + step_level(k) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
@@ -151,10 +181,16 @@ def write_result(data):
     outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    want_build = DESIGN_BUILD.get(WHICH)
+    if want_build:
+        got = next((ln[6:] for ln in lines if ln.startswith("build ") and len(ln) == 38), None)
+        if got != want_build:
+            problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
+            outcome = "NOT DONE (not this kit's library)"
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED", "CHECK PARTLY APPLIED"),
                    "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
@@ -455,7 +491,16 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E1: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zv/emu_zv_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = step_level(WHICH)
+        if WHICH in DESIGN_BUILD:
+            design = {"HS": "hs10bit_zve1_v1", "NP": "ntscpal_zve1_v1"}[step_prefix(WHICH)]
+            verb = {36: "check (read-only)", 37: "apply", 38: "put back"}[lvl]
+            head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in appFw.so\nbuild %s\n" % (
+                lvl, lvl, verb, design, DESIGN_BUILD[WHICH])
+            tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if lvl == 36
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if lvl == 37 else "put back"))
+            return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_zv

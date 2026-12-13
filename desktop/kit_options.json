@@ -226,6 +226,55 @@
     "--lim28-off"
    ],
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+  },
+  {
+   "name": "Suppress popups check",
+   "args": [
+    "--suppress-popups-check"
+   ],
+   "text": "Read-only (HS36 + NP36): check hs10bit_zve1_v1 and ntscpal_zve1_v1 guards/sites in appFw.so. Nothing is written. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Suppress popups only (both)",
+   "args": [
+    "--suppress-popups-only"
+   ],
+   "text": "Standalone RAM-only HS37 + NP37 (Erlla Method 13): hs10bit (0x42a -> 0x48b) takes effect immediately in RAM; ntsc-pal (0x353/0x35b) applies to warm standby/resume cycles only (not cold boot). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back popups (both)",
+   "args": [
+    "--suppress-popups-putback"
+   ],
+   "text": "Put back NP38 + HS38 in appFw.so RAM. Cold boot also restores stock."
+  },
+  {
+   "name": "Suppress HS 10-bit popup only",
+   "args": [
+    "--suppress-hs10bit-only"
+   ],
+   "text": "Standalone RAM-only HS37 (hs10bit_zve1_v1, 26 sites: 13 seg0 + 13 .data.rel.ro, 0x42a -> 0x48b): takes effect immediately in RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back HS 10-bit popup",
+   "args": [
+    "--suppress-hs10bit-putback"
+   ],
+   "text": "Put back HS38 (hs10bit_zve1_v1) in appFw.so RAM."
+  },
+  {
+   "name": "Suppress NTSC/PAL popup only",
+   "args": [
+    "--suppress-ntsc-pal-only"
+   ],
+   "text": "Standalone RAM-only NP37 (ntscpal_zve1_v1, 2 sites, 0x353/0x35b): applies to warm standby/resume cycles only (not cold boot). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back NTSC/PAL popup",
+   "args": [
+    "--suppress-ntsc-pal-putback"
+   ],
+   "text": "Put back NP38 (ntscpal_zve1_v1) in appFw.so RAM."
   }
  ],
  "boxes": [
@@ -284,6 +333,22 @@
    ],
    "default": false,
    "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
+  },
+  {
+   "name": "Suppress XAVC HS 10-bit popup",
+   "args": [
+    "--suppress-hs10bit"
+   ],
+   "default": false,
+   "text": "Append Erlla Method 13 hs10bit_zve1_v1 (HS37, 26 sites: 13 seg0 + 13 .data.rel.ro, caution 0x42a -> 0x48b): takes effect immediately in RAM. On putback, restores first (HS38). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Suppress NTSC/PAL popup",
+   "args": [
+    "--suppress-ntsc-pal"
+   ],
+   "default": false,
+   "text": "Append Erlla Method 13 ntscpal_zve1_v1 (NP37, 2 sites in rep_boot_controller::init, cautions 0x353/0x35b): applies to warm standby/resume cycles only (not cold boot). On putback, restores first (NP38). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
@@ -292,7 +357,10 @@
   "--nr-off",
   "--nrv-off",
   "--nrs-off",
-  "--lim28-off"
+  "--lim28-off",
+  "--suppress-hs10bit",
+  "--suppress-ntsc-pal",
+  "--suppress-popups"
  ],
  "modes": [
   {

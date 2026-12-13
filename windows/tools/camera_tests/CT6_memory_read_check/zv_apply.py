@@ -121,7 +121,34 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         # Erlla Method 13 popup suppression (hs10bit_zve1_v1 + ntscpal_zve1_v1; OFFLINE-EMULATED ONLY)
+         "suppress-popups": ("HS37", "NP37"), "suppress-popups-putback": ("NP38", "HS38"), "suppress-popups-check": ("HS36", "NP36"),
+         "suppress-hs10bit": ("HS37",), "suppress-hs10bit-putback": ("HS38",), "suppress-hs10bit-check": ("HS36",),
+         "suppress-ntsc-pal": ("NP37",), "suppress-ntsc-pal-putback": ("NP38",), "suppress-ntsc-pal-check": ("NP36",)}
+POPUP_FORMS = (
+    "suppress-popups", "suppress-popups-putback", "suppress-popups-check",
+    "suppress-hs10bit", "suppress-hs10bit-putback", "suppress-hs10bit-check",
+    "suppress-ntsc-pal", "suppress-ntsc-pal-putback", "suppress-ntsc-pal-check",
+)
+POPUP_CHECK_FORMS = ("suppress-popups-check", "suppress-hs10bit-check", "suppress-ntsc-pal-check")
+POPUP_FLAG_MAP = {
+    "--suppress-popups-only": "suppress-popups",
+    "--suppress-popups-putback": "suppress-popups-putback",
+    "--suppress-popups-check": "suppress-popups-check",
+    "--suppress-hs10bit-only": "suppress-hs10bit",
+    "--suppress-hs10bit-putback": "suppress-hs10bit-putback",
+    "--suppress-hs10bit-check": "suppress-hs10bit-check",
+    "--suppress-ntsc-pal-only": "suppress-ntsc-pal",
+    "--suppress-ntsc-pal-putback": "suppress-ntsc-pal-putback",
+    "--suppress-ntsc-pal-check": "suppress-ntsc-pal-check",
+}
+POPUP_NOTES = [
+    "Suppress Popups (Erlla Method 13): 100% volatile RAM-only appFw.so patches (zero flash, NAND, Backup.bin, or sdboot-loader writes).",
+    "hs10bit (hs10bit_zve1_v1, 26 sites: 13 seg0 + 13 .data.rel.ro, 0x42a -> 0x48b): takes effect immediately in RAM.",
+    "ntsc-pal (ntscpal_zve1_v1, 2 sites, 0x353/0x35b): applies to warm standby/resume cycles only (not cold boot).",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
@@ -431,6 +458,13 @@ def one_session_apply(what, plan, applying, new_state):
 
 
 def main():
+    raw_argv = list(sys.argv[1:])
+    found_pop = [f for f in POPUP_FLAG_MAP if f in raw_argv]
+    if len(found_pop) > 1:
+        raise SystemExit("Choose only one --suppress-*-check / -only / -putback flag. Nothing was sent.")
+    if found_pop:
+        f = found_pop[0]
+        raw_argv = [POPUP_FLAG_MAP[f] if x == f else x for x in raw_argv]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -454,13 +488,22 @@ def main():
     ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
-    a = ap.parse_args()
+    ap.add_argument("--suppress-popups", action="store_true", help="append Erlla Method 13 popup suppression (hs10bit_zve1_v1 + ntscpal_zve1_v1, or filtered by --popup-mode; "
+                                                                  "hs10bit immediate in RAM, ntsc-pal warm standby/resume only; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-hs10bit", action="store_true", help="append XAVC HS 4:2:2 10bit caution 0x42a -> 0x48b suppression (hs10bit_zve1_v1, HS37; immediate in RAM; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-ntsc-pal", action="store_true", help="append NTSC/PAL caution 0x353/0x35b suppression (ntscpal_zve1_v1, NP37; warm standby/resume cycles only, not cold boot; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--popup-mode", choices=("both", "hs10bit", "ntsc-pal"), default="both",
+                    help="popup group for --suppress-popups / standalone suppress-popups* (default: both); hs10bit is immediate in RAM, ntsc-pal applies to warm standby/resume cycles only")
+    a = ap.parse_args(raw_argv)
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
         raise SystemExit("--dry-run and --selftest: choose one. Nothing was sent.")
     movie = a.movie_check                            # ZV-E1: off unless asked for
     steps = STEPS[a.what]
+    if a.what in ("suppress-popups-check", "suppress-popups", "suppress-popups-putback") and a.popup_mode != "both":
+        suffix = {"suppress-popups-check": "-check", "suppress-popups": "", "suppress-popups-putback": "-putback"}[a.what]
+        steps = STEPS[f"suppress-{a.popup_mode}{suffix}"]
     state = a.what in APPLIES or a.what in APPLIES.values()          # an open-gate state or its put back (not the screen steps alone)
     if a.hevc and not state:
         raise SystemExit("--hevc goes with an open-gate apply or its put back (hevc25 / hevc25-putback are the HEVC step on its own). Nothing was sent.")
@@ -497,6 +540,15 @@ def main():
     elif any_nr:
         extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
+    if a.suppress_popups or a.suppress_hs10bit or a.suppress_ntsc_pal:
+        if a.what in POPUP_FORMS:
+            raise SystemExit("%s already selects popup suppression steps. Nothing was sent." % a.what)
+        want_hs = a.suppress_hs10bit or (a.suppress_popups and a.popup_mode in ("both", "hs10bit"))
+        want_np = a.suppress_ntsc_pal or (a.suppress_popups and a.popup_mode in ("both", "ntsc-pal"))
+        pop_apply = tuple((["HS37"] if want_hs else []) + (["NP37"] if want_np else []))
+        pop_putback = tuple((["NP38"] if want_np else []) + (["HS38"] if want_hs else []))
+        is_putback = a.what in APPLIES.values() or a.what in ("screen-putback", "hevc25-putback", "burst80-putback", "dsqmenu-putback", "nr-putback")
+        steps = (pop_putback + steps) if is_putback else (steps + pop_apply)
     closing = a.what in APPLIES or a.what == "screen"
     new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
@@ -525,7 +577,13 @@ def main():
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in POPUP_CHECK_FORMS:
+        say("This only READS: %s checks sites and guards in appFw.so. Nothing is written." % ", ".join(steps))
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if any(k.startswith(("HS", "NP")) for k in steps):
+        for line in POPUP_NOTES:
+            say("  " + line)
     if sensor:
         modes = {"P5": "0x820", "P6": "0x820", "Q5": "0x820", "Q6": "0x820", "A5": "0x820 and its SteadyShot Active mode 0x2820", "A6": "0x820 and 0x2820", "X5": "0x820 and its SteadyShot Active mode 0x2820", "X6": "0x820 and 0x2820", "H5": "0x8c0", "H6": "0x8c0", "B5": "0x8c0 and its SteadyShot Active mode 0x28c0", "B6": "0x8c0 and 0x28c0"}[sensor]
         say("%s: the sensor step (%s) is for drive mode %s, the 4K %s of a %s camera. Needed: the camera set to %s, APS-C, Proxy and S&Q off." % (
@@ -574,13 +632,13 @@ def main():
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
         say("Step 1 refuses if a movie buffer is open (the camera was in movie mode since it was switched on): then pull the battery and start again.")
-    elif a.what in NR_STATES:
+    elif a.what in NR_STATES or a.what in POPUP_FORMS:
         say("Before you go on: shooting mode stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Press C2 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what in POPUP_CHECK_FORMS else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, applying, new_state)
