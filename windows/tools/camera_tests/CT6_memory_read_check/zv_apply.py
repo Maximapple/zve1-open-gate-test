@@ -23,6 +23,8 @@ simulated camera.
   --movie-check    after an apply (or screen), the closing read-only session in movie mode described below. OFF by default since
                    2026-11-29 (on the A7S III it corrects a glitchy live view; that the ZV-E1 needs it is not known). --no-movie-check and
                    the earlier --no-movie-session are accepted (they are the default now).
+  --firmware VERSION  the firmware version the camera shows (Menu > Setup > Version), so the script does not ask
+  -y, --yes        confirmed already: do not ask to type YES before sending (every other check still runs)
   --dry-run / --selftest   each step's dry run or self-test, then the whole plan as ONE session on the simulated camera. Nothing is sent.
 
 The A7S III's default state, ported: open gate with the screen steps. On an A7S III (2026-11-22) it records a true 3840x2560
@@ -430,6 +432,27 @@ def one_session_apply(what, plan, applying, new_state):
     raise SystemExit(1)
 
 
+def confirmed(yes):
+    """YES before anything is sent: typed, or -y / --yes on the command line. Every other check still runs."""
+    if yes:
+        say("Confirmed on the command line (-y): writing to the camera's memory.")
+        return True
+    return input("Type YES to write to the camera's memory: ").strip() == "YES"
+
+
+def firmware_shown(given):
+    """The firmware version the camera shows: from --firmware VERSION if given, else asked. Must be FIRMWARE."""
+    if given is None:
+        shown = input("Firmware version in the camera's menu: ")
+    else:
+        say("Firmware version in the camera's menu (--firmware): %s" % given.strip())
+        shown = given
+    shown = shown.strip()
+    if shown != FIRMWARE:
+        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
+    return shown
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
@@ -450,6 +473,8 @@ def main():
                                                                "since 2026-11-29: on the A7S III it corrects a glitchy live view; not known to be needed here)")
     ap.add_argument("--no-movie-check", "--no-movie-session", dest="no_movie_check", action="store_true",
                     help="no closing read-only session (the default; accepted for the earlier launchers)")
+    ap.add_argument("-y", "--yes", action="store_true", help="confirmed already: do not ask to type YES before sending (every other check still runs)")
+    ap.add_argument("--firmware", metavar="VERSION", help="the firmware version the camera shows (Menu > Setup > Version), so the script does not ask; it must be %s or nothing is sent" % FIRMWARE)
     ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
     ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
@@ -578,9 +603,8 @@ def main():
         say("Before you go on: shooting mode stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Press C2 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
-        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    firmware_shown(a.firmware)
+    if not confirmed(a.yes):
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, applying, new_state)
