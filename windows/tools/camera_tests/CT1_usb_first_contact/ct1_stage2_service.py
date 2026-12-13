@@ -233,8 +233,10 @@ def first_msc_contact(session, inner, msc_device, tries=3, pause=2.0):
 def take_over_from_macos(session, inner):
     """macOS keeps its own mass-storage driver on the camera. libusb can talk to it only once that driver lets go,
     which macOS allows only as root (and, on macOS 27.2, only when started from Terminal). The card is unmounted
-    first; then PMCA-RE's UsbBackend.reset() detaches the driver from interface 0, and we verify that interface 0 no
-    longer has a kernel driver attached before claiming it. Nothing is sent to the camera here."""
+    first; then PMCA-RE's UsbBackend.reset() detaches the driver from interface 0, we verify that interface 0 no
+    longer has a kernel driver attached, and we probe claim_interface(0) + release_interface(0) because Darwin's
+    is_kernel_driver_active(0) can return False when IOUSBMassStorageDriver still holds exclusive ownership.
+    Nothing is sent to the camera here."""
     import os
     import time
     import usb.core
@@ -325,6 +327,11 @@ def take_over_from_macos(session, inner):
                 "launchers in the macos folder). Nothing was sent"
             )
             raise c.StopTest(msg)
+        if hasattr(usb.util, "release_interface"):
+            try:
+                usb.util.release_interface(dev, 0)
+            except usb.core.USBError as exc:
+                session.log("note", text="macOS interface 0 probe release returned %s: %s" % (type(exc).__name__, exc))
 
     session.log("note", text="macOS mass-storage driver detached through PMCA-RE UsbBackend.reset")
     session.say("macOS let go of the camera")

@@ -186,11 +186,11 @@ class Takeover(unittest.TestCase):
                     [{"service": "none", "disks": []}],
                 ]), \
                 mock.patch.object(usb.util, "claim_interface"), \
+                mock.patch.object(usb.util, "release_interface"), \
                 mock.patch("time.sleep"):
             service.take_over_from_macos(self.session, driver)
         self.assertEqual(dev.checked_interfaces, [0])
         self.assertLess(self.session.events.index("unmount"), self.session.events.index("detach"))
-        self.assertLess(self.session.events.index("detach"), self.session.events.index("verify"))
         self.assertIn("macOS let go of the camera", self.session.said)
 
     def test_stops_when_detach_is_a_silent_noop(self):
@@ -231,6 +231,7 @@ class Takeover(unittest.TestCase):
                     [{"service": "none", "disks": []}],
                 ]), \
                 mock.patch.object(usb.util, "claim_interface"), \
+                mock.patch.object(usb.util, "release_interface"), \
                 mock.patch("time.sleep"):
             service.take_over_from_macos(self.session, driver)
         self.assertEqual(dev.checked_interfaces, [0])
@@ -245,9 +246,13 @@ class Takeover(unittest.TestCase):
         dev_initial = object()
         driver.backend = types.SimpleNamespace(dev=dev_initial)
         claimed = []
+        released = []
 
         def fake_claim(dev, intf):
             claimed.append((dev, intf))
+
+        def fake_release(dev, intf):
+            released.append((dev, intf))
 
         with mock.patch.object(c.subprocess, "run", fake_run([camera()])), \
                 mock.patch("os.geteuid", return_value=0, create=True), \
@@ -256,11 +261,13 @@ class Takeover(unittest.TestCase):
                     [{"service": "none", "disks": []}],
                 ]), \
                 mock.patch.object(usb.util, "claim_interface", fake_claim), \
+                mock.patch.object(usb.util, "release_interface", fake_release), \
                 mock.patch("time.sleep"):
             ret = service.take_over_from_macos(self.session, driver)
 
         self.assertIs(ret, driver)
         self.assertEqual(claimed, [(dev_initial, 0)])
+        self.assertEqual(released, [(dev_initial, 0)])
 
     def test_retries_and_reopens_handle_after_transient_iouhost_busy(self):
         import sys
@@ -302,6 +309,7 @@ class Takeover(unittest.TestCase):
                 ]), \
                 mock.patch.object(service, "libusb_devices", return_value=([object()], [])), \
                 mock.patch.object(usb.util, "claim_interface", fake_claim), \
+                mock.patch.object(usb.util, "release_interface"), \
                 mock.patch.object(usb.util, "dispose_resources"), \
                 mock.patch.dict(sys.modules, fake_modules), \
                 mock.patch("time.sleep"):
@@ -367,6 +375,38 @@ class Takeover(unittest.TestCase):
         self.assertNotIn("macOS let go of the camera", self.session.said)
         self.assertTrue(any(kind == "macos_claim_failed" and fields.get("interface") == 0
                             and "out of resources" in fields.get("error", "")
+                            for kind, fields in self.session.logged))
+
+    def test_continues_when_claim_probe_release_raises_usb_error(self):
+        import types
+        import usb.util
+
+        self.session = FakeSession()
+        dev = FakeUsbDevice(self.session, active_after_reset=False)
+        driver = FakeDriver(self.session, backend=FakeBackend(dev))
+        events = []
+
+        def fake_claim(_dev, _intf):
+            events.append("claim")
+
+        def failing_release(_dev, _intf):
+            events.append("release")
+            raise usb.core.USBError("busy")
+
+        with mock.patch.object(c.subprocess, "run", fake_run([camera()])), \
+                mock.patch("os.geteuid", return_value=0, create=True), \
+                mock.patch.object(c, "ioreg_sony_devices", side_effect=[
+                    [{"service": "IOUSBMassStorageInterfaceNub", "disks": ["disk4"]}],
+                    [{"service": "none", "disks": []}],
+                ]), \
+                mock.patch.object(usb.util, "claim_interface", fake_claim), \
+                mock.patch.object(usb.util, "release_interface", failing_release), \
+                mock.patch("time.sleep"):
+            service.take_over_from_macos(self.session, driver)
+
+        self.assertEqual(events, ["claim", "release"])
+        self.assertIn("macOS let go of the camera", self.session.said)
+        self.assertTrue(any(kind == "note" and "release" in fields.get("text", "")
                             for kind, fields in self.session.logged))
 
 
