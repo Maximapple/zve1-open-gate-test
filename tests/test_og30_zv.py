@@ -17,8 +17,11 @@ import ct1_common as c  # noqa: E402
 import zv_apply  # noqa: E402
 import zv_run  # noqa: E402
 
-STEPS_30 = ("TO5", "TO6", "TO19", "TO20", "TON19", "TON20", "TOI19", "TOI20")
-SENSOR_STEPS_30 = ("TO5", "TO6")
+STEPS_30 = (
+    "TO5", "TO6", "TO19", "TO20", "TON19", "TON20", "TOI19", "TOI20",
+    "TW5", "TW6", "TW19", "TW20", "TWN19", "TWN20", "TWR19", "TWR20",
+)
+SENSOR_STEPS_30 = ("TO5", "TO6", "TW5", "TW6")
 
 
 def _run_apply(*args):
@@ -109,16 +112,21 @@ class Og30ZvOffline(unittest.TestCase):
         self.assertEqual(zv_run._split_step("TO5"), ("TO", "5"))
         self.assertEqual(zv_run._split_step("TON19"), ("TON", "19"))
         self.assertEqual(zv_run._split_step("TOI20"), ("TOI", "20"))
+        self.assertEqual(zv_run._split_step("TWR19"), ("TWR", "19"))
 
     def test_sensor_designs_and_headers_merge_all_four_ntsc_modes(self):
-        d = json.loads((DESIGNS / "ogsq_zv_30_v1.json").read_text(encoding="utf8"))
-        self.assertEqual(d["modes"], ["0x8c0", "0x28c0", "0x820", "0x2820"])
-        self.assertEqual(d["hz_flag"], 0)
-        self.assertEqual(len(d["stored_records"]), 4)
-        self.assertEqual(len(d["patches"]), 78)
-        hdr = (HEADERS / "expected_sites_ogsq_zv_30_v1.h").read_text(encoding="utf8")
-        self.assertIn("#define N_RECS 4", hdr)
-        self.assertIn("#define REC_VARIANTS 1", hdr)
+        for design_name, hdr_name in (
+            ("ogsq_zv_30_v1.json", "expected_sites_ogsq_zv_30_v1.h"),
+            ("ogh2816_zv_30_v1.json", "expected_sites_ogh2816_zv_30_v1.h"),
+        ):
+            d = json.loads((DESIGNS / design_name).read_text(encoding="utf8"))
+            self.assertEqual(d["modes"], ["0x8c0", "0x28c0", "0x820", "0x2820"])
+            self.assertEqual(d["hz_flag"], 0)
+            self.assertEqual(len(d["stored_records"]), 4)
+            self.assertEqual(len(d["patches"]), 78)
+            hdr = (HEADERS / hdr_name).read_text(encoding="utf8")
+            self.assertIn("#define N_RECS 4", hdr)
+            self.assertIn("#define REC_VARIANTS 1", hdr)
 
     def test_encoder_designs_cover_24_25_30_and_do_not_overlap_hevc25(self):
         designs = {}
@@ -126,6 +134,9 @@ class Og30ZvOffline(unittest.TestCase):
             ("ogfile2560_hs_s_zv_v3", 43),
             ("ogfile2560_hs_s_zv_v3nm", 43),
             ("ogfilesi2560_zv_v2", 6),
+            ("ogfile4224_zv_v2", 43),
+            ("ogfile4224nm_zv_v2", 43),
+            ("ogfile4224r300_zv_v2", 43),
         ):
             d = json.loads((DESIGNS / f"{jname}.json").read_text(encoding="utf8"))
             designs[jname] = d
@@ -176,6 +187,17 @@ class Og30ZvOffline(unittest.TestCase):
             (("putback30", "--si"), ("C20", "S17", "TOI20", "TO20", "L17", "TO6", "L14")),
             (("apply30", "--no-screen"), ("check", "L13", "TO5", "L16", "TO19")),
             (("apply30", "--nr-off"), ("check", "L13", "TO5", "L16", "TO19", "S16", "C19", "V16", "Y16")),
+            (("apply4224-30",), ("check", "L13", "N16", "TW5", "K16", "TW19", "S16", "C19")),
+            (("putback4224-30",), ("C20", "S17", "TW20", "K17", "TW6", "N17", "L14")),
+            (("apply4224_30",), ("check", "L13", "N16", "TW5", "K16", "TW19", "S16", "C19")),
+            (("putback4224_30",), ("C20", "S17", "TW20", "K17", "TW6", "N17", "L14")),
+            (("apply4224_30", "--putback"), ("C20", "S17", "TW20", "K17", "TW6", "N17", "L14")),
+            (("apply4224", "--rate30"), ("check", "L13", "N16", "TW5", "K16", "TW19", "S16", "C19")),
+            (("apply4224", "--30p"), ("check", "L13", "N16", "TW5", "K16", "TW19", "S16", "C19")),
+            (("apply4224_30", "--rate300"), ("check", "L13", "N16", "TW5", "K16", "TWR19", "S16", "C19")),
+            (("putback4224_30", "--rate300"), ("C20", "S17", "TWR20", "K17", "TW6", "N17", "L14")),
+            (("apply4224_30", "--no-meta"), ("check", "L13", "N16", "TW5", "K16", "TWN19", "S16", "C19")),
+            (("putback4224_30", "--no-meta"), ("C20", "S17", "TWN20", "K17", "TW6", "N17", "L14")),
         )
         for args, expected in cases:
             r = _run_apply(*args, "--dry-run")
@@ -184,6 +206,8 @@ class Og30ZvOffline(unittest.TestCase):
 
         for bad in (
             ("apply30", "--rate300"),
+            ("apply4224_30", "--si"),
+            ("apply4224_30", "--rate300", "--no-meta"),
             ("apply30", "--si", "--no-meta"),
             ("applypal25", "--rate30"),
             ("apply4224pal25", "--rate30"),
@@ -194,18 +218,27 @@ class Og30ZvOffline(unittest.TestCase):
     def test_kit_options_and_launchers(self):
         ko = json.loads((ROOT / "desktop/kit_options.json").read_text(encoding="utf8"))
         by_args = {tuple(a["args"]): a for a in ko["actions"]}
-        for args in (("apply30",), ("putback30",)):
+        for args in (("apply30",), ("putback30",), ("apply4224_30",), ("apply4224_30", "--rate300"), ("putback4224_30",)):
             self.assertIn(args, by_args, args)
-        self.assertIn("OFFLINE-EMULATED ONLY", by_args[("apply30",)]["text"])
+        for apply_args in (("apply30",), ("apply4224_30",), ("apply4224_30", "--rate300")):
+            self.assertIn("OFFLINE-EMULATED ONLY", by_args[apply_args]["text"])
 
-        for stem in ("open_gate_apply_30p", "open_gate_putback_30p"):
+        for stem in (
+            "open_gate_apply_30p",
+            "open_gate_putback_30p",
+            "open_gate_apply_4224x2816_30p",
+            "open_gate_putback_4224x2816_30p",
+            "open_gate_apply_4224x2816_30p_300mbps",
+            "open_gate_putback_4224x2816_30p_300mbps",
+        ):
             mac = ROOT / "macos" / f"{stem}.command"
             win = ROOT / "windows" / f"{stem}.cmd"
             self.assertTrue(mac.is_file(), mac)
             self.assertTrue(win.is_file(), win)
             self.assertTrue(os.access(mac, os.X_OK), f"{mac} is not executable")
-        self.assertIn("OFFLINE-EMULATED ONLY", (ROOT / "macos/open_gate_apply_30p.command").read_text(encoding="utf8"))
-        self.assertIn("OFFLINE-EMULATED ONLY", (ROOT / "windows/open_gate_apply_30p.cmd").read_text(encoding="utf8"))
+        for stem in ("open_gate_apply_30p", "open_gate_apply_4224x2816_30p", "open_gate_apply_4224x2816_30p_300mbps"):
+            self.assertIn("OFFLINE-EMULATED ONLY", (ROOT / "macos" / f"{stem}.command").read_text(encoding="utf8"))
+            self.assertIn("OFFLINE-EMULATED ONLY", (ROOT / "windows" / f"{stem}.cmd").read_text(encoding="utf8"))
 
     def test_elf_static_audit_all_libs(self):
         for step in STEPS_30:

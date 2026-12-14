@@ -474,6 +474,16 @@ def emit_mp_header(name: str, av: bytes, lm: bytes) -> tuple[dict, str, str]:
     g_lm = [(0, lm[:16])]
     for off, _, old, _ in tabs["libmpr.so"]:
         if off in code:
+            if len(code) > 2:
+                for k in (-8, -4, 4, 8):
+                    g = (off + k, lm[off + k : off + k + 4])
+                    if off + k not in code and g not in g_lm:
+                        g_lm.append(g)
+            else:
+                g_lm.append((off - 4, lm[off - 4 : off]))
+            continue
+        if len(old) == 4:
+            assert (off - 4 - COMB) % 0x18 == 0 and struct.unpack("<HH", old) == (3840, 2160)
             g_lm.append((off - 4, lm[off - 4 : off]))
             continue
         assert (off - 6 - COMB) % 0x18 == 0 and struct.unpack_from("<H", lm, off - 2)[0] == 3840

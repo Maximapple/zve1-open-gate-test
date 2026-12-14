@@ -110,6 +110,28 @@
    "text": "Put the 30p (29.97p) 3840x2560 state back to stock (press C2 until the screen is at 3:2 first)."
   },
   {
+   "name": "Open Gate 4224 x 2816 at 30p (29.97p) [OFFLINE-EMULATED ONLY]",
+   "args": [
+    "apply4224_30"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1. On a 59.94 Hz (NTSC) camera: 4224 x 2816 open gate at 24p/30p (29.97p) (steps TW5 + N16 + K16 + TW19 + L13). Add --rate300 for 300 Mbps 100M paths. Camera playback is unsupported; play clips on a computer."
+  },
+  {
+   "name": "Open Gate 4224 x 2816 at 30p (29.97p), 300 Mbps [OFFLINE-EMULATED ONLY]",
+   "args": [
+    "apply4224_30",
+    "--rate300"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1. On a 59.94 Hz (NTSC) camera: 4224 x 2816 open gate at 24p/30p (29.97p) with 300 Mbps on >=100M settings (steps TW5 + N16 + K16 + TWR19 + L13; use a V60/V90 card). Camera playback is unsupported."
+  },
+  {
+   "name": "Put back 4224 x 2816 at 30p (29.97p)",
+   "args": [
+    "putback4224_30"
+   ],
+   "text": "Put the 30p (29.97p) 4224x2816 state back to stock (press C2 until the screen is at 3:2 first). Add --rate300 if applied with --rate300."
+  },
+  {
    "name": "Apply 4224 x 2816, PAL camera (25p)",
    "args": [
     "apply4224pal25"

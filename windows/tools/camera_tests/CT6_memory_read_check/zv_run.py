@@ -145,9 +145,19 @@ WRITE_STEPS = {
     "TON20": ("libJit_zv_TON20.so", "9333502a3028465cb6189762c597dac081fe26e60c99e802c1a54ae379239d74", "put back ogfile2560_hs_s_zv_v3nm (OFFLINE-EMULATED ONLY)"),
     "TOI19": ("libJit_zv_TOI19.so", "1b40e2542cf8fda7a728b0e5833548d6a57efcdcfba98f1bd5ccec6fd8476b57", "apply ogfilesi2560_zv_v2 (XAVC S-I 4K at 3840x2560, 23.98p, 25p and 29.97p: 24 + 1 sites; OFFLINE-EMULATED ONLY)"),
     "TOI20": ("libJit_zv_TOI20.so", "d893b7113e40bac2bae5f3fb3a83c3a186806433242255134b62b8f72d9fccac", "put back ogfilesi2560_zv_v2 (OFFLINE-EMULATED ONLY)"),
+    # TW5/TW6: 4224x2816 merged 59.94 Hz sensor step, TW19/TW20: 4224x2816 Long-GOP {23.98p, 25p, 29.97p} + meta,
+    # TWN19/TWN20: same without MP4 metadata, TWR19/TWR20: same with 300 Mbps on >=100M settings.
+    "TW5": ("libJit_zv_TW5.so", "4c6e02c2554e79492d5b71a3ff57e02ee2c818e6b4f6bcaebb822457a5d6951a", "apply ogh2816_zv_30_v1 (merged 59.94 Hz 4224x2816 sensor design for 23.98p & 29.97p + SteadyShot Active: 0x8c0, 0x28c0, 0x820, 0x2820; OFFLINE-EMULATED ONLY)"),
+    "TW6": ("libJit_zv_TW6.so", "90b0c39a9b21a4ceaad41ccf69549684e9133fd38ce1458cdc367fa8daf49808", "put back ogh2816_zv_30_v1 (OFFLINE-EMULATED ONLY)"),
+    "TW19": ("libJit_zv_TW19.so", "1e3bfcd0cdcb31992b58e2e95f9f70b2d80223a9203c506d7f116c72ae78d466", "apply ogfile4224_zv_v2 (4224x2816 XAVC HS/S 4K at 23.98p, 25p and 29.97p + MP4 metadata; OFFLINE-EMULATED ONLY)"),
+    "TW20": ("libJit_zv_TW20.so", "4dea983253c90471da9b69a3949272acc7cebb7b881dff92b96041c2763ad3fe", "put back ogfile4224_zv_v2 (OFFLINE-EMULATED ONLY)"),
+    "TWN19": ("libJit_zv_TWN19.so", "1decb257162ac6b78a57201252d5b38dc57dd57ab1d8338d9d20c48b4f5f8e99", "apply ogfile4224nm_zv_v2 (4224x2816 XAVC HS/S 4K at 23.98p, 25p and 29.97p, no MP4 metadata; OFFLINE-EMULATED ONLY)"),
+    "TWN20": ("libJit_zv_TWN20.so", "1135e1bb9b15cea338e204a7da7963a381eafec0a01cf68f9fdccfb2e5373fe7", "put back ogfile4224nm_zv_v2 (OFFLINE-EMULATED ONLY)"),
+    "TWR19": ("libJit_zv_TWR19.so", "c78bb169022a8fa261f45d363f10d6655a4836ff0697e9e62c0956faf4e0304e", "apply ogfile4224r300_zv_v2 (4224x2816 XAVC HS/S 4K at 23.98p, 25p and 29.97p, 300 Mbps on >=100M + MP4 metadata; OFFLINE-EMULATED ONLY)"),
+    "TWR20": ("libJit_zv_TWR20.so", "bddb23bb111f1e2178c25f43485ac3289e0574b16921ef2f2b680ca9787c5967", "put back ogfile4224r300_zv_v2 (OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-_PREFIX_BASE = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "TO": 2600, "TON": 2700, "TOI": 2800}
+_PREFIX_BASE = {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "TO": 2600, "TON": 2700, "TOI": 2800, "TW": 2900, "TWN": 3000, "TWR": 3100}
 _split_step = lambda k: (re.match(r"^[A-Za-z]+", k).group(0), re.sub(r"^[A-Za-z]+", "", k))
 LEVELS.update({k: _PREFIX_BASE[_split_step(k)[0]] + int(_split_step(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"

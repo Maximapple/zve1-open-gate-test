@@ -211,5 +211,8 @@ The A7S III kit's new state on this body: the central 4224 × 2816 of the sensor
 - **3840 × 2560 (`TO5`/`TO6` `ogsq_zv_30_v1`, `TO19`/`TO20` `ogfile2560_hs_s_zv_v3`, `TON19`/`TON20` `ogfile2560_hs_s_zv_v3nm`, `TOI19`/`TOI20` `ogfilesi2560_zv_v2`)**:
   - Sensor (`build_sensor30_zv.py`): `MULTI_REC` (`N_RECS=4`, `REC_VARIANTS=1` `59.94 Hz`, `REC=0x170` B) merged patch across `0x8c0`, `0x28c0`, `0x820`, `0x2820` (`78` sites, `6,352` B, `70` `rec_bytes`), computed with `hz_flag=0` in ARM32 Thumb-2 Unicorn on `cpapp-b.bin`; `0x820`/`0x2820` timings `(313, 3836, 137, 19)`.
   - Encoder (`build_ogfile30_zv.py`): union `{23.98p, 25p, 29.97p}` across `43` Long-GOP descriptors + `6` XAVC S-I descriptors (`--si`, `TOI19`/`TOI20`), verified in `av-cam.bin` (`MATCH` `0x220E84`, `UNITFN` `0x218E1C`, `CLIPFN` `0x194C74`), `libmpr.so` (`0x207D14`), and `vcd_firmware_imola2.bin` (`0x800659D8`).
-  - Step IDs use `TO` / `TON` / `TOI` prefixes (`LEVELS` `2605..2820`) to avoid case-sensitive and case-insensitive collisions across `origin/main` and all open PRs.
-  - **Status:** **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+- **4224 × 2816 (`TW5`/`TW6` `ogh2816_zv_30_v1`, `TW19`/`TW20` `ogfile4224_zv_v2`, `TWN19`/`TWN20` `ogfile4224nm_zv_v2`, `TWR19`/`TWR20` `ogfile4224r300_zv_v2`)**:
+  - Sensor (`build_sensor30_zv.py`): `MULTI_REC` (`N_RECS=4`, `REC_VARIANTS=1` `59.94 Hz`) merged patch across `0x8c0`, `0x28c0`, `0x820`, `0x2820` (`78` sites, `6,352` B, `70` `rec_bytes`), ratio `27/32`.
+  - Encoder (`build_ogfile30_zv.py`): union `{23.98p, 25p, 29.97p}` across `43` Long-GOP descriptors (`UseCore=2`, `rows_first=1408`, Level 6 or Level 6.1 `300/340 Mbps` on `>=96M` with `--rate300`), verified in `av-cam.bin`, `libmpr.so`, and `vcd_firmware_imola2.bin` (`4224x2816` `ld <= 0x486`, `multi <= 0x474`, 4:2:0 `single_frame_cd <= 0x477`).
+- **Step ID collision isolation:** `TO`/`TON`/`TOI` (`2605..2820`) and `TW`/`TWN`/`TWR` (`2905..3120`) are disjoint from `origin/main` and all open PRs (case-sensitive and case-insensitive).
+- **Status:** **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
