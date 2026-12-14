@@ -226,6 +226,27 @@
     "--lim28-off"
    ],
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+  },
+  {
+   "name": "Check Aspect Markers (read-only)",
+   "args": [
+    "--aspect-markers-check"
+   ],
+   "text": "Read-only check of Backup_write@PLT+8 clamp (AB36) and 16:9 Aspect Marker unlock (AS36) in appFw.so RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Apply Aspect Markers (16 ratios)",
+   "args": [
+    "--aspect-markers-only"
+   ],
+   "text": "Unlock 16:9 Aspect Marker (val=15) for full 16-ratio parity in RAM (AB37 clamp + AS37). Variable Shutter is already stock on ZV-E1 2.02. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back Aspect Markers",
+   "args": [
+    "--aspect-markers-putback"
+   ],
+   "text": "Put Aspect Markers and Backup_write clamp back to stock (AS38 + AB38) in appFw.so RAM."
   }
  ],
  "boxes": [
@@ -284,6 +305,14 @@
    ],
    "default": false,
    "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
+  },
+  {
+   "name": "Unlock 16-ratio Aspect Markers",
+   "args": [
+    "--aspect-markers"
+   ],
+   "default": false,
+   "text": "Append Backup_write clamp (AB37) + 16:9 Aspect Marker unlock (AS37) for all 16 ratios (val=0..15) in appFw.so RAM (Variable Shutter already stock on ZV-E1 2.02). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
@@ -292,7 +321,8 @@
   "--nr-off",
   "--nrv-off",
   "--nrs-off",
-  "--lim28-off"
+  "--lim28-off",
+  "--aspect-markers"
  ],
  "modes": [
   {

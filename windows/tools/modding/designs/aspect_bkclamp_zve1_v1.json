@@ -1,0 +1,250 @@
+{
+ "schema_version": 1,
+ "design": "aspect_bkclamp_zve1_v1",
+ "build": "zv_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Backup_write@PLT+8 safety clamp for Aspect Markers 16:9 (0x02CF0323/0x02CF0324 >= 15 -> 0, volatile RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "persistent_writes": false,
+ "bkids": [
+  "0x2cf0323",
+  "0x2cf0324"
+ ],
+ "rx_cave": "0x17d7010..0x17d70e8",
+ "rw_slots": [
+  "0x9691fc0",
+  "0x9691fc8"
+ ],
+ "target_library": "appFw.so",
+ "patches": [
+  {
+   "id": "ABK-cave-0",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d7010",
+   "va": "0x17d7010",
+   "len": 16,
+   "old": "90d32205000000000101000038010000",
+   "new": "420600b42e7c1053ef598052df010f6b",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x0"
+  },
+  {
+   "id": "ABK-cave-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d7020",
+   "va": "0x17d7020",
+   "len": 16,
+   "old": "000000000000000060d5220500000000",
+   "new": "c10500542e3c0053cf8d0c51ff050071",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x10"
+  },
+  {
+   "id": "ABK-cave-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d7030",
+   "va": "0x17d7030",
+   "len": 16,
+   "old": "01010000380100000000000000000000",
+   "new": "480500544e004039df3d0071e3040054",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x20"
+  },
+  {
+   "id": "ABK-cave-3",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d7040",
+   "va": "0x17d7040",
+   "len": 16,
+   "old": "30d72205000000000101000038010000",
+   "new": "0f0000100e088e52ae2fa072ef010ecb",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x30"
+  },
+  {
+   "id": "ABK-cave-4",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d7050",
+   "va": "0x17d7050",
+   "len": 16,
+   "old": "000000000000000000d9220500000000",
+   "new": "ce030fcb10f881520f4986522f5ea072",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x40"
+  },
+  {
+   "id": "ABK-cave-5",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d7060",
+   "va": "0x17d7060",
+   "len": 16,
+   "old": "01010000380100000000000000000000",
+   "new": "df010febc00200540fbf87522f5ea072",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x50"
+  },
+  {
+   "id": "ABK-cave-6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d7070",
+   "va": "0x17d7070",
+   "len": 16,
+   "old": "d0da2205000000000101000038010000",
+   "new": "df010feb400200540fd889524f5ea072",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x60"
+  },
+  {
+   "id": "ABK-cave-7",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d7080",
+   "va": "0x17d7080",
+   "len": 16,
+   "old": "0000000000000000a0dc220500000000",
+   "new": "df010febc00100540f9e94524f5fa072",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x70"
+  },
+  {
+   "id": "ABK-cave-8",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d7090",
+   "va": "0x17d7090",
+   "len": 16,
+   "old": "01010000380100000000000000000000",
+   "new": "df010feb400100548f0c95524f5fa072",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x80"
+  },
+  {
+   "id": "ABK-cave-9",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d70a0",
+   "va": "0x17d70a0",
+   "len": 16,
+   "old": "70de2205000000000101000038010000",
+   "new": "df010febc00000540f4e9252ef68a072",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0x90"
+  },
+  {
+   "id": "ABK-cave-10",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d70b0",
+   "va": "0x17d70b0",
+   "len": 16,
+   "old": "000000000000000040e0220500000000",
+   "new": "df010feb2101005410f98152cff503d0",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0xa0"
+  },
+  {
+   "id": "ABK-cave-11",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d70c0",
+   "va": "0x17d70c0",
+   "len": 16,
+   "old": "01010000380100000000000000000000",
+   "new": "f001108b4e0040f9cefd48d3cedd78d3",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0xb0"
+  },
+  {
+   "id": "ABK-cave-12",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d70d0",
+   "va": "0x17d70d0",
+   "len": 16,
+   "old": "10e22205000000000101000038010000",
+   "new": "0e0200f9e20310aa30f501d0118e46f9",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0xc0"
+  },
+  {
+   "id": "ABK-cave-13",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8 clamp island",
+   "file_off": "0x17d70e0",
+   "va": "0x17d70e0",
+   "len": 8,
+   "old": "0000000000000000",
+   "new": "10623491761e0014",
+   "code": true,
+   "note": "dead .rela.dyn ABS64 cave +0xd0"
+  },
+  {
+   "id": "ABK-hook-plt8",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "Backup_write@PLT+8",
+   "file_off": "0x17deab8",
+   "va": "0x17deab8",
+   "len": 4,
+   "old": "10623491",
+   "new": "56e1ff17",
+   "code": true,
+   "note": "add x16, x16, #0xd18 -> b aspect_bkclamp cave"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x17deabc",
+   "va": "0x17deabc",
+   "len": 4,
+   "expected": "20021fd6",
+   "note": "Backup_write@PLT + 12 (br x17)"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x17d7000",
+   "va": "0x17d7000",
+   "len": 16,
+   "expected": "01010000380100000000000000000000",
+   "note": "pre-guard before .rela.dyn cave"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x17d70e8",
+   "va": "0x17d70e8",
+   "len": 16,
+   "expected": "e0e32205000000000101000038010000",
+   "note": "post-guard after .rela.dyn cave"
+  }
+ ]
+}

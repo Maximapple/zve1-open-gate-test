@@ -201,6 +201,7 @@ Every stop prints a reason, and says either "Nothing was sent" or what was sent.
 - `macos/`: `setup.command` and the `.command` launchers; they run `windows/tools`.
 - `android/ZVE1-OpenGate.apk`: the phone app, carrying `windows/tools` as published here.
 - `desktop/`: the desktop window (`open_gate_window.py`; `kit_options.json` lists this kit's launchers and options; `desktop/README.md`); `windows/open_gate_window.cmd` and `macos/open_gate_window.command` start it.
+- `contrib/zv-e1/aspect_markers/`: 100% volatile RAM-only full 16-ratio Movie Aspect Markers unlock (`aspect_bkclamp_zve1_v1` `AB36/AB37/AB38` + `aspect16_zve1_v1` `AS36/AS37/AS38`; Variable Shutter `HIGH_RES_SS` is already stock in ZV-E1 2.02). **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
 - `PORT_NOTES.md`: how the A7S III kit maps onto the ZV-E1, what is the same, what differs, and what is guessed.
 
 Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `windows/tools/third_party`, MIT licence).

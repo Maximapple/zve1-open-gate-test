@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "design": "aspect16_zve1_v1",
+ "build": "zv_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "Unlock full 16-ratio Movie Aspect Markers (enables 16:9 val=15 in appFw.so; Variable Shutter already stock)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "persistent_writes": false,
+ "stock_parity_note": "Variable Shutter (HIGH_RES_SS) is already 100% enabled in stock ZV-E1 2.02 firmware.",
+ "target_library": "appFw.so",
+ "patches": [
+  {
+   "id": "ASP-guard-0xf",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "aspect_marker_apply_check",
+   "file_off": "0x272fec8",
+   "va": "0x272fec8",
+   "len": 4,
+   "old": "41030054",
+   "new": "1a000014",
+   "code": true,
+   "note": "b.ne #0x272ff30 -> b #0x272ff30 (do not reset val=15 16:9 to Off)"
+  },
+  {
+   "id": "ASP-haita-15",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "HAITA_TBL[0x606]",
+   "file_off": "0x4568a54",
+   "va": "0x4568a54",
+   "len": 4,
+   "old": "01010100",
+   "new": "01010101",
+   "code": true,
+   "note": "HAITA[0x606] bytes[12..15]: enable idx 15 (16:9) 0 -> 1"
+  },
+  {
+   "id": "ASP-leaf-row8",
+   "binary": "appFw.so",
+   "kind": "data.rel.ro",
+   "function": "menu_leaf_0x547c3e0",
+   "file_off": "0x54adc76",
+   "va": "0x54bdc76",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "row[8] (val=15, 16:9) c13 +0x36: 0 -> 1 (.data.rel.ro)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x272feb8",
+   "va": "0x272feb8",
+   "len": 16,
+   "expected": "150040b9e00313aa33291a94bf3e0071",
+   "note": "aspect marker check pre-guard (cmp w21, #0xf)"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x272fecc",
+   "va": "0x272fecc",
+   "len": 16,
+   "expected": "e00314aab074c797b52f40f96e000694",
+   "note": "aspect marker check post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x4568a44",
+   "va": "0x4568a44",
+   "len": 16,
+   "expected": "01000000010101010101010101010101",
+   "note": "HAITA[0x606] pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x4568a58",
+   "va": "0x4568a58",
+   "len": 16,
+   "expected": "00000000000000000101010100000000",
+   "note": "HAITA[0x606] post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x54adc66",
+   "va": "0x54bdc66",
+   "len": 16,
+   "expected": "01000000000000000000000000000000",
+   "note": "menu row[8] pre-guard (.data.rel.ro)"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x54adc78",
+   "va": "0x54bdc78",
+   "len": 16,
+   "expected": "000000000000000000000000ffffffff",
+   "note": "menu row[8] post-guard (.data.rel.ro)"
+  }
+ ]
+}

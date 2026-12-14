@@ -121,7 +121,16 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         # Full 16-ratio Aspect Markers + Backup_write safety clamp (contrib/zv-e1/aspect_markers; OFFLINE-EMULATED ONLY)
+         "aspect-markers-check": ("AB36", "AS36"),
+         "aspect-markers": ("AB36", "AB37", "AS36", "AS37"),
+         "aspect-markers-putback": ("AS38", "AB38")}
+ASPECT_FLAG_MAP = {
+    "--aspect-markers-check": "aspect-markers-check",
+    "--aspect-markers-only": "aspect-markers",
+    "--aspect-markers-putback": "aspect-markers-putback",
+}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
@@ -338,8 +347,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    # the de-squeeze menu step and aspect-markers bring their own read-only checks (d36, AB36/AS36)
+    return (("check",) if applying and "d36" not in steps and "AB36" not in steps else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -431,6 +440,13 @@ def one_session_apply(what, plan, applying, new_state):
 
 
 def main():
+    raw_argv = list(sys.argv[1:])
+    found_asp = [f for f in ASPECT_FLAG_MAP if f in raw_argv]
+    if len(found_asp) > 1:
+        raise SystemExit("Choose only one --aspect-markers-check / -only / -putback flag. Nothing was sent.")
+    if found_asp:
+        f = found_asp[0]
+        raw_argv = [ASPECT_FLAG_MAP[f] if x == f else x for x in raw_argv]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -454,7 +470,8 @@ def main():
     ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
-    a = ap.parse_args()
+    ap.add_argument("--aspect-markers", action="store_true", help="append full 16-ratio Movie Aspect Markers (AB37 clamp + AS37 16:9 unlock; Variable Shutter already stock; OFFLINE-EMULATED ONLY)")
+    a = ap.parse_args(raw_argv)
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
@@ -473,8 +490,10 @@ def main():
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if any_nr and a.what == "dsqmenu-check":
-        raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if any_nr and a.what in ("dsqmenu-check", "aspect-markers-check"):
+        raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
+    if a.aspect_markers and a.what == "aspect-markers-check":
+        raise SystemExit("aspect-markers-check is read-only; --aspect-markers applies to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -491,12 +510,14 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "aspect-markers")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
         extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
+    if a.aspect_markers and not a.what.startswith("aspect-markers"):
+        steps = steps + ("AB37", "AS37") if applying else ("AS38", "AB38") + steps
     closing = a.what in APPLIES or a.what == "screen"
     new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
@@ -559,8 +580,10 @@ def main():
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    if a.what.startswith("aspect-markers") or a.aspect_markers:
+        say("Aspect Markers 16-ratio unlock (aspect_bkclamp_zve1_v1 + aspect16_zve1_v1, 100%% volatile RAM; Variable Shutter already stock). OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
     if applying:
-        if not new_state and a.what not in NR_STATES:
+        if not new_state and a.what not in NR_STATES and a.what != "aspect-markers":
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
