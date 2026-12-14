@@ -555,14 +555,14 @@
   },
   "W40": {
    "file": "libJit_zv_W40.so",
-   "sha256": "4d0b68ef8bb9ccba91a15ca5086d40af4fb40eeea34d0df74b24db587d56fcff",
-   "size": 14824,
+   "sha256": "d4a171398226377882bce66685364166a522177ff5eaa1b9832d42d208438f7d",
+   "size": 15424,
    "what": "FLASH: install the start-up loader (copies its checked files to /etc/zvboot and writes /etc/ld.so.preload)"
   },
   "W41": {
    "file": "libJit_zv_W41.so",
-   "sha256": "36a8db42a1a2d05fa46945b18bd08661eff1c2ede03c745db38921aaee4cb6ec",
-   "size": 7040,
+   "sha256": "4f7f99bae9b80de1f346b6e9c0f9a01404cb31f80b45eb5724acbae43b6b860e",
+   "size": 7240,
    "what": "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/zvboot and RAM marks)"
   },
   "W42": {

@@ -235,6 +235,12 @@ static void run(void)
 }
 #endif
 
+__attribute__((unused)) static void fsync_dir(const char *path)
+{
+    i64 dfd = sys_open(path, O_RDONLY | O_DIRECTORY, 0);
+    if (dfd >= 0) { sys_fsync(dfd); sys_close(dfd); }
+}
+
 __attribute__((unused)) static int place(const char *to, const u8 *bytes, u64 n, int mode)
 {
     static u8 back[MAX_FILE];
@@ -302,6 +308,19 @@ static void run(void)
     else if (p == 2) put("!! " PRELOAD " holds something that is not this loader's line (shown above): run the uninstall step first; nothing is written\n");
     else if (!power_on_number()) put("!! the kernel's count of suspends cannot be read or is 0: install from a resumed state; nothing is written\n");
     else {
+        /* Reinstall safety (AGENTS.md § 2): remove /etc/ld.so.preload BEFORE copying any file into /etc/zvboot,
+         * so no program can load a half-replaced hook/helper pair; write /etc/ld.so.preload LAST. */
+        if (p == 1) {
+            sys_unlink(PRELOAD);
+            sys_unlink(PRELOAD ".new");
+            fsync_dir("/etc");
+            if (preload_state(0) != 0) {
+                put("NOT DONE: " PRELOAD " could not be removed before copying; nothing copied. Run uninstall first\n");
+                out_end();
+                return;
+            }
+            put("  " PRELOAD ": removed temporarily before copying new build\n");
+        }
         i64 r = sys_mkdir(FLASH, 0700);
         int ok = r == 0 || r == -EEXIST;
         if (!ok) { put("!! the folder " FLASH " could not be made ("); putn(r); put(")\n"); }
@@ -310,13 +329,18 @@ static void run(void)
             ok = copy_one(f);
             put("  "); put(f->name); put(ok ? ": copied to flash, read back, SHA-256 as built\n" : ": !! the copy on flash is not as built\n");
         }
+        fsync_dir(FLASH);
         if (ok && folder_state(FLASH, 0)) { ok = 0; put("!! the installed copy does not check out as a whole\n"); }
-        if (!ok) put(p == 1 ? "NOT DONE: the copy failed; " PRELOAD " was left as it was. Run the uninstall step, then start again\n"
-                            : "NOT DONE: the copy failed; " PRELOAD " was not written, so nothing of this is used. Run the uninstall step, then start again\n");
-        else if (p == 1) { put("DONE: the files of build " ZVBOOT_BUILD " are installed; " PRELOAD " already held this loader's line\n"); }
-        else if (!place(PRELOAD, (const u8 *)PRELOAD_TEXT, sizeof PRELOAD_TEXT - 1, 0644) || preload_state(0) != 1)
+        if (!ok) {
+            put("NOT DONE: the copy failed; " PRELOAD " is absent so nothing of this is used. Run the uninstall step, then start again\n");
+        } else if (!place(PRELOAD, (const u8 *)PRELOAD_TEXT, sizeof PRELOAD_TEXT - 1, 0644) || preload_state(0) != 1) {
             put("NOT DONE: " PRELOAD " could not be written; the files are on flash but nothing uses them. Run the uninstall step\n");
-        else { put("DONE: the start-up loader is INSTALLED (plan selected at boot via ZVE1BOOT.TXT on SD card)\n"); }
+        } else {
+            fsync_dir("/etc");
+            put(p == 1
+                ? "DONE: reinstalled build " ZVBOOT_BUILD " (hook removed before copy, restored last)\n"
+                : "DONE: the start-up loader is INSTALLED (plan selected at boot via ZVE1BOOT.TXT on SD card)\n");
+        }
     }
     out_end();
 }
@@ -336,8 +360,10 @@ static void run(void)
     put(PRELOAD ": "); put(p == 0 ? "was absent\n" : p == 1 ? "held this loader's line\n" : "held something else (shown above)\n");
     sys_unlink(PRELOAD);
     sys_unlink(PRELOAD ".new");
+    fsync_dir("/etc");
     int listed = for_names(FLASH, 0, remove_in, 1);
     sys_rmdir(FLASH);
+    fsync_dir("/etc");
     put(FLASH ": "); put(listed ? "its files and the folder removed\n" : "was absent\n");
     for_names(STAGE, 0, remove_in, 1);
     sys_rmdir(STAGE);

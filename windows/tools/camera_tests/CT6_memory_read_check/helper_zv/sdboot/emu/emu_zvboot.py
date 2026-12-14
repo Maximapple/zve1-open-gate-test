@@ -1622,6 +1622,17 @@ def gate_5_1(hc: dict, pins: dict, models: dict):
     t_inst = run_kit_step(k, "W40")
     ok(outcome(t_inst) == "DONE" and bytes(k.nodes["/etc/ld.so.preload"].data) == PRELOAD_LINE,
        "5.1g W40 installs loader to /etc/zvboot and writes /etc/ld.so.preload")
+    # W40 reinstall safety (p == 1): unlinks /etc/ld.so.preload BEFORE copying into /etc/zvboot, writes it LAST
+    k.trace.clear()
+    t_reinst = run_kit_step(k, "W40")
+    unlink_idx = next((i for i, tr in enumerate(k.trace) if tr[3] == "unlink" and tr[4] == "/etc/ld.so.preload"), None)
+    copy_idxs = [i for i, tr in enumerate(k.trace) if tr[3] in ("open_w", "rename") and "/etc/zvboot/" in tr[4]]
+    preload_wr_idx = next((i for i, tr in enumerate(k.trace) if tr[3] == "rename" and tr[4].endswith("->/etc/ld.so.preload")), None)
+    ok(outcome(t_reinst) == "DONE" and "hook removed before copy, restored last" in t_reinst
+       and unlink_idx is not None and copy_idxs and preload_wr_idx is not None
+       and unlink_idx < min(copy_idxs) and max(copy_idxs) < preload_wr_idx
+       and bytes(k.nodes["/etc/ld.so.preload"].data) == PRELOAD_LINE,
+       "5.1g2 W40 reinstall unlinks /etc/ld.so.preload before copying files and restores it last")
     # W42 status
     t_st = run_kit_step(k, "W42")
     ok(outcome(t_st) == "DONE" and "every file is this build's" in t_st, "5.1h W42 status confirms complete installed copy")

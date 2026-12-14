@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "windows/tools/camera_tests/CT6_memory_read_check"
 SDBOOT = KIT / "helper_zv/sdboot"
 EMU = SDBOOT / "emu"
-DEFAULT_DEV = Path("/Users/maxim/.paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev")
 
 
 def _dev_dir():
@@ -25,8 +24,6 @@ def _dev_dir():
     work = ROOT / "work/extracted/zve1_202/0700_part_image/dev"
     if work.is_dir():
         return work
-    if DEFAULT_DEV.is_dir():
-        return DEFAULT_DEV
     return None
 
 
@@ -166,4 +163,4 @@ def test_unicorn_section5_all_gates():
     r_ro = subprocess.run([sys.executable, "-B", str(EMU / "emu_zvread_out.py")], env=env, capture_output=True, text=True, check=True)
     assert "ALL PASS" in r_ro.stdout
     r_boot = subprocess.run([sys.executable, "-B", str(EMU / "emu_zvboot.py")], env=env, capture_output=True, text=True, check=True)
-    assert "ALL PASS (60 checks)" in r_boot.stdout
+    assert "ALL PASS (61 checks)" in r_boot.stdout

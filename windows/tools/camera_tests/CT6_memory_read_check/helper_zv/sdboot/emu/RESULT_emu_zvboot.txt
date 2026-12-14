@@ -6,6 +6,7 @@ PASS  5.1d staged RAM copies match pins SHA-256 byte-for-byte
 PASS  5.1e W40 refuses install on cold boot (suspend_stats=0), flash untouched
 PASS  5.1f W40 refuses install when /etc/ld.so.preload holds another line
 PASS  5.1g W40 installs loader to /etc/zvboot and writes /etc/ld.so.preload
+PASS  5.1g2 W40 reinstall unlinks /etc/ld.so.preload before copying files and restores it last
 PASS  5.1h W42 status confirms complete installed copy
 PASS  5.1i W58 sets /etc/zvboot/off
 PASS  5.1j /etc/zvboot/off skips SD card and steps cleanly
@@ -59,4 +60,4 @@ PASS  5.4h Rule C (try2 without try1): immediate self-removal, 0 steps run
 PASS  5.4h Rule C (unreadable try1 (0000)): immediate self-removal, 0 steps run
 PASS  5.4h Rule C (unwritable /etc/zvboot (0555)): immediate self-removal, 0 steps run
 PASS  5.5 trace audit: 897 syscalls verified (0 mounts, 0 symlinks, 0 /dev/mmcb* writes, 0 unauthorized flash writes)
-ALL PASS (60 checks)
+ALL PASS (61 checks)
