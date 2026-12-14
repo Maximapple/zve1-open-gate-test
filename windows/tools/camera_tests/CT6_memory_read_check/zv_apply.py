@@ -121,11 +121,21 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         # ARRI LogC4 + AWG4 and RED Log3G10 + RWG curves (contrib/zv-e1/arri_red_curves, ported from fx2#34; OFFLINE-EMULATED ONLY)
+         "logc4": ("LC16",), "logc4-putback": ("LC17",),
+         "awg4": ("AW16",), "awg4-putback": ("AW17",),
+         "arri-look": ("LC16", "AW16"), "arri-look-putback": ("AW17", "LC17"),
+         "log3g10": ("LG16",), "log3g10-putback": ("LG17",),
+         "rwg": ("RW16",), "rwg-putback": ("RW17",),
+         "red-look": ("LG16", "RW16"), "red-look-putback": ("RW17", "LG17")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
+CURVE_APPLY_STATES = ("logc4", "awg4", "arri-look", "log3g10", "rwg", "red-look")
+CURVE_PUTBACK_STATES = ("logc4-putback", "awg4-putback", "arri-look-putback", "log3g10-putback", "rwg-putback", "red-look-putback")
+CURVE_STATES = CURVE_APPLY_STATES + CURVE_PUTBACK_STATES
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -464,11 +474,11 @@ def main():
     state = a.what in APPLIES or a.what in APPLIES.values()          # an open-gate state or its put back (not the screen steps alone)
     if a.hevc and not state:
         raise SystemExit("--hevc goes with an open-gate apply or its put back (hevc25 / hevc25-putback are the HEVC step on its own). Nothing was sent.")
-    if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES:
+    if a.no_screen and not state and a.what not in HEVC_STATES + BURST_STATES + CURVE_STATES:
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's M20 / K20 puts back either encoder step). Nothing was sent.")
-    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES:
+    if a.active and a.what in ("apply", "putback", "screen", "screen-putback") + NR_STATES + CURVE_STATES:
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
@@ -491,7 +501,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off") or a.what in CURVE_APPLY_STATES
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -518,6 +528,10 @@ def main():
         say("  %d. %s  %s  (library %s...)" % (n, k, zv_run.WRITE_STEPS[k][2] if k in zv_run.WRITE_STEPS else CHECK_WHAT, zv_run.PINS[k][1][:16]))
     if closing and movie:
         say("  then one read-only session (dump) in movie mode: on the A7S III it corrected the glitchy live view after the apply. Nothing is written in it.")
+    if a.what in CURVE_STATES:
+        say("ARRI / RED Picture Profile curves (OFFLINE-EMULATED ONLY — not yet tested on physical hardware; ported from FX2 #34):")
+        say("  Set Picture Profile to Gamma S-Log3 and Color Mode S-Gamut3.Cine to use them. ARRI LogC4/AWG4 and RED Log3G10/RWG are mutually exclusive;")
+        say("  put back one look before applying the other. Table A (AW16/RW16) sits in backup block 0x02a4000d (0x16f1094) in coprocessor RAM; run putback before power-off if flushed.")
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
@@ -563,7 +577,7 @@ def main():
         if not new_state and a.what not in NR_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
-        if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
+        if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES + CURVE_STATES:
             say("If screen steps of an earlier kit are still in the camera's memory: pull the battery first.")
     else:
         say("It has to follow an apply of this kit.")
@@ -574,7 +588,7 @@ def main():
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
         say("Step 1 refuses if a movie buffer is open (the camera was in movie mode since it was switched on): then pull the battery and start again.")
-    elif a.what in NR_STATES:
+    elif a.what in NR_STATES + CURVE_STATES:
         say("Before you go on: shooting mode stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Press C2 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
@@ -627,7 +641,7 @@ def main():
         say("  shape (other movie formats look squeezed). Please report: the screen in each state, the focus frames in each, and anything C2 does that is not this.")
         if movie:
             say("  The closing session below saves a dump that reads the display tables: leave the preview at 3:2 for it.")
-    if applying and a.what not in NR_STATES:
+    if applying and a.what not in NR_STATES + CURVE_STATES:
         if not movie:
             say(">>> BEFORE you unplug: switch to MOVIE mode (Still/Movie/S&Q button). Then unplug USB.")
             say("    If the live view is glitchy: start and stop a short recording, or run dump_info in movie mode.")

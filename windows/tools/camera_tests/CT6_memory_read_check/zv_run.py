@@ -134,9 +134,23 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # ARRI LogC4 + AWG4 and RED Log3G10 + RWG curves (contrib/zv-e1/arri_red_curves, ported from fx2-open-gate-test#34; OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+    "LC16": ("libJit_zv_LC16.so", "b4fb9da226824a1d4adb4e1e65b2570ea9d3fed5ea47104927085d3ceb00cee4", "apply logc4_zv_v1 (ARRI LogC4 in place of S-Log3: 7 gamma records, 903 words in coprocessor RAM, line-batched; LG16 must not be on; OFFLINE-EMULATED ONLY)"),
+    "LC17": ("libJit_zv_LC17.so", "058ca1ba650efb72196888250d9b12d9a594fb2c684b6d4c99c4929278af58ba", "put back logc4_zv_v1 (restore S-Log3 gamma records)"),
+    "AW16": ("libJit_zv_AW16.so", "a2cf0f8a4d2c46043f6adbd56e2e55ae7664d5e9229d8dfe506091e517eff3f0", "apply awg4_zv_v1 (ARRI Wide Gamut 4 in place of S-Gamut3.Cine: Table A in backup block 0x02a4000d, 39 words at 0x16f1094; RW16 must not be on; run AW17 before power-off if flushed; OFFLINE-EMULATED ONLY)"),
+    "AW17": ("libJit_zv_AW17.so", "a2cc83a26f4f65706016bf11c97cb6b5426dd3adbdc4a5ba076025dfa2db823b", "put back awg4_zv_v1 (restore S-Gamut3.Cine matrices)"),
+    "LG16": ("libJit_zv_LG16.so", "3c7f0c988822afdacab68f1b8f1dfec16576e54573853103f97a0bf32197a401", "apply log3g10_zv_v1 (RED Log3G10 in place of S-Log3: 7 gamma records, 903 words in coprocessor RAM, line-batched; LC16 must not be on; OFFLINE-EMULATED ONLY)"),
+    "LG17": ("libJit_zv_LG17.so", "338fe4681a17923ab14e52c3de02d251a59567a5ecb446ee4e116f9ac00b11fa", "put back log3g10_zv_v1 (restore S-Log3 gamma records)"),
+    "RW16": ("libJit_zv_RW16.so", "604120bb547e07e4c5d08d9724cff91a608fb06632c1e7070bd90daf9670be73", "apply rwg_zv_v1 (REDWideGamutRGB in place of S-Gamut3.Cine: Table A in backup block 0x02a4000d, 39 words at 0x16f1094; AW16 must not be on; run RW17 before power-off if flushed; OFFLINE-EMULATED ONLY)"),
+    "RW17": ("libJit_zv_RW17.so", "f4392cc7452f9081bd20d3daaf2a058386c114fb101a3a969701f7efcbfef1c4", "put back rwg_zv_v1 (restore S-Gamut3.Cine matrices)"),
 }
+def _step_parts(step):
+    i = 0
+    while i < len(step) and step[i].isalpha():
+        i += 1
+    return step[:i], step[i:]
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "LC": 2600, "AW": 2700, "LG": 2800, "RW": 2900}[_step_parts(k)[0]] + int(_step_parts(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
@@ -151,7 +165,7 @@ def write_result(data):
     outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_parts(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
@@ -455,7 +469,8 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E1: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zv/emu_zv_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _step_parts(WHICH)[1]
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_zv
