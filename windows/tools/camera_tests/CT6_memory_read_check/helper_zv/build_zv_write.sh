@@ -13,10 +13,22 @@
 # C = the C2 preview routine in appFw.so (19/20), M = the encoder side with the MP4 header height (ogfile2560_hs_s_zv_v2, 19/20).
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"
-SEN="$H/../../../work/extracted/zve1_202/0700_part_image/dev/nflasha15/lib/libsencore.so"
+if [ -n "${ZVE1_LIBSENCORE:-}" ]; then
+  SEN="$ZVE1_LIBSENCORE"
+else
+  SEN="$H/../../../work/extracted/zve1_202/0700_part_image/dev/nflasha15/lib/libsencore.so"
+fi
+if [ -n "${ZIG_PYTHON:-}" ]; then
+  PY="$ZIG_PYTHON"
+elif [ -x "$H/../../../work/venv_zig/Scripts/python.exe" ]; then
+  PY="$H/../../../work/venv_zig/Scripts/python.exe"
+else
+  PY="python3"
+fi
 cd "$H/../helper"
-CC=(../../../work/venv_zig/Scripts/python.exe -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
+CC=("$PY" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
+if [ "${1:-}" != "--only-30p" ]; then
 for L in 5 6; do
   "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogsq_zv_v2.h"' '-DDESIGN_LABEL="ogsq_zv_v2"' -DIMAGER=0x17f1f64UL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
     readcheck.c "$SEN" -o "$H/libJit_zv_L$L.so"
@@ -102,5 +114,21 @@ for P in "V nrvoff" "Y nrsoff" "U lim28off" "Z nrslim28off"; do
     "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$2_zv_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_zv_$1$L.so"
   done
 done
+fi
+# 29.97p (30p) union states (OFFLINE-EMULATED ONLY — NOT YET TESTED ON A PHYSICAL ZV-E1):
+# TO5/TO6: ogsq_zv_30_v1 (59.94 Hz merged 0x8c0/0x28c0/0x820/0x2820)
+for P in "TO ogsq_zv_30_v1"; do
+  set -- $P
+  for L in 5 6; do
+    "${CC[@]}" -DLEVEL=$L -DMULTI_REC "-DSITES_H=\"expected_sites_$2.h\"" "-DDESIGN_LABEL=\"$2\"" -DIMAGER=0x17f1f64UL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
+      readcheck.c "$SEN" -o "$H/libJit_zv_$1$L.so"
+  done
+done
+for P in "TO ogfile2560_hs_s_zv_v3" "TON ogfile2560_hs_s_zv_v3nm" "TOI ogfilesi2560_zv_v2"; do
+  set -- $P
+  for L in 19 20; do
+    "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$2.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_$1$L.so"
+  done
+done
 cd "$H"
-for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
+for N in L13 L14 H19 H20 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 P5 P6 Q5 Q6 A5 A6 B5 B6 X5 X6 D16 D17 E16 E17 F16 F17 G16 G17 N16 N17 K16 K17 K19 K20 J19 R19 R20 T16 T17 d36 d37 d38 V16 V17 Y16 Y17 U16 U17 Z16 Z17 I19 I20 TO5 TO6 TO19 TO20 TON19 TON20 TOI19 TOI20; do echo "$(shasum -a 256 libJit_zv_$N.so | cut -d' ' -f1) $(wc -c < libJit_zv_$N.so | tr -d ' ') $N"; done

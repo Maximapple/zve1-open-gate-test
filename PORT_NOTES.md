@@ -205,3 +205,11 @@ The A7S III kit's new state on this body: the central 4224 × 2816 of the sensor
 **The read-only check in this state.** `zvread_v3` knows the 3840 × 2560 state's bytes, so a check or dump taken with the 4224 × 2816 state applied says NOT READY; the report adds a line when the output-size word holds 4224 × 2816, and compares the second scaler's block with the designed one. Each write step checks its own bytes.
 
 **Toolchain note.** `M19` / `M20` stay the files of pull request 2 (another compiler; they ran on a ZV-E1). `build_zv_write.sh` no longer rebuilds them unless `ZV_REBUILD_M=1` is set. `readcheck.c` is the A7 IV map's current file: the twelve earlier libraries build from it to the same bytes.
+
+## 29.97p (30p) 4-mode union port (`feat/og-30p-zve1`, OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+
+- **3840 × 2560 (`TO5`/`TO6` `ogsq_zv_30_v1`, `TO19`/`TO20` `ogfile2560_hs_s_zv_v3`, `TON19`/`TON20` `ogfile2560_hs_s_zv_v3nm`, `TOI19`/`TOI20` `ogfilesi2560_zv_v2`)**:
+  - Sensor (`build_sensor30_zv.py`): `MULTI_REC` (`N_RECS=4`, `REC_VARIANTS=1` `59.94 Hz`, `REC=0x170` B) merged patch across `0x8c0`, `0x28c0`, `0x820`, `0x2820` (`78` sites, `6,352` B, `70` `rec_bytes`), computed with `hz_flag=0` in ARM32 Thumb-2 Unicorn on `cpapp-b.bin`; `0x820`/`0x2820` timings `(313, 3836, 137, 19)`.
+  - Encoder (`build_ogfile30_zv.py`): union `{23.98p, 25p, 29.97p}` across `43` Long-GOP descriptors + `6` XAVC S-I descriptors (`--si`, `TOI19`/`TOI20`), verified in `av-cam.bin` (`MATCH` `0x220E84`, `UNITFN` `0x218E1C`, `CLIPFN` `0x194C74`), `libmpr.so` (`0x207D14`), and `vcd_firmware_imola2.bin` (`0x800659D8`).
+  - Step IDs use `TO` / `TON` / `TOI` prefixes (`LEVELS` `2605..2820`) to avoid case-sensitive and case-insensitive collisions across `origin/main` and all open PRs.
+  - **Status:** **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
