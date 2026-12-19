@@ -1,0 +1,58 @@
+{
+  "design": "ntsc30_hevc_zv_v1",
+  "model": "ZV-E1",
+  "firmware": "2.02",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "artifact": "appFw.so (PT_LOAD[0] RAM via COW mprotect)",
+  "appfw_sha256": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8",
+  "rd_func": {
+    "off": "0x3447978",
+    "len": "0x1398",
+    "sha256": "dba216762455e984b8e80d273dfcc9ed0217825a4bea61c361fd1886d86b5b1b"
+  },
+  "s_func": {
+    "off": "0x3441364",
+    "len": "0x2cf0",
+    "sha256": "4d2e0758080a865776e26bcbaa5b0a3208eb5f9819a00bdac72a27ebf2c1e2eb"
+  },
+  "sites": [
+    {
+      "name": "rd_420_mov",
+      "off": "0x3448144",
+      "old": "0xb9047bbf",
+      "new": "0x528000a0"
+    },
+    {
+      "name": "rd_420_b",
+      "off": "0x3448148",
+      "old": "0x17ffffb7",
+      "new": "0x17ffffb6"
+    },
+    {
+      "name": "rd_422_mov",
+      "off": "0x344814c",
+      "old": "0x52800040",
+      "new": "0x528000e0"
+    },
+    {
+      "name": "s_420_mov",
+      "off": "0x3441994",
+      "old": "0xb900027f",
+      "new": "0x528000a0"
+    },
+    {
+      "name": "s_420_b",
+      "off": "0x3441998",
+      "old": "0x17fffff5",
+      "new": "0x17fffff4"
+    },
+    {
+      "name": "s_422_mov",
+      "off": "0x3441964",
+      "old": "0x52800040",
+      "new": "0x528000e0"
+    }
+  ],
+  "rate_check_note": "libmpr.so getMediaTransferRateCheckType_Normal_HEVC_Long_4K contains rows only for fps_cls 0 (50/60p), 3 (24p), and 4 (100/120p). NTSC 29.97p (fps_code 4/6 -> fps_cls 1) returns rate_class 0 unless card-speed check is disabled or norm_fps maps 4,6->3."
+}
