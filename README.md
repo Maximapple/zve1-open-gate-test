@@ -179,3 +179,9 @@ Every stop prints a reason, and says either "Nothing was sent" or what was sent.
 - `PORT_NOTES.md`: how the A7S III kit maps onto the ZV-E1, what is the same, what differs, and what is guessed.
 
 Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `windows/tools/third_party`, MIT licence).
+
+## Optional: Third-Party E-Mount Lens Filter Bypass (`lensaf_zv_v1`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ZV-E1 2.02, site `0xa7ae44` (getter `0xa7ae3e+6`), `a5100078` -> `a5100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/zve1/lensaf/README.md`](contrib/zve1/lensaf/README.md).
