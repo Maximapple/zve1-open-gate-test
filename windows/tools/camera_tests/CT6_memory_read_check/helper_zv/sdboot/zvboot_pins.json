@@ -567,8 +567,8 @@
   },
   "W42": {
    "file": "libJit_zv_W42.so",
-   "sha256": "33789c543d3056c1aa4d0af2a2aa656163a669997ad9aeabc237b7666587f2d7",
-   "size": 21112,
+   "sha256": "6aa59878df05d0508eaa8846e92a0e67aa1fed87450426ac04efb5c805dcfbad",
+   "size": 22552,
    "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
   },
   "W50": {

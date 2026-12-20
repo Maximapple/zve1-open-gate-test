@@ -170,7 +170,7 @@ LOADER_STEPS = {
     "W30": ("sdboot/libJit_zv_W30.so", "394ff42eea6f6debd8456897fe400d032b7fee9b0fda0cd4934e4b9769aaa3bc", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
     "W40": ("sdboot/libJit_zv_W40.so", "a342c8d93ebae1ddbd2130225d9837f09d181c26d851329433dc000acb379d79", "FLASH: install the start-up loader (copies its checked files to /etc/zvboot and writes /etc/ld.so.preload)"),
     "W41": ("sdboot/libJit_zv_W41.so", "4f7f99bae9b80de1f346b6e9c0f9a01404cb31f80b45eb5724acbae43b6b860e", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/zvboot and RAM marks)"),
-    "W42": ("sdboot/libJit_zv_W42.so", "33789c543d3056c1aa4d0af2a2aa656163a669997ad9aeabc237b7666587f2d7", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "W42": ("sdboot/libJit_zv_W42.so", "6aa59878df05d0508eaa8846e92a0e67aa1fed87450426ac04efb5c805dcfbad", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "W50": ("sdboot/libJit_zv_W50.so", "d9cb757198369ee795bcf82802c7fb49c3b6976d83181bbb3d180f52d90f92f9", "RAM only: choose the helper's plan for W30: check (read-only X61 from outside im.elf)"),
     "W51": ("sdboot/libJit_zv_W51.so", "486773e7b9ad6ceec7ed212bf802600e3ddc5879872b1afe79c79eba411c4fa2", "RAM only: choose the helper's plan for W30: og2560 (3840x2560 open gate 23.98p/24p)"),
     "W52": ("sdboot/libJit_zv_W52.so", "3352e94424009d10a2fee9c99b8073a78c22f34577dbf2c865de4f8ba54f30eb", "RAM only: choose the helper's plan for W30: og2560pal (3840x2560 open gate PAL 25p)"),
