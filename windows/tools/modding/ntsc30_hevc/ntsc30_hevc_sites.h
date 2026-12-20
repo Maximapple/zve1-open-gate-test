@@ -1,0 +1,37 @@
+/* Generated for ntsc30_hevc_zv_v1 (ZV-E1 2.02). */
+#define DESIGN_NAME "ntsc30_hevc_zv_v1"
+#define MODEL_NAME  "ZV-E1"
+#define FW_VERSION  "2.02"
+
+#define RD_FUNC_OFF 0x3447978UL
+#define RD_FUNC_LEN 0x1398UL
+#define S_FUNC_OFF  0x3441364UL
+#define S_FUNC_LEN  0x2cf0UL
+#define MAX_FUNC_LEN 0x2cf0UL
+
+static const u8 RD_FUNC_SHA[32] = {219,162,22,118,36,85,233,132,184,232,13,39,61,252,201,237,2,23,130,90,75,234,97,195,97,253,24,134,216,107,91,27};
+static const u8 S_FUNC_SHA[32]  = {77,46,7,88,8,10,134,87,118,226,107,203,170,91,10,50,8,235,95,152,25,160,11,218,199,42,39,235,242,193,226,235};
+
+#define RD_420_MOV_OFF 0x3448144UL
+#define RD_420_MOV_OLD 0xb9047bbfU
+#define RD_420_MOV_NEW 0x528000a0U
+
+#define RD_420_B_OFF   0x3448148UL
+#define RD_420_B_OLD   0x17ffffb7U
+#define RD_420_B_NEW   0x17ffffb6U
+
+#define RD_422_MOV_OFF 0x344814cUL
+#define RD_422_MOV_OLD 0x52800040U
+#define RD_422_MOV_NEW 0x528000e0U
+
+#define S_420_MOV_OFF  0x3441994UL
+#define S_420_MOV_OLD  0xb900027fU
+#define S_420_MOV_NEW  0x528000a0U
+
+#define S_420_B_OFF    0x3441998UL
+#define S_420_B_OLD    0x17fffff5U
+#define S_420_B_NEW    0x17fffff4U
+
+#define S_422_MOV_OFF  0x3441964UL
+#define S_422_MOV_OLD  0x52800040U
+#define S_422_MOV_NEW  0x528000e0U
