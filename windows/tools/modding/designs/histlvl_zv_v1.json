@@ -1,0 +1,57 @@
+{
+  "design": "histlvl_zv_v1",
+  "feature": "hist",
+  "module": "histogram_level",
+  "model": "ZV-E1",
+  "firmware": "2.02",
+  "artifact": "appFw.so",
+  "artifact_sha256": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8",
+  "space": "app",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "hist (histogram_level) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0x0",
+      "bytes": "7f454c46020101030000000000000000"
+    },
+    {
+      "addr": "0x3bb1d28",
+      "bytes": "00000100"
+    },
+    {
+      "addr": "0x3bb7d1c",
+      "bytes": "00000100"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x3bb1d2b",
+      "old": "00",
+      "new": "01"
+    },
+    {
+      "addr": "0x3bb7d1f",
+      "old": "00",
+      "new": "01"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "HL16",
+      "level": 8116,
+      "file": "libJit_zv_histlvl_apply.so",
+      "bytes": 6312,
+      "sha256": "2020fe97869af0eeb34e7b36b7756718d2b52422b4541da9083ec8e8090bb43c"
+    },
+    "putback": {
+      "step": "HL17",
+      "level": 8117,
+      "file": "libJit_zv_histlvl_putback.so",
+      "bytes": 6296,
+      "sha256": "49d58a6ee526eff033788970aed386f3909a72218881f101862aa2f5ed1a2558"
+    }
+  },
+  "header": "expected_app_histlvl_zv_v1.h",
+  "func_check": "2 raw PT_LOAD[0] bytes flipped 0x00->0x01 (0x3bb1d2b, 0x3bb7d1f)"
+}

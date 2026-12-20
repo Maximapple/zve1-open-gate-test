@@ -140,7 +140,11 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          # Third-party lens AF filter bypass (lensaf_zv_v1, 4B volatile CP RAM; OFFLINE-EMULATED ONLY)
          "lenscompat": ("o16",), "lenscompat-putback": ("o17",),
          # LUT Custom Keys unlock (lutck_zv_v1, 8 flag bytes in appFw.so, Still=0; OFFLINE-EMULATED ONLY)
-         "lut-custom-keys": ("u46",), "lut-custom-keys-putback": ("u47",)}
+         "lut-custom-keys": ("u46",), "lut-custom-keys-putback": ("u47",),
+         # Wave 24A opt-in parity (OFFLINE-EMULATED ONLY; video-nr-off skipped due to 2B guard overlap at 0x3806c2..0x3806c3 with nrsoff_zv_v1/lim28off_zv_v1/nrslim28off_zv_v1)
+         "histogram-level-overlay": ("HL16",), "histogram-level-overlay-putback": ("HL17",),
+         "lcd-display-cal": ("DC16",), "lcd-display-cal-putback": ("DC17",),
+         "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
@@ -152,6 +156,7 @@ ARRIRED_STATES = ("arri", "arri-putback", "red", "red-putback")
 AWBPRIO_STATES = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback")
 LENSCOMPAT_STATES = ("lenscompat", "lenscompat-putback")
 LUTCK_STATES = ("lut-custom-keys", "lut-custom-keys-putback")
+W24A_STATES = ("histogram-level-overlay", "histogram-level-overlay-putback", "lcd-display-cal", "lcd-display-cal-putback", "desqueeze-photo-protect", "desqueeze-photo-protect-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -540,7 +545,7 @@ def main():
         raise SystemExit("--include-gamut goes with arri, arri-putback, red, or red-putback only. Nothing was sent.")
     if a.include_gamut:
         steps = {"arri": ("a46", "a56"), "arri-putback": ("a57", "a47"), "red": ("r46", "r56"), "red-putback": ("r57", "r47")}[a.what]
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "gyro-120p", "dualbaseiso", "ntscpal", "arri", "red", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "gyro-120p", "dualbaseiso", "ntscpal", "arri", "red", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -575,7 +580,7 @@ def main():
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
-    if applying and a.replug and a.what not in ("gyro-120p", "dualbaseiso", "ntscpal", "arri", "red", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys") and (chk is None or not chk[1]):
+    if applying and a.replug and a.what not in ("gyro-120p", "dualbaseiso", "ntscpal", "arri", "red", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect") and (chk is None or not chk[1]):
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
@@ -628,6 +633,9 @@ def main():
         say("ARRI LogC4 / RED Log3G10 CURVES (arri_zv_v1 / red_zv_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         if not a.include_gamut:
             say("  Safe default: writes the 7 gamma curve records (903 words, 0xde926c..0xdea1f0) in volatile cpapp-b.bin RAM only (Table A 0x02a4000d backup RAM SKIPPED).")
+    if a.what in W24A_STATES:
+        say("OPT-IN PARITY STEP (%s): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % a.what)
+        say("  Note: video-nr-off is NOT wired on ZV-E1 due to 2B guard overlap (0x3806c2..0x3806c3) with nrsoff_zv_v1/lim28off_zv_v1/nrslim28off_zv_v1 (0 write overlap; repo already ships nr-off).")
     if a.what in LUTCK_STATES:
         say("LUT CUSTOM KEYS UNLOCK (lutck_zv_v1, 0x537/0x1d6): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         say("  8 flag bytes in appFw.so PT_LOAD[0] RX (zero code slots, Still=0). Caveat: unverified on HW whether stock User-LUT bodies use these IDs or a separate LUT key path.")

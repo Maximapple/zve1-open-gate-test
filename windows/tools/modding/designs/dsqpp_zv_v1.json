@@ -1,0 +1,53 @@
+{
+  "design": "dsqpp_zv_v1",
+  "feature": "dsqpp",
+  "module": "desqueeze_photo_protect",
+  "model": "ZV-E1",
+  "firmware": "2.02",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a",
+  "space": "cp",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "dsqpp (desqueeze_photo_protect) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0x6ba828",
+      "bytes": "022815d0012808d1022e15d0052e04d140f2a329"
+    },
+    {
+      "addr": "0x6ba842",
+      "bytes": "0020a8f80000a8f80200200ca8f80440"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x6ba828",
+      "old": "022815d0012808d1022e15d0052e04d140f2a329",
+      "new": "022e01d0052e08d1022811d0012804d112e000bf"
+    },
+    {
+      "addr": "0x6ba842",
+      "old": "0020a8f80000a8f80200200ca8f80440",
+      "new": "21463346bde8000bbde8f0403bf705b3"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "DP16",
+      "level": 8316,
+      "file": "libJit_zv_dsqpp_apply.so",
+      "bytes": 8608,
+      "sha256": "89ea4f840e65a4811043f86aa91ef240cd284503f5d6153f10be732ba0d0a091"
+    },
+    "putback": {
+      "step": "DP17",
+      "level": 8317,
+      "file": "libJit_zv_dsqpp_putback.so",
+      "bytes": 8304,
+      "sha256": "fe761ab2fd93ea1f106b47f072e9b823cc4afb6403f2f016ca5e0b7a7fafaca6"
+    }
+  },
+  "header": "expected_patchset_dsqpp_zv_v1.h",
+  "func_check": "36 B decoded cleanly into 15 Thumb-2 insns"
+}

@@ -175,10 +175,21 @@ WRITE_STEPS = {
     # u46/u47: LUT Custom Keys unlock lutck_zv_v1 (8 flag bytes in appFw.so PT_LOAD[0] RX; Still=0; zero code slots; OFFLINE-EMULATED ONLY).
     "u46": ("libJit_zv_lutck_apply.so", "711e8ff62fea6114be67c7d6f253491505b0bfbe0874578eebcc5881501e6cbb", "apply lutck_zv_v1 (Display LUT Switch 0x537 + Select LUT 0x1d6 Custom Key unlock; Still=0; OFFLINE-EMULATED ONLY)"),
     "u47": ("libJit_zv_lutck_putback.so", "65773472870f748d46d4183fa7c86278c0636c5a2f0ef3116a394d4f733f8106", "put back lutck_zv_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
+    # HL16/HL17: Electronic level on Histogram DISP screen histlvl_zv_v1 (2 raw appFw.so PT_LOAD[0] bytes; 0 caves; OFFLINE-EMULATED ONLY).
+    "HL16": ("libJit_zv_histlvl_apply.so", "2020fe97869af0eeb34e7b36b7756718d2b52422b4541da9083ec8e8090bb43c", "apply histlvl_zv_v1 (EVF/LCD Histogram DISP electronic level, 2B appFw.so; OFFLINE-EMULATED ONLY)"),
+    "HL17": ("libJit_zv_histlvl_putback.so", "49d58a6ee526eff033788970aed386f3909a72218881f101862aa2f5ed1a2558", "put back histlvl_zv_v1 (restore stock Histogram DISP bytes; OFFLINE-EMULATED ONLY)"),
+    # DC16/DC17: LCD display color calibration dcal_warm_zv_v1 (132B Thumb-2 stub, warm-d65, LCD r4==0 / EVF stock, 0 flash writes; OFFLINE-EMULATED ONLY).
+    "DC16": ("libJit_zv_dcal_apply.so", "a6392f615b3eb33b355e569d61c63cd3f3169687f071d9b99131a4a73385ec48", "apply dcal_warm_zv_v1 (LCD warm-d65 132B stub, EVF stock, volatile CP RAM; OFFLINE-EMULATED ONLY)"),
+    "DC17": ("libJit_zv_dcal_putback.so", "75e93706ff17a7f5f59613809095e14ed58cf86202f80271362d9db9fc341c4d", "put back dcal_warm_zv_v1 (restore stock VPH hooks & cave; OFFLINE-EMULATED ONLY)"),
+    # DP16/DP17: De-squeeze photo-mode aspect protection dsqpp_zv_v1 (36B in-place cpapp-b.bin, 0 caves; OFFLINE-EMULATED ONLY).
+    "DP16": ("libJit_zv_dsqpp_apply.so", "89ea4f840e65a4811043f86aa91ef240cd284503f5d6153f10be732ba0d0a091", "apply dsqpp_zv_v1 (de-squeeze photo-mode aspect protection, 36B in-place; OFFLINE-EMULATED ONLY)"),
+    "DP17": ("libJit_zv_dsqpp_putback.so", "fe761ab2fd93ea1f106b47f072e9b823cc4afb6403f2f016ca5e0b7a7fafaca6", "put back dsqpp_zv_v1 (restore stock DSQ_CALC; OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700, "w": 7100, "x": 7200, "o": 7300, "u": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
-STEP_LEVEL_NUM = {"a46": "16", "a47": "17", "a56": "16", "a57": "17", "r46": "16", "r47": "17", "r56": "16", "r57": "17"}
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700, "w": 7100, "x": 7200, "o": 7300, "u": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS if k[1:].isdigit()})
+LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317})
+STEP_LEVEL_NUM = {"a46": "16", "a47": "17", "a56": "16", "a57": "17", "r46": "16", "r47": "17", "r56": "16", "r57": "17",
+                  "HL16": "8116", "HL17": "8117", "DC16": "8216", "DC17": "8217", "DP16": "8316", "DP17": "8317"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 

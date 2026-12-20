@@ -1,0 +1,75 @@
+{
+  "design": "dcal_warm_zv_v1",
+  "feature": "dcal",
+  "module": "lcd_dcal_warm_d65",
+  "model": "ZV-E1",
+  "firmware": "2.02",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a",
+  "space": "cp",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "dcal (lcd_dcal_warm_d65) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0xc0fe88",
+      "bytes": "00000000000000000000000000000000"
+    },
+    {
+      "addr": "0xc0ff04",
+      "bytes": "0000000000000000"
+    },
+    {
+      "addr": "0xbc3210",
+      "bytes": "05f0c4fa"
+    },
+    {
+      "addr": "0x54c780",
+      "bytes": "7cf235f0"
+    },
+    {
+      "addr": "0x54c790",
+      "bytes": "7cf2adf0"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0xc0fe88",
+      "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "0cb1b8f787bc7fb518a46b460326186814f8015b68434030a0f3c81001c3013ef5d10fbcb8f776fc70bd04b910a0b8f79abc0cb1b8f717bd70b5cab00ba4e58a6a46932340f2005630f8024b6c4304f50074a40ab44288bf344622f8024b013bf2d16846b8f7fffc4ab070bd858078000002000000000000000200000000000000020004"
+    },
+    {
+      "addr": "0xbc3210",
+      "old": "05f0c4fa",
+      "new": "4cf03afe"
+    },
+    {
+      "addr": "0x54c780",
+      "old": "7cf235f0",
+      "new": "c3f297f3"
+    },
+    {
+      "addr": "0x54c790",
+      "old": "7cf2adf0",
+      "new": "c3f293f3"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "DC16",
+      "level": 8216,
+      "file": "libJit_zv_dcal_apply.so",
+      "bytes": 10016,
+      "sha256": "a6392f615b3eb33b355e569d61c63cd3f3169687f071d9b99131a4a73385ec48"
+    },
+    "putback": {
+      "step": "DC17",
+      "level": 8217,
+      "file": "libJit_zv_dcal_putback.so",
+      "bytes": 10360,
+      "sha256": "75e93706ff17a7f5f59613809095e14ed58cf86202f80271362d9db9fc341c4d"
+    }
+  },
+  "header": "expected_patchset_dcal_warm_zv_v1.h",
+  "func_check": "EVF=(100, 100, 100) LCD=(104, 100, 94) vph_gain=0xbc879c"
+}
