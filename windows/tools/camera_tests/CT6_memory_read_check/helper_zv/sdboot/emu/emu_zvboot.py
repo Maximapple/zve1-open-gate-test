@@ -234,6 +234,7 @@ class Kernel:
         self.trace_active = True
         self.events = []  # [(at_ns, callback)]
         self.boot_count = 0
+        self.split_maps = False
         self._init_base_fs()
 
     def _ino(self) -> int:
@@ -440,6 +441,17 @@ class Kernel:
                 if leaf == "maps":
                     lm_hi = IM_APP_LIBMPR_VA + align_up(len(app["lm"]))
                     af_hi = IM_APP_APPFW_VA + align_up(len(app["af"]))
+                    if self.split_maps:
+                        af_split = IM_APP_APPFW_VA + 0x4b00000
+                        lm_split = IM_APP_LIBMPR_VA + 0x200000
+                        return (
+                            f"{IM_APP_APPFW_VA:x}-{af_split:x} r-xp 00000000 b3:0f 201 /usr/lib/appFw.so\n"
+                            f"{af_split:x}-{af_hi:x} r--p 04af0000 b3:0f 201 /usr/lib/appFw.so\n"
+                            f"{IM_APP_LIBMPR_VA:x}-{lm_split:x} r-xp 00000000 b3:0f 200 /usr/lib/libmpr.so\n"
+                            f"{lm_split:x}-{lm_hi:x} r--p 00200000 b3:0f 200 /usr/lib/libmpr.so\n"
+                            f"7f6c000000-{0x7f6c000000 + align_up(len(self.host_cache['libsencore.so'])):x} r-xp 00000000 b3:0f 202 /usr/lib/libsencore.so\n"
+                            f"7f6e000000-{0x7f6e000000 + align_up(len(self.host_cache['libJiritsu.so'])):x} r-xp 00000000 b3:0f 203 /usr/lib/libJiritsu.so\n"
+                        ).encode()
                     return (
                         f"{IM_APP_APPFW_VA:x}-{af_hi:x} r-xp 00000000 b3:0f 201 /usr/lib/appFw.so\n"
                         f"{IM_APP_LIBMPR_VA:x}-{lm_hi:x} r-xp 00000000 b3:0f 200 /usr/lib/libmpr.so\n"
@@ -2088,6 +2100,39 @@ def gate_5_5_trace(hc: dict, pins: dict, models: dict):
        + ("" if not bad else f" VIOLATIONS: {bad[:5]}"))
 
 
+def gate_5_6_split_vma(hc: dict, pins: dict, models: dict):
+    print("== GATE 5.6: Linux 4.9 split-VMA /proc/<pid>/maps test (og2560 apply + warm card-out putback)")
+    k = Kernel(hc)
+    k.split_maps = True
+    inst_ok, _ = install_all(k, pins)
+    assert inst_ok
+    k.write_file("/dev/mmcb1", make_fat32_img({"ZVE1BOOTTXT": b"og2560"}))
+    k.load_cpram(models, ("L13", "L5", "L16", "S16"))
+    app_pid = k.spawn_im_app(hc["libmpr.so"], hc["appFw.so"])
+    k.power_on(1)
+    run_process(k, ["/bin/busybox", "true"], wait_helpers=True)
+    drain_helpers(k)
+    zlog = bytes(k.nodes["/tmp_wbshd/zvboot.log"].data).decode("utf8", "replace")
+    applied_ok = (
+        "END: plan og2560, every step done" in zlog
+        and bytes(k.avcam_mem) != hc["av-cam.bin"]
+        and bytes(k.im_apps[app_pid]["lm"]) != hc["libmpr.so"]
+        and bytes(k.im_apps[app_pid]["af"]) != hc["appFw.so"]
+    )
+    k.nodes.pop("/dev/mmcb1", None)
+    k.power_on(2)
+    run_process(k, ["/bin/busybox", "true"], wait_helpers=True)
+    drain_helpers(k)
+    restored_ok = (
+        bytes(k.avcam_mem) == hc["av-cam.bin"]
+        and bytes(k.im_apps[app_pid]["lm"]) == hc["libmpr.so"]
+        and bytes(k.im_apps[app_pid]["af"]) == hc["appFw.so"]
+        and "/etc/ld.so.preload" in k.nodes
+    )
+    ok(applied_ok and restored_ok,
+       "5.6 split-VMA /proc/<pid>/maps: og2560 applied across split appFw.so+libmpr.so VMAs and warm card-out putback restored exact stock")
+
+
 def main():
     if not (OUT / "model_S16.json").is_file():
         raise SystemExit("STOP: run prepare_emu.py first")
@@ -2100,6 +2145,7 @@ def main():
     gate_5_3_broken_claim(hc, pins)
     gate_5_4_power_sequences(hc, pins, models)
     gate_5_5_trace(hc, pins, models)
+    gate_5_6_split_vma(hc, pins, models)
 
     bad = [m for g, m in RESULTS if not g]
     summary = f"ALL PASS ({len(RESULTS)} checks)" if not bad else f"FAILED: {len(bad)} of {len(RESULTS)}"

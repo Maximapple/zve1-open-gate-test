@@ -57,7 +57,7 @@ FLAGS = [
 ]
 HELPER_FLAGS = [
     "-target", "aarch64-linux-gnu", "-std=gnu11", "-O1", "-Wall", "-Wextra", "-Werror",
-    "-nostdlib", "-ffreestanding", "-fno-stack-protector", "-fno-builtin",
+    "-nostdlib", "-ffreestanding", "-fno-stack-protector", "-fno-builtin", "-fno-lto",
     "-fno-asynchronous-unwind-tables", "-static", "-Wl,--build-id=none", "-g0", "-s",
 ]
 
