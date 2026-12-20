@@ -121,7 +121,10 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         # 12MP 3840x2560 59.94p / 50p open gate (OFFLINE-EMULATED ONLY; VCD SW_VER_45_21_10_0 unverified; layered on L13 + L5 + M19)
+         "og60": ("V5", "Y19", "Z19"), "og60-putback": ("Z20", "Y20", "V6"),
+         "hs422": ("Z19",), "hs422-putback": ("Z20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
@@ -436,6 +439,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with the apply or the put back of a state: only the open-gate steps, without the two screen steps")
     ap.add_argument("--no-meta", action="store_true", help="with apply or realrows: the encoder step without the MP4 header height (L19, ogfile2560_hs_s_zv_v1); with apply4224: without the MP4 header size (J19). The headers say 3840x2160 as before 2026-11-24")
+    ap.add_argument("--og60", action="store_true", help="with apply or putback: add 3840x2560 59.94p/50p sensor + descriptors (V5/V6, Y19/Y20; OFFLINE-EMULATED ONLY, VCD SW_VER_45_21_10_0 unverified)")
+    ap.add_argument("--hs422", action="store_true", help="with apply/putback --og60: add encoder LD memory bump 0x474 -> 0x486 (Z19/Z20; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--rate300", action="store_true", help="with apply4224 or putback4224: the encoder step R19 / R20, whose 100M record settings record at 300 Mbps")
     ap.add_argument("--si", action="store_true", help="with apply, applypal25, realrows or realrowspal25 (and their put back): also XAVC S-I 4K at 3840x2560 (I19 / I20; contributed from the FX3 kit, NOT run on a ZV-E1). Not with --no-meta. Never use S-I at 50p / 60p while it is applied (it froze a PAL FX3).")
     ap.add_argument("--active", action="store_true", help="with apply4224, putback4224, realrows or their put back: the sensor step that also covers the SteadyShot Active mode (B5 / B6 for H5 / H6, A5 / A6 for Q5 / Q6; the PAL 4224 state has A5 already). Not run on an NTSC camera yet")
@@ -475,6 +480,10 @@ def main():
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if any_nr and a.what == "dsqmenu-check":
         raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if a.og60 and a.what not in ("apply", "putback"):
+        raise SystemExit("--og60 goes with apply or putback (or run og60 / og60-putback standalone). Nothing was sent.")
+    if a.hs422 and not (a.og60 and a.what in ("apply", "putback")):
+        raise SystemExit("--hs422 goes with apply/putback --og60 (or run hs422 / hs422-putback standalone). Nothing was sent.")
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -491,7 +500,17 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    if a.og60:
+        extra = ("V5", "Y19", "Z19") if (a.hs422 and a.what == "apply") else ("V5", "Y19") if a.what == "apply" else ("Z20", "Y20", "V6") if a.hs422 else ("Y20", "V6")
+        out_steps = []
+        for k in steps:
+            if a.what == "putback" and k in ("M20", "L20"):
+                out_steps.extend(extra)
+            out_steps.append(k)
+            if a.what == "apply" and k in ("M19", "L19"):
+                out_steps.extend(extra)
+        steps = tuple(out_steps)
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "og60", "hs422")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
