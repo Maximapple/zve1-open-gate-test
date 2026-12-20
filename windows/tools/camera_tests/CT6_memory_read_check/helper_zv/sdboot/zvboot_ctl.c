@@ -321,6 +321,9 @@ static void run(void)
             }
             put("  " PRELOAD ": removed temporarily before copying new build\n");
         }
+        sys_unlink(FLASH "/nosd");
+        sys_unlink(FLASH "/try1");
+        sys_unlink(FLASH "/try2");
         i64 r = sys_mkdir(FLASH, 0700);
         int ok = r == 0 || r == -EEXIST;
         if (!ok) { put("!! the folder " FLASH " could not be made ("); putn(r); put(")\n"); }

@@ -141,9 +141,9 @@ WRITE_STEPS = {
 # W40 installs on flash (/etc/zvboot and /etc/ld.so.preload), W41 uninstalls, W58/W59 toggle /etc/zvboot/off.
 # Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
 LOADER_STEPS = {
-    "W1": ("sdboot/libJit_zv_W1.so", "3c2bfffb0dc2a34d141a0b77646358453c2bdd5f21163d498ca897094c140481", "RAM only: bring zvboot_helper (29568 bytes) of the start-up loader to the camera's RAM disk"),
+    "W1": ("sdboot/libJit_zv_W1.so", "b296f9f45e7446179db35a8533fa1afdb0f945c55f2d3fe18db87acf16e8cf52", "RAM only: bring zvboot_helper (31032 bytes) of the start-up loader to the camera's RAM disk"),
     "W2": ("sdboot/libJit_zv_W2.so", "5712ee7e8514ee2c20ebc69b0588e4343e348ecaaef781eca92c8931d5f61dd8", "RAM only: bring zvboot_cp.so (6048 bytes) of the start-up loader to the camera's RAM disk"),
-    "W3": ("sdboot/libJit_zv_W3.so", "96d3306fff209cf03712347de9cd5bfb6444f320df66c75b832b2ee173ab49d2", "RAM only: bring zvboot_hook.so (8256 bytes) of the start-up loader to the camera's RAM disk"),
+    "W3": ("sdboot/libJit_zv_W3.so", "622eb63d6b593a54284f1c3cc96650b9e1e50caa917ca8d5c24bae6462f566b9", "RAM only: bring zvboot_hook.so (8256 bytes) of the start-up loader to the camera's RAM disk"),
     "W4": ("sdboot/libJit_zv_W4.so", "d646bebecdbffb052fa08668b07a59cc96ab3e5b38217c13f5f6151159908730", "RAM only: bring libJit_zv_X61.so (55360 bytes) of the start-up loader to the camera's RAM disk"),
     "W5": ("sdboot/libJit_zv_W5.so", "806b719606f0e174e5dbf552a73e1cf175a811470dd247e00376789839641e52", "RAM only: bring libJit_zv_X60.so (26864 bytes) of the start-up loader to the camera's RAM disk"),
     "W6": ("sdboot/libJit_zv_W6.so", "f24fa6eda565b246aa8255ca97dc3b5c2d81080e8822080618e52a81715b4235", "RAM only: bring libJit_zv_X62.so (27672 bytes) of the start-up loader to the camera's RAM disk"),
@@ -167,10 +167,10 @@ LOADER_STEPS = {
     "W24": ("sdboot/libJit_zv_W24.so", "f71b79a6c75f06ced502c330feacb087d31e342e992ae05ede4624c85ad9c081", "RAM only: bring libJit_zv_Q5.so (32720 bytes) of the start-up loader to the camera's RAM disk"),
     "W25": ("sdboot/libJit_zv_W25.so", "397c83cdb3f9549ff7f6ed77858eb38a514650f190b94ae10b89587af731d569", "RAM only: bring libJit_zv_K16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
     "W26": ("sdboot/libJit_zv_W26.so", "b8529c073c3b7200eb3df29ca83553bafdd2af64784c5a88d6cb9758ce7897f6", "RAM only: bring libJit_zv_S16.so (16632 bytes) of the start-up loader to the camera's RAM disk"),
-    "W30": ("sdboot/libJit_zv_W30.so", "b160a8d66350fb9abc415e0e628c195a64398bcb9fb2f757eaba425478e7f5c8", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
-    "W40": ("sdboot/libJit_zv_W40.so", "d4a171398226377882bce66685364166a522177ff5eaa1b9832d42d208438f7d", "FLASH: install the start-up loader (copies its checked files to /etc/zvboot and writes /etc/ld.so.preload)"),
+    "W30": ("sdboot/libJit_zv_W30.so", "394ff42eea6f6debd8456897fe400d032b7fee9b0fda0cd4934e4b9769aaa3bc", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "W40": ("sdboot/libJit_zv_W40.so", "a342c8d93ebae1ddbd2130225d9837f09d181c26d851329433dc000acb379d79", "FLASH: install the start-up loader (copies its checked files to /etc/zvboot and writes /etc/ld.so.preload)"),
     "W41": ("sdboot/libJit_zv_W41.so", "4f7f99bae9b80de1f346b6e9c0f9a01404cb31f80b45eb5724acbae43b6b860e", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/zvboot and RAM marks)"),
-    "W42": ("sdboot/libJit_zv_W42.so", "363afef71dedb6fb3651c08b082f12dadacd1dd70628685c37361b5af1b4bc4d", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "W42": ("sdboot/libJit_zv_W42.so", "33789c543d3056c1aa4d0af2a2aa656163a669997ad9aeabc237b7666587f2d7", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "W50": ("sdboot/libJit_zv_W50.so", "d9cb757198369ee795bcf82802c7fb49c3b6976d83181bbb3d180f52d90f92f9", "RAM only: choose the helper's plan for W30: check (read-only X61 from outside im.elf)"),
     "W51": ("sdboot/libJit_zv_W51.so", "486773e7b9ad6ceec7ed212bf802600e3ddc5879872b1afe79c79eba411c4fa2", "RAM only: choose the helper's plan for W30: og2560 (3840x2560 open gate 23.98p/24p)"),
     "W52": ("sdboot/libJit_zv_W52.so", "3352e94424009d10a2fee9c99b8073a78c22f34577dbf2c865de4f8ba54f30eb", "RAM only: choose the helper's plan for W30: og2560pal (3840x2560 open gate PAL 25p)"),

@@ -214,15 +214,15 @@
  },
  "files": {
   "zvboot_helper": {
-   "sha256": "b9a96b374d4edda02c067f581713b5cfa251ca73f4c12c1c32c5ed9423971f23",
-   "size": 29568
+   "sha256": "e79a161e100e9f419e258465e98e2525cba0b5c0eb94f6abf094122c161d7079",
+   "size": 31032
   },
   "zvboot_cp.so": {
    "sha256": "f64afe79dd3ddfba336de74d161b3a13996f2d161bcac270a1470c4338e681aa",
    "size": 6048
   },
   "zvboot_hook.so": {
-   "sha256": "e7597eebab01ffe1d03be38f49469bb236f76ecb79e72208ba78d424548dad03",
+   "sha256": "2bf42aa3a103df8def0e4d42098517e6c282acc86574cb48f728e6fe5d1e806d",
    "size": 8256
   },
   "libJit_zv_X61.so": {
@@ -393,9 +393,9 @@
   },
   "W1": {
    "file": "libJit_zv_W1.so",
-   "sha256": "3c2bfffb0dc2a34d141a0b77646358453c2bdd5f21163d498ca897094c140481",
-   "size": 36392,
-   "what": "RAM only: bring zvboot_helper (29568 bytes) of the start-up loader to the camera's RAM disk"
+   "sha256": "b296f9f45e7446179db35a8533fa1afdb0f945c55f2d3fe18db87acf16e8cf52",
+   "size": 37928,
+   "what": "RAM only: bring zvboot_helper (31032 bytes) of the start-up loader to the camera's RAM disk"
   },
   "W2": {
    "file": "libJit_zv_W2.so",
@@ -405,7 +405,7 @@
   },
   "W3": {
    "file": "libJit_zv_W3.so",
-   "sha256": "96d3306fff209cf03712347de9cd5bfb6444f320df66c75b832b2ee173ab49d2",
+   "sha256": "622eb63d6b593a54284f1c3cc96650b9e1e50caa917ca8d5c24bae6462f566b9",
    "size": 15072,
    "what": "RAM only: bring zvboot_hook.so (8256 bytes) of the start-up loader to the camera's RAM disk"
   },
@@ -549,14 +549,14 @@
   },
   "W30": {
    "file": "libJit_zv_W30.so",
-   "sha256": "b160a8d66350fb9abc415e0e628c195a64398bcb9fb2f757eaba425478e7f5c8",
+   "sha256": "394ff42eea6f6debd8456897fe400d032b7fee9b0fda0cd4934e4b9769aaa3bc",
    "size": 12064,
    "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
   },
   "W40": {
    "file": "libJit_zv_W40.so",
-   "sha256": "d4a171398226377882bce66685364166a522177ff5eaa1b9832d42d208438f7d",
-   "size": 15424,
+   "sha256": "a342c8d93ebae1ddbd2130225d9837f09d181c26d851329433dc000acb379d79",
+   "size": 15584,
    "what": "FLASH: install the start-up loader (copies its checked files to /etc/zvboot and writes /etc/ld.so.preload)"
   },
   "W41": {
@@ -567,7 +567,7 @@
   },
   "W42": {
    "file": "libJit_zv_W42.so",
-   "sha256": "363afef71dedb6fb3651c08b082f12dadacd1dd70628685c37361b5af1b4bc4d",
+   "sha256": "33789c543d3056c1aa4d0af2a2aa656163a669997ad9aeabc237b7666587f2d7",
    "size": 21112,
    "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
   },

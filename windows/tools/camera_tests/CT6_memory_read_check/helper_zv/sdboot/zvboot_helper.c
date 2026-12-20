@@ -162,12 +162,36 @@ static int ctr_check(const char *path)
     if (r < 0) return -1;
     if ((zv_stat_mode(&st) & S_IFMT) != S_IFREG) return -1;
     if (zv_stat_size(&st) != 0) return -1;
-    i64 fd = sys_open(path, O_RDONLY | O_NOFOLLOW, 0);
+    i64 fd = sys_open(path, O_RDWR | O_NOFOLLOW, 0);
     if (fd < 0) return -1;
     i64 nr = sys_read(fd, probe, sizeof probe);
     sys_close(fd);
     if (nr != 0) return -1;
     return 1;
+}
+
+static int ctr_dir_healthy(void)
+{
+    static u8 d[4096];
+    if (sys_access(FLASH, R_OK | W_OK) < 0) return 0;
+    i64 fd = sys_open(FLASH, O_RDONLY | O_DIRECTORY, 0), n;
+    if (fd < 0) return 0;
+    while ((n = sc(NR_getdents64, fd, (i64)d, sizeof d, 0, 0, 0)) > 0) {
+        for (i64 q = 0; q < n; ) {
+            u16 reclen = *(const u16 *)(d + q + 16);
+            if (reclen == 0) break;
+            const char *nm = (const char *)d + q + 19;
+            if ((starts(nm, "try") && !streq(nm, "try1") && !streq(nm, "try2"))
+                || (starts(nm, "nosd") && !streq(nm, "nosd"))
+                || starts(nm, "attempt") || starts(nm, "coldboot")) {
+                sys_close(fd);
+                return 0;
+            }
+            q += reclen;
+        }
+    }
+    sys_close(fd);
+    return n >= 0;
 }
 
 static int ctr_create_empty(const char *path)
@@ -632,7 +656,7 @@ static const struct zvboot_plan *read_last_plan(void)
     return match_plan_bytes(b, (u64)n);
 }
 
-static int run_off_putback(const char *reason)
+static int run_off_putback(const char *reason, int on_flash, int has_try1)
 {
     say(reason);
     const struct zvboot_plan *lp = read_last_plan();
@@ -644,6 +668,16 @@ static int run_off_putback(const char *reason)
     say3("camera application: process ", pb, "; waiting settle, then encoder put-back");
     sys_sleep(SETTLE, 0);
     if (!set_aside_kit_result(&why)) { say2(why, "; encoder side was not checked"); return 1; }
+    if (on_flash) {
+        const char *note_path = has_try1 ? (FLASH "/try2") : (FLASH "/try1");
+        say2("Rule B: noting put-back attempt in ", note_path);
+        if (!ctr_create_empty(note_path)) {
+            say("Rule C: could not create attempt counter — removing the loader");
+            self_remove();
+            restore_kit_result();
+            return 1;
+        }
+    }
     int ok = 1;
     for (u64 i = 0; i < 4 && lp->backs[i]; i++) {
         const char *tag = 0;
@@ -652,6 +686,23 @@ static int run_off_putback(const char *reason)
     restore_kit_result();
     if (ok) {
         sys_unlink(LAST_PLAN);
+        if (on_flash) {
+            say("Rule B: watching im.elf for 60 s before clearing put-back attempt note");
+            for (int t = 0; t < WATCH_TICKS; t++) {
+                sys_sleep(WATCH_STEP_SEC, 0);
+                if (!pid_still_app(app_pid)) {
+                    say("Rule B: im.elf stopped or changed PID within 60 s; attempt note kept");
+                    say("END: im.elf did not stay up 60 s");
+                    return 1;
+                }
+            }
+            if (!ctr_delete(FLASH "/try2") || !ctr_delete(FLASH "/try1")) {
+                say("Rule C: could not clear attempt counter — removing the loader");
+                self_remove();
+                return 1;
+            }
+            say("Rule B: im.elf stayed up 60 s (same PID); attempt note cleared");
+        }
         say3("END: switch off: nothing applied; encoder side is stock (", lp->backs[0], ")");
         return 0;
     }
@@ -686,11 +737,17 @@ int helper_main(int argc, char **argv)
         }
         sys_close(lfd);
     }
-    clean_ram_marks();
+    if (!g_is_now) clean_ram_marks();
 
     /* Rule C & Rule B check BEFORE anything else runs (Rule E). */
     int has_try1 = 0, has_try2 = 0;
     if (on_flash) {
+        if (!ctr_dir_healthy()) {
+            say("Rule C: counter folder unwritable or unexpected counter file — removing the loader");
+            self_remove();
+            say("END: removed by Rule C");
+            return 0;
+        }
         int c_nosd = ctr_check(FLASH "/nosd");
         int c_t1 = ctr_check(FLASH "/try1");
         int c_t2 = ctr_check(FLASH "/try2");
@@ -748,7 +805,7 @@ int helper_main(int argc, char **argv)
                 }
                 return 0;
             }
-            return run_off_putback("no SD card (/dev/mmcb1 and /dev/mmcb absent): switch off, running stock");
+            return run_off_putback("no SD card (/dev/mmcb1 and /dev/mmcb absent): switch off, running stock", on_flash, has_try1);
         }
 
         /* Card is present: Rule A clears nosd on ANY boot with card present (with or without settings file). */
@@ -777,7 +834,7 @@ int helper_main(int argc, char **argv)
         if (!plan) {
             /* AGENTS.md § 3 Rule A & § 4: card without settings file or unrecognized/oversized settings
              * behaves as file absent: applies nothing, stays installed, does not cause removal. */
-            return run_off_putback("SD card present, no recognized plan in ZVE1BOOT.TXT: running stock");
+            return run_off_putback("SD card present, no recognized plan in ZVE1BOOT.TXT: running stock", on_flash, has_try1);
         }
     }
 
