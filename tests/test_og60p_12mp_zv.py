@@ -85,7 +85,7 @@ class ZvOg60WiringTests(unittest.TestCase):
             self.assertIn(design, data)
 
     def test_levels_and_names_unique(self):
-        want = {"V5": 1105, "V6": 1106, "Y19": 1219, "Y20": 1220, "Z19": 1419, "Z20": 1420}
+        want = {"V5": 2105, "V6": 2106, "Y19": 2219, "Y20": 2220, "Z19": 2419, "Z20": 2420}
         self.assertEqual({k: zv_run.LEVELS[k] for k in want}, want)
         self.assertFalse(set(want.values()) & {v for k, v in zv_run.LEVELS.items() if k not in want})
         names = [v[0].lower() for v in zv_run.WRITE_STEPS.values()]

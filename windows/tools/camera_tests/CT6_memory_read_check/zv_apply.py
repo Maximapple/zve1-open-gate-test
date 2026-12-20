@@ -514,7 +514,7 @@ def main():
             if a.what == "apply" and k in ("M19", "L19"):
                 out_steps.extend(extra)
         steps = tuple(out_steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "og60", "hs422", "gyro-120p")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "gyro-120p")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
