@@ -33,8 +33,8 @@ def _dt_needed(so_bytes: bytes) -> int:
 class Wave28FZvTests(unittest.TestCase):
     def test_wfm2_full_pinned_clean_and_wired(self):
         entries = [
-            ("WA16", "libJit_zv_wfm2_apply.so", "8910daa1bd09aab0b9ab65f5d0d8b654efe19051cf1a295898d546b29ec652c2", 8916, 1),
-            ("WA17", "libJit_zv_wfm2_putback.so", "9e63202192c87a71079a6a940779b8a1ae829bfe14e4c33bcca6b0f1dfb9846b", 8917, 1),
+            ("WA16", "libJit_zv_wfm2_apply.so", "7a8db6074e12108a13096c18a51c78c89d9d3c539aeacddca67568b473cd7889", 8916, 1),
+            ("WA17", "libJit_zv_wfm2_putback.so", "62c4f7b467bfdbb4145eb59ef1056fd0b3208c5335d8c97e2342ef357d1cf280", 8917, 1),
         ]
         for step, fn, want_sha, want_lvl, want_needed in entries:
             b = (CT6 / "helper_zv" / fn).read_bytes()
