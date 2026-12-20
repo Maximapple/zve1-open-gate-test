@@ -172,9 +172,12 @@ WRITE_STEPS = {
     # o16/o17: Third-party lens AF filter bypass lensaf_zv_v1 (4B cp_Mount_IsModelIdFiltered, volatile CP RAM only; OFFLINE-EMULATED ONLY; no guarantee of faster AF/fps).
     "o16": ("libJit_zv_lensca.so", "9fe23cb382afa9e6d1f8e6bf6bb34b655c84c400f437d4780569f8906e8c3e27", "apply lensaf_zv_v1 (third-party lens model-ID filter bypass, 4B volatile CP RAM; OFFLINE-EMULATED ONLY; no guarantee of faster AF/fps)"),
     "o17": ("libJit_zv_lenscp.so", "1fb1b45d33671aca72d74cd3212ca4b695af233bce9ec2df25d6b98f8ad2f707", "put back lensaf_zv_v1 (restore stock cp_Mount_IsModelIdFiltered; OFFLINE-EMULATED ONLY)"),
+    # u46/u47: LUT Custom Keys unlock lutck_zv_v1 (8 flag bytes in appFw.so PT_LOAD[0] RX; Still=0; zero code slots; OFFLINE-EMULATED ONLY).
+    "u46": ("libJit_zv_lutck_apply.so", "711e8ff62fea6114be67c7d6f253491505b0bfbe0874578eebcc5881501e6cbb", "apply lutck_zv_v1 (Display LUT Switch 0x537 + Select LUT 0x1d6 Custom Key unlock; Still=0; OFFLINE-EMULATED ONLY)"),
+    "u47": ("libJit_zv_lutck_putback.so", "65773472870f748d46d4183fa7c86278c0636c5a2f0ef3116a394d4f733f8106", "put back lutck_zv_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700, "w": 7100, "x": 7200, "o": 7300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700, "w": 7100, "x": 7200, "o": 7300, "u": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 STEP_LEVEL_NUM = {"a46": "16", "a47": "17", "a56": "16", "a57": "17", "r46": "16", "r47": "17", "r56": "16", "r57": "17"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)

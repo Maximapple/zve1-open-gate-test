@@ -1,0 +1,56 @@
+{
+  "design": "lutck_zv_v1",
+  "model": "ZV-E1",
+  "firmware": "2.02",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "zero_code_slots": true,
+  "still_flags_zero": true,
+  "artifact": "appFw.so (PT_LOAD[0] RX flag bytes only; zero flash/backup writes)",
+  "appfw_sha256": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8",
+  "model_col": 18,
+  "ncols": 19,
+  "display_lut_switch_menu_id": "0x537",
+  "select_lut_menu_id": "0x1d6",
+  "overlaps_native_3dlut": false,
+  "hw_caveat": "Unverified on physical hardware whether stock User-LUT bodies use legacy menu IDs or a separate LUT key path.",
+  "words": [
+    {
+      "va": "0x3ad6020",
+      "stock": "00000000",
+      "patched": "00000101"
+    },
+    {
+      "va": "0x3ad6024",
+      "stock": "00000000",
+      "patched": "00000001"
+    },
+    {
+      "va": "0x3b1a9b8",
+      "stock": "00000000",
+      "patched": "00000101"
+    },
+    {
+      "va": "0x3b1a9bc",
+      "stock": "00000000",
+      "patched": "00000001"
+    },
+    {
+      "va": "0x3b1a9c0",
+      "stock": "00000000",
+      "patched": "01010000"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "file": "libJit_zv_lutck_apply.so",
+      "bytes": 5904,
+      "sha256": "711e8ff62fea6114be67c7d6f253491505b0bfbe0874578eebcc5881501e6cbb"
+    },
+    "putback": {
+      "file": "libJit_zv_lutck_putback.so",
+      "bytes": 5880,
+      "sha256": "65773472870f748d46d4183fa7c86278c0636c5a2f0ef3116a394d4f733f8106"
+    }
+  }
+}
