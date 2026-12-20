@@ -1,0 +1,70 @@
+{
+  "design": "ntscpal_zve1_v1",
+  "build": "zve1_202",
+  "camera": "ZV-E1, firmware 2.02",
+  "title": "NTSC/PAL Boot Popup Suppress (OFFLINE-EMULATED ONLY): skips caution 0x353/0x35b modal popups on warm resume",
+  "generated_by": "contrib/zv-e1/ntscpal/build_ntscpal.py",
+  "artifact_sha256": {
+    "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+  },
+  "caveat": "Applies to warm standby/resume cycles only (cold boot runs before a session-scoped RAM patch is applied).",
+  "caution_ids": {
+    "ntsc": "0x353",
+    "pal": "0x35b"
+  },
+  "guards": [
+    {
+      "binary": "appFw.so",
+      "file_off": "0x0",
+      "va": "0x0",
+      "bytes": "7f454c46020101030000000000000000"
+    },
+    {
+      "binary": "appFw.so",
+      "file_off": "0x2145cec",
+      "va": "0x2145cec",
+      "bytes": "bf801d94150040b9e00313aaa5d13194"
+    },
+    {
+      "binary": "appFw.so",
+      "file_off": "0x2145d00",
+      "va": "0x2145d00",
+      "bytes": "f80400341f070071e0040054b4d200d0"
+    },
+    {
+      "binary": "appFw.so",
+      "file_off": "0x21461c8",
+      "va": "0x21461c8",
+      "bytes": "887f1d94150040b9e00313aa6ed03194"
+    },
+    {
+      "binary": "appFw.so",
+      "file_off": "0x21461dc",
+      "va": "0x21461dc",
+      "bytes": "780300341f070071a0030054b4d200b0"
+    }
+  ],
+  "patches": [
+    {
+      "binary": "appFw.so",
+      "kind": "ntscpal",
+      "file_off": "0x2145cfc",
+      "va": "0x2145cfc",
+      "old": "95050034",
+      "new": "2c000014",
+      "code": true,
+      "note": "ntsc_popup_cbz: cbz w21, 0x2145dac -> b 0x2145dac"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "ntscpal",
+      "file_off": "0x21461d8",
+      "va": "0x21461d8",
+      "old": "55040034",
+      "new": "22000014",
+      "code": true,
+      "note": "pal_popup_cbz: cbz w21, 0x2146260 -> b 0x2146260"
+    }
+  ],
+  "status": "OFFLINE-EMULATED ONLY -- not yet tested on physical hardware"
+}

@@ -1,0 +1,26 @@
+{
+  "design": "arri_gamut_zv_v1",
+  "build": "zve1_202",
+  "camera": "ZV-E1, firmware 2.02",
+  "look": "arri",
+  "part": "gamut",
+  "title": "ARRI Table A gamut matrix (0x02a4000d backup RAM \u2014 OPT-IN, FLASH-PERSISTENCE HAZARD!)",
+  "generated_by": "contrib/zv-e1/arrired/build_arrired.py",
+  "artifact_sha256": {
+    "CX89400_ALLLANG.bin": "00885a801ede72ccfe09842a06bfca6209a697295e17161d7952b99be2567e41",
+    "cpapp-b.bin": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
+  },
+  "hazard": "Table A (0x16f1094, 156 B) resides past cpapp-b.bin EOF inside coprocessor backup block 0x02a4000d RAM. Restore stock S-Gamut3.Cine before powering down.",
+  "guards": [
+    {
+      "addr": "0xde925c",
+      "bytes": "00000000a77ca0010000000002000000"
+    }
+  ],
+  "word_count": 39,
+  "addr_range": [
+    "0x16f1094",
+    "0x16f1130"
+  ],
+  "status": "OFFLINE-EMULATED ONLY -- not yet tested on physical hardware"
+}

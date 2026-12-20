@@ -145,9 +145,28 @@ WRITE_STEPS = {
     # W19 / W20: 4K 100p/120p Gyroflow metadata gyro120_zv_v1 (1 instruction in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
     "W19": ("libJit_zv_W19.so", "f01e1d4ecfe0a8e67c59cbff3e66dd2369b97ed96eac3883fff08597c0581c00", "apply gyro120_zv_v1 (4K 100p/120p Gyroflow metadata: relax SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
     "W20": ("libJit_zv_W20.so", "ea48cb86de472904f1c148a4b6cf0e0c4664e2830616a4a1157152a228ac91eb", "put back gyro120_zv_v1 (restore stock SD card fps<=60 cap in mpr::GetLmbMlogRecStatus)"),
+    # q36 / q37 / q38: Dual Base ISO toggle dualbaseiso_zv_v1 (800 <-> 12800 in Movie; LIFO: apply ftpbkclamp before q37, put back q38 first; OFFLINE-EMULATED ONLY)
+    "q36": ("libJit_zv_q36.so", "64fb7962b94e3f21ac985eb52b987210617a796ba7249976a8779244818f79a2", "check (read-only) dualbaseiso_zv_v1: cave and 5 hook sites in appFw.so (OFFLINE-EMULATED ONLY)"),
+    "q37": ("libJit_zv_q37.so", "993efd43d152769a53b2d6880b14a973ca5eb975bea382af944757748ad1e0b3", "apply dualbaseiso_zv_v1 (Movie Dual Base ISO toggle 800 <-> 12800; volatile RAM-only; apply ftpbkclamp first; OFFLINE-EMULATED ONLY)"),
+    "q38": ("libJit_zv_q38.so", "e40bd040983d6a9ac38e3a4758405dd6397f9ef61abb401c3677c6c1d784ec29", "put back dualbaseiso_zv_v1 (before ftpbkclamp-putback; OFFLINE-EMULATED ONLY)"),
+    # n36 / n37 / n38: NTSC/PAL boot popup suppress ntscpal_zve1_v1 (warm standby/resume only; OFFLINE-EMULATED ONLY)
+    "n36": ("libJit_zv_n36.so", "14a101af541793bce5909f6b9ea43214123673e22eb977e88abd85739bac845e", "check (read-only) ntscpal_zve1_v1: 5 guards and 2 cbz->b popup sites in appFw.so (OFFLINE-EMULATED ONLY)"),
+    "n37": ("libJit_zv_n37.so", "1809721527530940f996c8cd8029b1ec3c1e0fa82d83bb4ec902f3fb731dbb78", "apply ntscpal_zve1_v1 (suppress NTSC/PAL caution popups 0x353/0x35b on warm resume; OFFLINE-EMULATED ONLY)"),
+    "n38": ("libJit_zv_n38.so", "92098105e8c2a684fe04e20940261758ab8747b7f33727bccaa78c0720ca72a4", "put back ntscpal_zve1_v1 (restore stock NTSC/PAL popup guards; OFFLINE-EMULATED ONLY)"),
+    # a46 / a47 / a56 / a57: ARRI LogC4 gamma (cpapp-b.bin volatile, DEFAULT) + opt-in AWG4 Table A (0x02a4000d backup RAM HAZARD; OFFLINE-EMULATED ONLY)
+    "a46": ("libJit_zv_a46.so", "042d2cd23845f547d2dc1971345975e1439a2d6b9ef0eae5d293c6e1b653bc89", "apply arri_zv_v1 (ARRI LogC4 gamma, 903 words in cpapp-b.bin volatile RAM only; OFFLINE-EMULATED ONLY)"),
+    "a47": ("libJit_zv_a47.so", "56c69d0ece2c442413b37d4c16f7276eb8e1f262e63cadc32dd77012a157b16f", "put back arri_zv_v1 (restore stock S-Log3 gamma; OFFLINE-EMULATED ONLY)"),
+    "a56": ("libJit_zv_a56.so", "4d7fe70d1f9140016195c61e73a55cec3850c74532f8f75eea183d7004c73689", "apply arri_gamut_zv_v1 (OPT-IN HAZARD: AWG4 Table A 0x16f1094 in 0x02a4000d backup RAM; put back before power-off; OFFLINE-EMULATED ONLY)"),
+    "a57": ("libJit_zv_a57.so", "05680dfbe7b9b40be233997d9aa772e76c086c466d4278346779a3d502fe71f5", "put back arri_gamut_zv_v1 (restore stock S-Gamut3.Cine Table A 0x16f1094; OFFLINE-EMULATED ONLY)"),
+    # r46 / r47 / r56 / r57: RED Log3G10 gamma (cpapp-b.bin volatile, DEFAULT) + opt-in RWG Table A (0x02a4000d backup RAM HAZARD; OFFLINE-EMULATED ONLY)
+    "r46": ("libJit_zv_r46.so", "58140175f3ec61b7ffdcb0a95e11be47e826645d36d834a30d4691dd4f65c839", "apply red_zv_v1 (RED Log3G10 v3 gamma, 903 words in cpapp-b.bin volatile RAM only; OFFLINE-EMULATED ONLY)"),
+    "r47": ("libJit_zv_r47.so", "73ede1af649eb061a807cc42addb29153a9ae440aee62badf24e70bced2320b2", "put back red_zv_v1 (restore stock S-Log3 gamma; OFFLINE-EMULATED ONLY)"),
+    "r56": ("libJit_zv_r56.so", "4689fe37803e5d4f379e66aef51c6e86ddde91119098fcd18f1138a055775806", "apply red_gamut_zv_v1 (OPT-IN HAZARD: RWG Table A 0x16f1094 in 0x02a4000d backup RAM; put back before power-off; OFFLINE-EMULATED ONLY)"),
+    "r57": ("libJit_zv_r57.so", "29e741513a7806ba96f8311d77e35de625f7c35949794d13a07777b31731a5a2", "put back red_gamut_zv_v1 (restore stock S-Gamut3.Cine Table A 0x16f1094; OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+STEP_LEVEL_NUM = {"a46": "16", "a47": "17", "a56": "16", "a57": "17", "r46": "16", "r47": "17", "r56": "16", "r57": "17"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
@@ -162,7 +181,7 @@ def write_result(data):
     outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % STEP_LEVEL_NUM.get(WHICH, WHICH[1:])),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
@@ -466,7 +485,8 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E1: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zv/emu_zv_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lv_num = STEP_LEVEL_NUM.get(WHICH, WHICH[1:])
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lv_num, lv_num)
         return text.encode(), "canned"
     try:
         import emu_zv

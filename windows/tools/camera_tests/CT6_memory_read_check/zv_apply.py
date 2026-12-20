@@ -126,12 +126,22 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "og60": ("V5", "Y19", "Z19"), "og60-putback": ("Z20", "Y20", "V6"),
          "hs422": ("Z19",), "hs422-putback": ("Z20",),
          # 4K 100p/120p Gyroflow metadata (gyro120_zv_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
-         "gyro-120p": ("W19",), "gyro-120p-putback": ("W20",)}
+         "gyro-120p": ("W19",), "gyro-120p-putback": ("W20",),
+         # Dual Base ISO toggle (dualbaseiso_zv_v1; 800 <-> 12800 in Movie; LIFO: ftpbkclamp before q37, q38 before ftpbkclamp-putback; OFFLINE-EMULATED ONLY)
+         "dualbaseiso-check": ("q36",), "dualbaseiso": ("q36", "q37"), "dualbaseiso-putback": ("q38",),
+         # NTSC/PAL boot popup suppress (ntscpal_zve1_v1; warm standby/resume only; OFFLINE-EMULATED ONLY)
+         "ntscpal-check": ("n36",), "ntscpal": ("n36", "n37"), "ntscpal-putback": ("n38",),
+         # ARRI LogC4 & RED Log3G10 gamma curves (DEFAULT: cpapp-b.bin volatile RAM only; --include-gamut opts into Table A 0x16f1094 backup block 0x02a4000d HAZARD; OFFLINE-EMULATED ONLY)
+         "arri": ("a46",), "arri-putback": ("a47",),
+         "red": ("r46",), "red-putback": ("r47",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
 GYRO120_STATES = ("gyro-120p", "gyro-120p-putback")
+DUALBASE_STATES = ("dualbaseiso-check", "dualbaseiso", "dualbaseiso-putback")
+NTSCPAL_STATES = ("ntscpal-check", "ntscpal", "ntscpal-putback")
+ARRIRED_STATES = ("arri", "arri-putback", "red", "red-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -344,8 +354,9 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps and steps[0] != "W19" else ()) + tuple(steps)
+    # standalone steps that carry their own strict checks/guards do not run the open-gate-only zvread_v3 preflight
+    skip_gate = ("d36", "q36", "n36", "a46", "a56", "r46", "r56")
+    return (("check",) if applying and not any(k in steps for k in skip_gate) and steps[0] != "W19" else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -463,6 +474,7 @@ def main():
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     ap.add_argument("--gyro-120p", action="store_true", help="relax SD card speed/exFAT fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus for 4K 100p/120p Gyroflow metadata (W19/W20); OFFLINE-EMULATED ONLY — not yet tested on physical hardware")
+    ap.add_argument("--include-gamut", action="store_true", help="with arri/red/arri-putback/red-putback: ALSO write/restore Table A gamut matrix at 0x16f1094 (coprocessor backup block 0x02a4000d RAM — FLASH-PERSISTENCE HAZARD! Restore before power-off)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -514,7 +526,11 @@ def main():
             if a.what == "apply" and k in ("M19", "L19"):
                 out_steps.extend(extra)
         steps = tuple(out_steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "gyro-120p")
+    if a.include_gamut and a.what not in ARRIRED_STATES:
+        raise SystemExit("--include-gamut goes with arri, arri-putback, red, or red-putback only. Nothing was sent.")
+    if a.include_gamut:
+        steps = {"arri": ("a46", "a56"), "arri-putback": ("a57", "a47"), "red": ("r46", "r56"), "red-putback": ("r57", "r47")}[a.what]
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "gyro-120p", "dualbaseiso", "ntscpal", "arri", "red")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -543,10 +559,13 @@ def main():
         say("  %d. %s  %s  (library %s...)" % (n, k, zv_run.WRITE_STEPS[k][2] if k in zv_run.WRITE_STEPS else CHECK_WHAT, zv_run.PINS[k][1][:16]))
     if closing and movie:
         say("  then one read-only session (dump) in movie mode: on the A7S III it corrected the glitchy live view after the apply. Nothing is written in it.")
+    if a.what in ARRIRED_STATES and a.include_gamut:
+        say("WARNING --include-gamut: writes/restores Table A (0x16f1094, 156 B) inside coprocessor backup block 0x02a4000d RAM!")
+        say("  FLASH-PERSISTENCE HAZARD: if backup RAM flushes before power-off, the gamut matrix could persist. Run putback BEFORE powering down.")
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
-    if applying and a.replug and a.what != "gyro-120p" and (chk is None or not chk[1]):
+    if applying and a.replug and a.what not in ("gyro-120p", "dualbaseiso", "ntscpal", "arri", "red") and (chk is None or not chk[1]):
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
@@ -589,6 +608,16 @@ def main():
     if a.what in GYRO120_STATES:
         say("4K 100p/120p Gyroflow metadata (gyro120_zv_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         say("  Relaxes only the SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (per-frame rtmd grows 0xc00 -> 0x2c00; slow SD cards may hit write stalls).")
+    if a.what in DUALBASE_STATES:
+        say("DUAL BASE ISO TOGGLE (dualbaseiso_zv_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  Volatile RAM-only (800 <-> 12800 in Movie). LIFO rule with ftpbkclamp: apply ftpbkclamp first, then dualbaseiso; put back dualbaseiso first.")
+    if a.what in NTSCPAL_STATES:
+        say("NTSC/PAL BOOT POPUP SUPPRESS (ntscpal_zve1_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  Suppresses caution 0x353/0x35b popups on warm standby/resume cycles only (cold boot runs before a session-scoped RAM patch is applied).")
+    if a.what in ARRIRED_STATES:
+        say("ARRI LogC4 / RED Log3G10 CURVES (arri_zv_v1 / red_zv_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        if not a.include_gamut:
+            say("  Safe default: writes the 7 gamma curve records (903 words, 0xde926c..0xdea1f0) in volatile cpapp-b.bin RAM only (Table A 0x02a4000d backup RAM SKIPPED).")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if a.what in ("og60", "og60-putback", "hs422", "hs422-putback"):
