@@ -22,9 +22,9 @@ import zv_apply  # noqa: E402
 import zv_run  # noqa: E402
 
 EXPECTED_SHA = {
-    "q36": ("libJit_zv_q36.so", 17192, "64fb7962b94e3f21ac985eb52b987210617a796ba7249976a8779244818f79a2"),
-    "q37": ("libJit_zv_q37.so", 18744, "993efd43d152769a53b2d6880b14a973ca5eb975bea382af944757748ad1e0b3"),
-    "q38": ("libJit_zv_q38.so", 18776, "e40bd040983d6a9ac38e3a4758405dd6397f9ef61abb401c3677c6c1d784ec29"),
+    "q36": ("libJit_zv_q36.so", 17368, "a1b7ce797462c3eed6ab16c4de6c9beebd1d06b8345b5bca36029781bbb448f3"),
+    "q37": ("libJit_zv_q37.so", 18928, "a125a1f2fe096bd39841c09b81abee039c45b26e35540ef61eeffe35e22c4eb8"),
+    "q38": ("libJit_zv_q38.so", 18960, "ecd35ccedb889ee7ada3ec801ec546bbebf8e3a77693028fde7638dbdcbb6a39"),
 }
 
 
@@ -89,3 +89,116 @@ def test_unicorn_roundtrip():
     B.emu_logic(z, cave_new, hook_specs, log)
     B.emu_elf(z, built, cave_new, hook_specs, log)
     assert len(log) == 2 and all(x.startswith("PASS ") for x in log)
+
+
+def test_unicorn_split_vma_roundtrip():
+    """Simulate Linux 4.9 splitting appFw.so r-xp at 0x017d7000 after an earlier mprotect."""
+    appfw = os.environ.get("ZVE1_APPFW")
+    if not appfw or not Path(appfw).is_file():
+        pytest.skip("set ZVE1_APPFW to run live Unicorn split-VMA emulation against appFw.so")
+    import struct
+    from unicorn import UC_ARCH_ARM64, UC_HOOK_INTR, UC_MODE_ARM, Uc
+    from unicorn import arm64_const as A
+
+    sys.path.insert(0, str(CONTRIB))
+    import build_dualbaseiso as B  # noqa: E402
+
+    z = Path(appfw).read_bytes()
+    cave_new, _, hook_specs, _, _, _ = B.build_artifacts(z)
+    X = lambda n: getattr(A, f"UC_ARM64_REG_X{n}")
+    SO, APP, STACK, STOP = 0x10000000, 0x20000000, 0x30000000, 0x30100000
+    SPLIT_MAPS = (
+        f"{APP:x}-{APP + 0x017d7000:x} r-xp 00000000 fc:8f 108743 /usr/lib/appFw.so\n"
+        f"{APP + 0x017d7000:x}-{APP + 0x017d8000:x} r-xp 017d7000 fc:8f 108743 /usr/lib/appFw.so\n"
+        f"{APP + 0x017d8000:x}-{APP + B.APPFW_MAPPED:x} r-xp 017d8000 fc:8f 108743 /usr/lib/appFw.so\n"
+    ).encode()
+
+    def run_split(so_path: Path, app_mem: bytearray):
+        elf = so_path.read_bytes()
+        mu = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+        mu.mem_map(SO, 0x200000)
+        mu.mem_map(APP, B.APPFW_MAPPED)
+        mu.mem_map(STACK, 0x100000)
+        mu.mem_map(STOP, 0x1000)
+        mu.mem_write(APP, bytes(app_mem))
+        mu.mem_write(STOP, struct.pack("<I", 0xD503201F))
+        e_phoff = struct.unpack_from("<Q", elf, 32)[0]
+        e_phentsize, e_phnum = struct.unpack_from("<HH", elf, 54)
+        ph = [struct.unpack_from("<IIQQQQQQ", elf, e_phoff + i * e_phentsize) for i in range(e_phnum)]
+        for p in ph:
+            if p[0] == 1:
+                mu.mem_write(SO + p[3], elf[p[2]:p[2] + p[5]])
+        dyn = next(p for p in ph if p[0] == 2)
+        tags = {}
+        for o in range(dyn[2], dyn[2] + dyn[5], 16):
+            t, v = struct.unpack_from("<qQ", elf, o)
+            if t == 0:
+                break
+            tags[t] = v
+        va2off = lambda va: next(p[2] + va - p[3] for p in ph if p[0] == 1 and p[3] <= va < p[3] + p[5])
+        for t, s in ((7, 8), (23, 2)):
+            for o in range(va2off(tags[t]), va2off(tags[t]) + tags[s], 24) if t in tags else ():
+                where, info, add = struct.unpack_from("<QQq", elf, o)
+                assert info & 0xFFFFFFFF == 1027
+                mu.mem_write(SO + where, struct.pack("<Q", SO + add))
+        ctor = struct.unpack("<Q", mu.mem_read(SO + tags[25], 8))[0]
+        st = {"out": bytearray(), "writes": [], "files": {}, "next": 10}
+
+        def cstr(va):
+            out = bytearray()
+            while (c := mu.mem_read(va + len(out), 1)[0]):
+                out.append(c)
+            return out.decode()
+
+        def svc(uc, *_):
+            nr, a = uc.reg_read(X(8)), [uc.reg_read(X(i)) for i in range(6)]
+            ret = 0
+            if nr == 56:
+                ret = st["next"]
+                st["next"] += 1
+                st["files"][ret] = [cstr(a[1]), 0]
+            elif nr == 57:
+                st["files"].pop(a[0])
+            elif nr == 63:
+                name, pos = st["files"][a[0]]
+                chunk = SPLIT_MAPS[pos:pos + a[2]] if name == "/proc/self/maps" else b""
+                if chunk:
+                    uc.mem_write(a[1], chunk)
+                st["files"][a[0]][1] += len(chunk)
+                ret = len(chunk)
+            elif nr == 64:
+                st["out"] += uc.mem_read(a[1], a[2])
+                ret = a[2]
+            elif nr == 67:
+                o = a[3] - APP
+                uc.mem_write(a[1], bytes(app_mem[o:o + a[2]]))
+                ret = a[2]
+            elif nr == 68:
+                st["writes"].append(a[3] - APP)
+                data = bytes(uc.mem_read(a[1], a[2]))
+                uc.mem_write(a[3], data)
+                app_mem[a[3] - APP:a[3] - APP + a[2]] = data
+                ret = a[2]
+            elif nr in (61, 175):
+                ret = 0
+            else:
+                raise AssertionError(f"unhandled syscall {nr}")
+            uc.reg_write(X(0), ret & 0xFFFFFFFFFFFFFFFF)
+
+        mu.hook_add(UC_HOOK_INTR, svc)
+        mu.reg_write(A.UC_ARM64_REG_SP, STACK + 0x80000)
+        mu.reg_write(X(30), STOP)
+        mu.emu_start(ctor, STOP, count=2_000_000)
+        return st["out"].decode("utf8", "replace"), st["writes"]
+
+    mem = bytearray(z[:B.APPFW_MAPPED])
+    stock_sha = hashlib.sha256(mem).hexdigest()
+    txt, w = run_split(HELPER / "libJit_zv_q36.so", mem)
+    assert "verdict: READY" in txt and not w, txt
+    txt, w = run_split(HELPER / "libJit_zv_q37.so", mem)
+    assert "DONE:" in txt and w, txt
+    assert mem[B.RX_CAVE_BASE:B.RX_CAVE_BASE + len(cave_new)] == cave_new
+    for _, va, nb in hook_specs:
+        assert mem[va:va + 4] == nb
+    txt, w = run_split(HELPER / "libJit_zv_q38.so", mem)
+    assert "DONE:" in txt and hashlib.sha256(mem).hexdigest() == stock_sha, txt

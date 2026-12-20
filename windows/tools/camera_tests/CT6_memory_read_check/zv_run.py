@@ -146,13 +146,13 @@ WRITE_STEPS = {
     "W19": ("libJit_zv_W19.so", "f01e1d4ecfe0a8e67c59cbff3e66dd2369b97ed96eac3883fff08597c0581c00", "apply gyro120_zv_v1 (4K 100p/120p Gyroflow metadata: relax SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
     "W20": ("libJit_zv_W20.so", "ea48cb86de472904f1c148a4b6cf0e0c4664e2830616a4a1157152a228ac91eb", "put back gyro120_zv_v1 (restore stock SD card fps<=60 cap in mpr::GetLmbMlogRecStatus)"),
     # q36 / q37 / q38: Dual Base ISO toggle dualbaseiso_zv_v1 (800 <-> 12800 in Movie; LIFO: apply ftpbkclamp before q37, put back q38 first; OFFLINE-EMULATED ONLY)
-    "q36": ("libJit_zv_q36.so", "64fb7962b94e3f21ac985eb52b987210617a796ba7249976a8779244818f79a2", "check (read-only) dualbaseiso_zv_v1: cave and 5 hook sites in appFw.so (OFFLINE-EMULATED ONLY)"),
-    "q37": ("libJit_zv_q37.so", "993efd43d152769a53b2d6880b14a973ca5eb975bea382af944757748ad1e0b3", "apply dualbaseiso_zv_v1 (Movie Dual Base ISO toggle 800 <-> 12800; volatile RAM-only; apply ftpbkclamp first; OFFLINE-EMULATED ONLY)"),
-    "q38": ("libJit_zv_q38.so", "e40bd040983d6a9ac38e3a4758405dd6397f9ef61abb401c3677c6c1d784ec29", "put back dualbaseiso_zv_v1 (before ftpbkclamp-putback; OFFLINE-EMULATED ONLY)"),
+    "q36": ("libJit_zv_q36.so", "a1b7ce797462c3eed6ab16c4de6c9beebd1d06b8345b5bca36029781bbb448f3", "check (read-only) dualbaseiso_zv_v1: cave and 5 hook sites in appFw.so (OFFLINE-EMULATED ONLY)"),
+    "q37": ("libJit_zv_q37.so", "a125a1f2fe096bd39841c09b81abee039c45b26e35540ef61eeffe35e22c4eb8", "apply dualbaseiso_zv_v1 (Movie Dual Base ISO toggle 800 <-> 12800; volatile RAM-only; apply ftpbkclamp first; OFFLINE-EMULATED ONLY)"),
+    "q38": ("libJit_zv_q38.so", "ecd35ccedb889ee7ada3ec801ec546bbebf8e3a77693028fde7638dbdcbb6a39", "put back dualbaseiso_zv_v1 (before ftpbkclamp-putback; OFFLINE-EMULATED ONLY)"),
     # n36 / n37 / n38: NTSC/PAL boot popup suppress ntscpal_zve1_v1 (warm standby/resume only; OFFLINE-EMULATED ONLY)
-    "n36": ("libJit_zv_n36.so", "14a101af541793bce5909f6b9ea43214123673e22eb977e88abd85739bac845e", "check (read-only) ntscpal_zve1_v1: 5 guards and 2 cbz->b popup sites in appFw.so (OFFLINE-EMULATED ONLY)"),
-    "n37": ("libJit_zv_n37.so", "1809721527530940f996c8cd8029b1ec3c1e0fa82d83bb4ec902f3fb731dbb78", "apply ntscpal_zve1_v1 (suppress NTSC/PAL caution popups 0x353/0x35b on warm resume; OFFLINE-EMULATED ONLY)"),
-    "n38": ("libJit_zv_n38.so", "92098105e8c2a684fe04e20940261758ab8747b7f33727bccaa78c0720ca72a4", "put back ntscpal_zve1_v1 (restore stock NTSC/PAL popup guards; OFFLINE-EMULATED ONLY)"),
+    "n36": ("libJit_zv_n36.so", "216005e115dbb5191f445161495dbefc6bbdc3f437fa0d919e9c13632cf97dfc", "check (read-only) ntscpal_zve1_v1: 5 guards and 2 cbz->b popup sites in appFw.so (OFFLINE-EMULATED ONLY)"),
+    "n37": ("libJit_zv_n37.so", "fbec8431745703344360eeb95920d8c54b0e7dd2f7cdd8f34cd37e30d8e53e20", "apply ntscpal_zve1_v1 (suppress NTSC/PAL caution popups 0x353/0x35b on warm resume; OFFLINE-EMULATED ONLY)"),
+    "n38": ("libJit_zv_n38.so", "12846f08bc5889429a5db742badeaf2e55e9767a25d0282510d5c2c02dc7ee32", "put back ntscpal_zve1_v1 (restore stock NTSC/PAL popup guards; OFFLINE-EMULATED ONLY)"),
     # a46 / a47 / a56 / a57: ARRI LogC4 gamma (cpapp-b.bin volatile, DEFAULT) + opt-in AWG4 Table A (0x02a4000d backup RAM HAZARD; OFFLINE-EMULATED ONLY)
     "a46": ("libJit_zv_a46.so", "042d2cd23845f547d2dc1971345975e1439a2d6b9ef0eae5d293c6e1b653bc89", "apply arri_zv_v1 (ARRI LogC4 gamma, 903 words in cpapp-b.bin volatile RAM only; OFFLINE-EMULATED ONLY)"),
     "a47": ("libJit_zv_a47.so", "56c69d0ece2c442413b37d4c16f7276eb8e1f262e63cadc32dd77012a157b16f", "put back arri_zv_v1 (restore stock S-Log3 gamma; OFFLINE-EMULATED ONLY)"),

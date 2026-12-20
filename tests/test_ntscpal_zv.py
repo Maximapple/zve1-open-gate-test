@@ -22,9 +22,9 @@ import zv_apply  # noqa: E402
 import zv_run  # noqa: E402
 
 EXPECTED_SHA = {
-    "n36": ("libJit_zv_n36.so", 15384, "14a101af541793bce5909f6b9ea43214123673e22eb977e88abd85739bac845e"),
-    "n37": ("libJit_zv_n37.so", 17328, "1809721527530940f996c8cd8029b1ec3c1e0fa82d83bb4ec902f3fb731dbb78"),
-    "n38": ("libJit_zv_n38.so", 17112, "92098105e8c2a684fe04e20940261758ab8747b7f33727bccaa78c0720ca72a4"),
+    "n36": ("libJit_zv_n36.so", 15568, "216005e115dbb5191f445161495dbefc6bbdc3f437fa0d919e9c13632cf97dfc"),
+    "n37": ("libJit_zv_n37.so", 17512, "fbec8431745703344360eeb95920d8c54b0e7dd2f7cdd8f34cd37e30d8e53e20"),
+    "n38": ("libJit_zv_n38.so", 17296, "12846f08bc5889429a5db742badeaf2e55e9767a25d0282510d5c2c02dc7ee32"),
 }
 
 
