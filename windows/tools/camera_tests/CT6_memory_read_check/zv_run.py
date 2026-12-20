@@ -61,8 +61,8 @@ WRITE_STEPS = {
     # Built with zig 0.17.1 (clang 22.1.8), not the kit's ziglang (clang 18.1.6): rebuilt with the kit's toolchain the hashes will differ.
     # Run on a ZV-E1 (2026-11-24): M19 three times, M20 once, every step DONE; clips 3840x2560 in stream, tkhd, stsd and VPRF, then 2160 after M20.
     "M19": ("libJit_zv_M19.so", "b365e57f6c85152726c66ff0bdee05cd79faf0a44e31181c268aa035109c45e9", "apply the encoder-side design ogfile2560_hs_s_zv_v2 (101 + 6 sites: v1 and the MP4 header height)"),
-    "H19": ("libJit_zv_H19.so", "974225cb7e9661ad9548c27a0d96e534cf347d1c7cf0ea159cc3a967da03caae", "apply hevc25_zv_v1 (PAL 25p: the menu entry XAVC S 4K 25p 100M 4:2:0 8-bit records HEVC 4:2:0 10-bit; 7 code words in the cave in libmpr.so's .rela.dyn and 3 hooks; independent of M19)"),
-    "H20": ("libJit_zv_H20.so", "58e091f9fdde82439cc63de3e53222d6c7f2826f7196b9ebea1719145d3c4556", "put back hevc25_zv_v1"),
+    "H19": ("libJit_zv_H19.so", "f27787ad5c1867fae191aab8f41c785987145c87284d8dee15fbc46236dc75bc", "apply hevc25_zv_v1 (PAL 25p: the menu entry XAVC S 4K 25p 100M 4:2:0 8-bit records HEVC 4:2:0 10-bit; 7 code words in the cave in libmpr.so's .rela.dyn and 3 hooks; independent of M19)"),
+    "H20": ("libJit_zv_H20.so", "9a0762ba5111f2f2be7861a29660b1fec4a8fe196abdbeab8cb8ae0df4d8a848", "put back hevc25_zv_v1"),
     "T16": ("libJit_zv_T16.so", "2ccaf512357885472ae52f9be1d47bdc3c6b3a02913a62b7b04b73f01954a0bc", "apply burst80_zv_v1 (RAW continuous shooting, the Hi+ interval 100 -> 80 ms in the coprocessor's RAM table at 0x1a08998, 3 words; contrib/zv-e1/burst)"),
     "T17": ("libJit_zv_T17.so", "143884f7a1ab4a1ab73dab392621cb19262c8bb80a06287caef678da8e5683fd", "put back burst80_zv_v1"),
     "M20": ("libJit_zv_M20.so", "997282b09c5121adae34a5633a108fde1c41f5c8fc64b565d213c14afebad311", "put back the encoder-side design ogfile2560_hs_s_zv_v2 (also after an apply of v1)"),
@@ -143,8 +143,8 @@ WRITE_STEPS = {
     "Z19": ("libJit_zv_Z19.so", "f46f1a708449117428589b97e6b55075418d1cc0eacd48f0b5d933e428cd45c8", "apply the encoder LD memory bump encmem_zv_v1 (row 3 LD 0x474 -> 0x486, for HS 4K 4:2:2 10-bit 59.94p/50p; needs Y19 first) - OFFLINE-EMULATED ONLY (VCD SW_VER_45_21_10_0 unverified)"),
     "Z20": ("libJit_zv_Z20.so", "8389c184cd9bb527644a48ff2f1bf8329836830b5005dcbd0fd3dbc60efdff1d", "put back the encoder LD memory bump encmem_zv_v1 (before Y20) - OFFLINE-EMULATED ONLY"),
     # W19 / W20: 4K 100p/120p Gyroflow metadata gyro120_zv_v1 (1 instruction in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
-    "W19": ("libJit_zv_W19.so", "f01e1d4ecfe0a8e67c59cbff3e66dd2369b97ed96eac3883fff08597c0581c00", "apply gyro120_zv_v1 (4K 100p/120p Gyroflow metadata: relax SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
-    "W20": ("libJit_zv_W20.so", "ea48cb86de472904f1c148a4b6cf0e0c4664e2830616a4a1157152a228ac91eb", "put back gyro120_zv_v1 (restore stock SD card fps<=60 cap in mpr::GetLmbMlogRecStatus)"),
+    "W19": ("libJit_zv_W19.so", "5847fb3bbc71bc0579b12a1d2b5ef7a2cbc5d51edb9f6fe4081511eb14484eb7", "apply gyro120_zv_v1 (4K 100p/120p Gyroflow metadata: relax SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "W20": ("libJit_zv_W20.so", "d2b32b3348ce5283e18184772bf19955ae21dd3db78931c09d82735872041932", "put back gyro120_zv_v1 (restore stock SD card fps<=60 cap in mpr::GetLmbMlogRecStatus)"),
     # q36 / q37 / q38: Dual Base ISO toggle dualbaseiso_zv_v1 (800 <-> 12800 in Movie; LIFO: apply ftpbkclamp before q37, put back q38 first; OFFLINE-EMULATED ONLY)
     "q36": ("libJit_zv_q36.so", "a1b7ce797462c3eed6ab16c4de6c9beebd1d06b8345b5bca36029781bbb448f3", "check (read-only) dualbaseiso_zv_v1: cave and 5 hook sites in appFw.so (OFFLINE-EMULATED ONLY)"),
     "q37": ("libJit_zv_q37.so", "a125a1f2fe096bd39841c09b81abee039c45b26e35540ef61eeffe35e22c4eb8", "apply dualbaseiso_zv_v1 (Movie Dual Base ISO toggle 800 <-> 12800; volatile RAM-only; apply ftpbkclamp first; OFFLINE-EMULATED ONLY)"),
