@@ -582,12 +582,18 @@ def main():
         say("  2.25:1, 2.39:1, 2.55:1 and 1.33x / 1.5x / 1.6x / 1.7x vertical), and the choices worked in stills and in video. Not yet tried on a camera: a custom key assigned to it, the put back, NTSC.")
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
+    if a.what in ("og60", "og60-putback", "hs422", "hs422-putback") or a.og60 or a.hs422:
+        say("12MP 3840x2560 59.94p/50p OPEN GATE (V5/V6, Y19/Y20, Z19/Z20): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE (VCD SW_VER_45_21_10_0 unverified).")
+        if a.what in ("hs422", "hs422-putback"):
+            say("  hs422 (Z19/Z20) bumps encoder LD memory (0x474 -> 0x486); requires og60 (V5/Y19) to be applied for 59.94p/50p.")
     if a.what in GYRO120_STATES:
         say("4K 100p/120p Gyroflow metadata (gyro120_zv_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
         say("  Relaxes only the SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (per-frame rtmd grows 0xc00 -> 0x2c00; slow SD cards may hit write stalls).")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
-    if applying:
+    if a.what in ("og60", "og60-putback", "hs422", "hs422-putback"):
+        pass
+    elif applying:
         if not new_state and a.what not in NR_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")

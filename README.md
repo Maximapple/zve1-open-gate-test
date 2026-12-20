@@ -210,3 +210,15 @@ Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `
 > **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
 
 Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ZV-E1 2.02, site `0xa7ae44` (getter `0xa7ae3e+6`), `a5100078` -> `a5100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/zve1/lensaf/README.md`](contrib/zve1/lensaf/README.md).
+
+## Additional RAM-Only Features (Wave 11–13)
+
+> **Status: `OFFLINE-EMULATED ONLY — not yet tested on physical hardware.`**
+
+All features below are strictly RAM-only (zero flash/NVRAM writes; a 10-second cold boot battery pull returns the camera to stock):
+
+- **12MP 3840x2560 59.94p/50p Open Gate (`og60` / `hs422`, `V5`/`V6`, `Y19`/`Y20`, `Z19`/`Z20`):** `zv_apply.py og60` / `og60-putback`, `hs422` / `hs422-putback`, or `apply --og60 [--hs422]`. **Caveat:** ZV-E1 `VCD SW_VER_45_21_10_0` is unverified on hardware.
+- **4K 100p/120p Gyroflow Metadata (`gyro120_zv_v1`, `W19`/`W20`):** `zv_apply.py gyro-120p` / `gyro-120p-putback` (or `--gyro-120p`).
+- **Full-Frame H.265 (HEVC) 4K 29.97p (`ntsc30_hevc_zv_v1`):** standalone `libJit_zv_ntsc30hevc_{apply,putback}.so`. See [`windows/tools/modding/ntsc30_hevc/README.md`](windows/tools/modding/ntsc30_hevc/README.md).
+- **USB-C 3.0 SSD Slot-1 Redirection (ZV-E1 2.02):** See [`windows/tools/camera_tests/CT6_memory_read_check/usb_ssd_ram/README.md`](windows/tools/camera_tests/CT6_memory_read_check/usb_ssd_ram/README.md).
+- **Worldwide 5 GHz Wi-Fi Unlock (`BCM4339`, ZV-E1 2.02):** standalone `libJit_zve1_wifi5ghz_{apply,putback}.so`. See [`contrib/zve1-2.02-wifi-5ghz/README.md`](contrib/zve1-2.02-wifi-5ghz/README.md).
