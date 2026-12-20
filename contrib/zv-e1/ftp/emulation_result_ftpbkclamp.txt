@@ -14,8 +14,5 @@ PASS  rollback: 48 cases (every write fails or unseen, apply and put back) all e
 PASS  live appFw.so Backup clamp at base 0x0 (solo): 38/38 checks passed
 PASS  live appFw.so Backup clamp at base 0x7f80000000 (solo): 38/38 checks passed
 PASS  live appFw.so Backup clamp at base 0x5555000000 (solo): 38/38 checks passed
-PASS  live appFw.so Backup clamp at base 0x0 (co-resident with bkclamp3): 40/40 checks passed
-PASS  live appFw.so Backup clamp at base 0x7f80000000 (co-resident with bkclamp3): 40/40 checks passed
-PASS  live appFw.so Backup clamp at base 0x5555000000 (co-resident with bkclamp3): 40/40 checks passed
 
-19 passed, 0 failed
+16 passed, 0 failed

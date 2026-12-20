@@ -84,9 +84,9 @@ WRITE_STEPS = {
     #   ftpinhibit4 (o19/o20): 42 pure FTP/server/FTPES/SFTP class-5 inhibit counters in appFw.so .bss (excludes rule-held ID 23097 and unrelated ID 16620)
     #   ftpbytes (g19/g20): 37 per-item/per-choice inhibit bytes in appFw.so .bss incl. item 0x270 FTP Function (0x7e4c8e4)
     #   ftpsub (X19/X20), ftpcols2 (n19/n20), ftprecs2 (s19/s20): Save/Load page and Wi-Fi-only FTP Transfer page (descriptor 0x558de20)
-    "f36": ("libJit_zv_f36.so", "b426f221a8971582fd953e7874cf44873bffa5ac8766de56ba87a4caab8a4d28", "check (read-only) ftpbkclamp_zv_v1: every guard and site; no write"),
-    "f37": ("libJit_zv_f37.so", "8127265a97668d6d9d57fbd80340917c354063af7ad209f5d12b5638ea0f33da", "apply ftpbkclamp_zv_v1 (clamps flash Backup_write of FTP_FUNCTION & AUTO_FTP_TRANSFER 0x00->0x01 OFF; RAM-only FTP, composes with bkclamp3)"),
-    "f38": ("libJit_zv_f38.so", "cb9979deddc36cb31fff180b63709012c50134ae1070d42cdf5187c6d58ad6c5", "put back ftpbkclamp_zv_v1"),
+    "f36": ("libJit_zv_f36.so", "8f4d517553d53f1746d473032a275dbd424a6019d239f861dc67829739b441b9", "check (read-only) ftpbkclamp_zv_v1: every guard and site; no write"),
+    "f37": ("libJit_zv_f37.so", "0a2657905b58d0d4a7ff4b487731e4303911664c08015bcf2c1110ebc9c50079", "apply ftpbkclamp_zv_v1 (clamps flash Backup_write of FTP_FUNCTION & AUTO_FTP_TRANSFER 0x00->0x01 OFF; RAM-only FTP, composes with bkclamp3)"),
+    "f38": ("libJit_zv_f38.so", "7962ca0a569dacca2a8bc922a9564f560df669fefea9fd37acacb8d880087888", "put back ftpbkclamp_zv_v1"),
     "o19": ("libJit_zv_o19.so", "8c098ddb52ba58bd1d8a3fda394ce023ffbf847a2880fa881c5647e722c2af3d", "apply ftpinhibit4_zv_v1 (removes class-5 start-up inhibit from the 42 pure FTP/server/FTPES/SFTP counters in appFw.so .bss; excludes rule-held ID 23097 & ID 16620)"),
     "o20": ("libJit_zv_o20.so", "d8f13e29b9610efa46d12e9b2748bded2a50a005f43f7e68e16b26a9c063c083", "put back ftpinhibit4_zv_v1"),
     "g19": ("libJit_zv_g19.so", "bb1d41d1c69e5844e27040ffc2acd64e1eeda4d9c3ad6fe0065b41479b98fc13", "apply ftpbytes_zv_v1 (clears the 37 per-item and per-choice inhibit bytes of the FTP page in .bss incl. 0x7e4c8e4 for item 0x270 FTP Function, 1 -> 0)"),

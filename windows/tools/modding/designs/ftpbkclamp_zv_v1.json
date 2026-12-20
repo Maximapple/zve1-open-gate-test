@@ -17,8 +17,8 @@
  ],
  "ram": [],
  "window": [
-  "0x17d4208",
-  "0x17d4268"
+  "0x17d4310",
+  "0x17d4370"
  ],
  "bkids": [
   "0x2cf03e0",
@@ -28,9 +28,9 @@
   {
    "binary": "appFw.so",
    "kind": "S-cave",
-   "file_off": "0x17d4208",
-   "va": "0x17d4208",
-   "old": "88bf22050000000001010000cb010000",
+   "file_off": "0x17d4310",
+   "va": "0x17d4310",
+   "old": "78d322050000000001010000cb010000",
    "new": "0f7c8052ef59a0720e781c12df010f6b",
    "code": true,
    "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
@@ -38,9 +38,9 @@
   {
    "binary": "appFw.so",
    "kind": "S-cave",
-   "file_off": "0x17d4218",
-   "va": "0x17d4218",
-   "old": "000000000000000058c1220500000000",
+   "file_off": "0x17d4320",
+   "va": "0x17d4320",
+   "old": "000000000000000048d5220500000000",
    "new": "a1000054810000b42e0040394e000035",
    "code": true,
    "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
@@ -48,19 +48,19 @@
   {
    "binary": "appFw.so",
    "kind": "S-cave",
-   "file_off": "0x17d4228",
-   "va": "0x17d4228",
+   "file_off": "0x17d4330",
+   "va": "0x17d4330",
    "old": "01010000cb0100000000000000000000",
-   "new": "81010010209472140f7c8052ef59a072",
+   "new": "81010010de9372140f7c8052ef59a072",
    "code": true,
    "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
   },
   {
    "binary": "appFw.so",
    "kind": "S-cave",
-   "file_off": "0x17d4238",
-   "va": "0x17d4238",
-   "old": "28c322050000000001010000cb010000",
+   "file_off": "0x17d4340",
+   "va": "0x17d4340",
+   "old": "18d722050000000001010000cb010000",
    "new": "8e781c12df010f6b81000054bf1c0072",
    "code": true,
    "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
@@ -68,18 +68,18 @@
   {
    "binary": "appFw.so",
    "kind": "S-cave",
-   "file_off": "0x17d4248",
-   "va": "0x17d4248",
-   "old": "0000000000000000f8c4220500000000",
-   "new": "41000054a50040b2a41703a9f6937214",
+   "file_off": "0x17d4350",
+   "va": "0x17d4350",
+   "old": "0000000000000000e8d8220500000000",
+   "new": "41000054a50040b2a41703a9b4937214",
    "code": true,
    "note": "ftpbkclamp island + CONST_OFF (dead .rela.dyn)"
   },
   {
    "binary": "appFw.so",
    "kind": "S-cave",
-   "file_off": "0x17d4258",
-   "va": "0x17d4258",
+   "file_off": "0x17d4360",
+   "va": "0x17d4360",
    "old": "01010000cb0100000000000000000000",
    "new": "01000000000000000000000000000000",
    "code": true,
@@ -91,7 +91,7 @@
    "file_off": "0x2f13244",
    "va": "0x2f13244",
    "old": "1a981594",
-   "new": "f103a397",
+   "new": "3304a397",
    "code": true,
    "note": "hook_ftpbkclamp_wrapper_caller_0x2f13244"
   },
@@ -101,7 +101,7 @@
    "file_off": "0x2f13df4",
    "va": "0x2f13df4",
    "old": "2e951594",
-   "new": "0501a397",
+   "new": "4701a397",
    "code": true,
    "note": "hook_ftpbkclamp_wrapper_caller_0x2f13df4"
   },
@@ -111,7 +111,7 @@
    "file_off": "0x2f24ebc",
    "va": "0x2f24ebc",
    "old": "fc501594",
-   "new": "d3bca297",
+   "new": "15bda297",
    "code": true,
    "note": "hook_ftpbkclamp_wrapper_caller_0x2f24ebc"
   },
@@ -121,7 +121,7 @@
    "file_off": "0x2faa4ec",
    "va": "0x2faa4ec",
    "old": "703b1394",
-   "new": "47a7a097",
+   "new": "89a7a097",
    "code": true,
    "note": "hook_ftpbkclamp_wrapper_caller_0x2faa4ec"
   },
@@ -131,7 +131,7 @@
    "file_off": "0x2faa860",
    "va": "0x2faa860",
    "old": "933a1394",
-   "new": "6aa6a097",
+   "new": "aca6a097",
    "code": true,
    "note": "hook_ftpbkclamp_wrapper_caller_0x2faa860"
   },
@@ -141,7 +141,7 @@
    "file_off": "0x3479228",
    "va": "0x3479228",
    "old": "a41703a9",
-   "new": "026c8d17",
+   "new": "446c8d17",
    "code": true,
    "note": "hook_ftpbkclamp_backup_thread_stp"
   }
