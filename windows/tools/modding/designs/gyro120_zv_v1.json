@@ -1,0 +1,50 @@
+{
+ "design": "gyro120_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "kind": "main_proc",
+ "title": "4K 100p/120p Gyroflow Metadata (relax SD card speed/exFAT fps<=60 cap in mpr::GetLmbMlogRecStatus)",
+ "artifact_sha256": {
+  "libmpr.so": "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd",
+  "av-cam.bin": "36b49addab28db7010966b2ac2b89b75a0c99e8a8fa0e33c331f2733d15eb455"
+ },
+ "generated_by": "windows/tools/modding/zve1/gen_zv_gyro120.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "av_guards": [
+  {
+   "file_off": "0x38f868",
+   "bytes": "8604000074040000770400007a040000",
+   "what": "read-only av-cam.bin identity guard"
+  }
+ ],
+ "sites": [
+  {
+   "binary": "libmpr.so",
+   "file_off": "0xc3380",
+   "old": "89feff54",
+   "new": "f4ffff17",
+   "what": "mpr::GetLmbMlogRecStatus 0x0c3380: b.ls #0xc3350 (fps <= 60) -> b #0xc3350 (allow 1 <= fps <= 120 on SD cards)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "libmpr.so",
+   "file_off": "0x0",
+   "bytes": "7f454c46020101030000000000000000",
+   "what": "ELF64 header guard"
+  },
+  {
+   "binary": "libmpr.so",
+   "file_off": "0xc3370",
+   "bytes": "3f4001716088447ac0feff541ff00071",
+   "what": "16-byte guard before 0x0c3380 (SD exFAT>80 check + cmp w0, #0x3c)"
+  },
+  {
+   "binary": "libmpr.so",
+   "file_off": "0xc3384",
+   "bytes": "c1ffff17fd7bbca9fd030091f35301a9",
+   "what": "16-byte guard after 0x0c3380 (b #0xc3288 + next function prologue)"
+  }
+ ],
+ "restore": "put back with W20 (gyro-120p-putback), or cold boot (battery out for 10 seconds)"
+}

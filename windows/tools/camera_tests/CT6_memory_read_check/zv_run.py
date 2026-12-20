@@ -142,9 +142,12 @@ WRITE_STEPS = {
     "Y20": ("libJit_zv_Y20.so", "33036d8fc7a0b730197854ab42e697a2491bd4c501815c865e21ee60f7c1d171", "put back the 59.94p/50p encoder-side design ogfile2560_60p_zv_v1 (after Z20, before M20/L20) - OFFLINE-EMULATED ONLY"),
     "Z19": ("libJit_zv_Z19.so", "f46f1a708449117428589b97e6b55075418d1cc0eacd48f0b5d933e428cd45c8", "apply the encoder LD memory bump encmem_zv_v1 (row 3 LD 0x474 -> 0x486, for HS 4K 4:2:2 10-bit 59.94p/50p; needs Y19 first) - OFFLINE-EMULATED ONLY (VCD SW_VER_45_21_10_0 unverified)"),
     "Z20": ("libJit_zv_Z20.so", "8389c184cd9bb527644a48ff2f1bf8329836830b5005dcbd0fd3dbc60efdff1d", "put back the encoder LD memory bump encmem_zv_v1 (before Y20) - OFFLINE-EMULATED ONLY"),
+    # W19 / W20: 4K 100p/120p Gyroflow metadata gyro120_zv_v1 (1 instruction in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+    "W19": ("libJit_zv_W19.so", "f01e1d4ecfe0a8e67c59cbff3e66dd2369b97ed96eac3883fff08597c0581c00", "apply gyro120_zv_v1 (4K 100p/120p Gyroflow metadata: relax SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "W20": ("libJit_zv_W20.so", "ea48cb86de472904f1c148a4b6cf0e0c4664e2830616a4a1157152a228ac91eb", "put back gyro120_zv_v1 (restore stock SD card fps<=60 cap in mpr::GetLmbMlogRecStatus)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
