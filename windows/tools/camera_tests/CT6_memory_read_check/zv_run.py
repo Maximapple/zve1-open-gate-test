@@ -190,13 +190,16 @@ WRITE_STEPS = {
     # WC16/WC17: waveform-v2 CP trampoline+payload (408/496 B @ 0xc0fc98..0xc0fe30 + 2850 B @ 0xcda000; hooks GUARDED/UNARMED pending LCD-only AP port; conflicts w/ hdmi32 & hfr-fallback; OFFLINE-EMULATED ONLY).
     "WC16": ("libJit_zv_wfm2_cp_apply.so", "7a1479bafd513fc3dfea93f6741e21985b08b7c38a4bc47d43143408527bba11", "apply wfm2_zv_cp_v1 (waveform-v2 CP tramp+payload, hooks guarded/unarmed; conflicts hdmi32/hfr-fallback; OFFLINE-EMULATED ONLY)"),
     "WC17": ("libJit_zv_wfm2_cp_putback.so", "13c92e0e368a6f5e4269406c1b2e3890d4a887fb8c0ff640cde278be177567f0", "put back wfm2_zv_cp_v1 (zero waveform-v2 CP tramp+payload; OFFLINE-EMULATED ONLY)"),
+    # WA16/WA17: waveform-v2 FULL LCD-only AP+CP (wfm2_zv_full_v1; 12,424 B AP flat PIC mmap + 64 B relay cave @ 0x4afa880 + 4 AP hooks + 2,850 B CP payload @ 0xcda000 + 408 B CP tramp @ 0xc0fc98 + 5 CP hooks; conflicts w/ hdmi32 & hfr-fallback; OFFLINE-EMULATED ONLY).
+    "WA16": ("libJit_zv_wfm2_apply.so", "8910daa1bd09aab0b9ab65f5d0d8b654efe19051cf1a295898d546b29ec652c2", "apply wfm2_zv_full_v1 (waveform-v2 FULL LCD-only AP+CP, 4 AP + 5 CP hooks, DT_NEEDED=libsencore.so; conflicts hdmi32/hfr-fallback; OFFLINE-EMULATED ONLY)"),
+    "WA17": ("libJit_zv_wfm2_putback.so", "9e63202192c87a71079a6a940779b8a1ae829bfe14e4c33bcca6b0f1dfb9846b", "put back wfm2_zv_full_v1 (restore 4 AP + 5 CP hooks, zero relay/payload/tramp/RW state; OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700, "w": 7100, "x": 7200, "o": 7300, "u": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS if k[1:].isdigit()})
-LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317, "RT16": 8516, "RT17": 8517, "WC16": 8816, "WC17": 8817})
+LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317, "RT16": 8516, "RT17": 8517, "WC16": 8816, "WC17": 8817, "WA16": 8916, "WA17": 8917})
 STEP_LEVEL_NUM = {"a46": "16", "a47": "17", "a56": "16", "a57": "17", "r46": "16", "r47": "17", "r56": "16", "r57": "17",
                   "HL16": "8116", "HL17": "8117", "DC16": "8216", "DC17": "8217", "DP16": "8316", "DP17": "8317",
-                  "RT16": "8516", "RT17": "8517", "WC16": "8816", "WC17": "8817"}
+                  "RT16": "8516", "RT17": "8517", "WC16": "8816", "WC17": "8817", "WA16": "8916", "WA17": "8917"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
