@@ -144,7 +144,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          # Wave 24A opt-in parity (OFFLINE-EMULATED ONLY; video-nr-off skipped due to 2B guard overlap at 0x3806c2..0x3806c3 with nrsoff_zv_v1/lim28off_zv_v1/nrslim28off_zv_v1)
          "histogram-level-overlay": ("HL16",), "histogram-level-overlay-putback": ("HL17",),
          "lcd-display-cal": ("DC16",), "lcd-display-cal-putback": ("DC17",),
-         "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",)}
+         "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",),
+         "og-remaintime-300m": ("RT16",), "og-remaintime-300m-putback": ("RT17",),
+         "waveform-v2-cp": ("WC16",), "waveform-v2-cp-putback": ("WC17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
@@ -156,7 +158,7 @@ ARRIRED_STATES = ("arri", "arri-putback", "red", "red-putback")
 AWBPRIO_STATES = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback")
 LENSCOMPAT_STATES = ("lenscompat", "lenscompat-putback")
 LUTCK_STATES = ("lut-custom-keys", "lut-custom-keys-putback")
-W24A_STATES = ("histogram-level-overlay", "histogram-level-overlay-putback", "lcd-display-cal", "lcd-display-cal-putback", "desqueeze-photo-protect", "desqueeze-photo-protect-putback")
+W24A_STATES = ("histogram-level-overlay", "histogram-level-overlay-putback", "lcd-display-cal", "lcd-display-cal-putback", "desqueeze-photo-protect", "desqueeze-photo-protect-putback", "og-remaintime-300m", "og-remaintime-300m-putback", "waveform-v2-cp", "waveform-v2-cp-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -545,7 +547,7 @@ def main():
         raise SystemExit("--include-gamut goes with arri, arri-putback, red, or red-putback only. Nothing was sent.")
     if a.include_gamut:
         steps = {"arri": ("a46", "a56"), "arri-putback": ("a57", "a47"), "red": ("r46", "r56"), "red-putback": ("r57", "r47")}[a.what]
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "gyro-120p", "dualbaseiso", "ntscpal", "arri", "red", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "gyro-120p", "dualbaseiso", "ntscpal", "arri", "red", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect", "og-remaintime-300m", "waveform-v2-cp")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -580,7 +582,7 @@ def main():
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
-    if applying and a.replug and a.what not in ("gyro-120p", "dualbaseiso", "ntscpal", "arri", "red", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect") and (chk is None or not chk[1]):
+    if applying and a.replug and a.what not in ("gyro-120p", "dualbaseiso", "ntscpal", "arri", "red", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect", "og-remaintime-300m", "waveform-v2-cp") and (chk is None or not chk[1]):
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()

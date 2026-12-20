@@ -184,12 +184,19 @@ WRITE_STEPS = {
     # DP16/DP17: De-squeeze photo-mode aspect protection dsqpp_zv_v1 (36B in-place cpapp-b.bin, 0 caves; OFFLINE-EMULATED ONLY).
     "DP16": ("libJit_zv_dsqpp_apply.so", "89ea4f840e65a4811043f86aa91ef240cd284503f5d6153f10be732ba0d0a091", "apply dsqpp_zv_v1 (de-squeeze photo-mode aspect protection, 36B in-place; OFFLINE-EMULATED ONLY)"),
     "DP17": ("libJit_zv_dsqpp_putback.so", "fe761ab2fd93ea1f106b47f072e9b823cc4afb6403f2f016ca5e0b7a7fafaca6", "put back dsqpp_zv_v1 (restore stock DSQ_CALC; OFFLINE-EMULATED ONLY)"),
+    # RT16/RT17: og-remaintime-300m (libmpr.so, 100 B cave @ 0x2c7ee0 + 1 bl @ 0x116bd8, DT_NEEDED=[]; never pair w/ --rate100; OFFLINE-EMULATED ONLY).
+    "RT16": ("libJit_zv_rt300_apply.so", "b5fa04cc3b85d74b0fbe31444b1e262c062e1ab0cc10dad9975d478830551c76", "apply og_rt300_zv_v1 (CalcRecordableTime 300 Mbps fix; 11 tier_300M profiles; never pair w/ --rate100; OFFLINE-EMULATED ONLY)"),
+    "RT17": ("libJit_zv_rt300_putback.so", "79bbd5982bb6989a58b7264211e7dd4faf894fd4153d0f09b23beba46785c010", "put back og_rt300_zv_v1 (restore stock CalcRecordableTime call in libmpr.so; OFFLINE-EMULATED ONLY)"),
+    # WC16/WC17: waveform-v2 CP trampoline+payload (408/496 B @ 0xc0fc98..0xc0fe30 + 2850 B @ 0xcda000; hooks GUARDED/UNARMED pending LCD-only AP port; conflicts w/ hdmi32 & hfr-fallback; OFFLINE-EMULATED ONLY).
+    "WC16": ("libJit_zv_wfm2_cp_apply.so", "7a1479bafd513fc3dfea93f6741e21985b08b7c38a4bc47d43143408527bba11", "apply wfm2_zv_cp_v1 (waveform-v2 CP tramp+payload, hooks guarded/unarmed; conflicts hdmi32/hfr-fallback; OFFLINE-EMULATED ONLY)"),
+    "WC17": ("libJit_zv_wfm2_cp_putback.so", "13c92e0e368a6f5e4269406c1b2e3890d4a887fb8c0ff640cde278be177567f0", "put back wfm2_zv_cp_v1 (zero waveform-v2 CP tramp+payload; OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700, "w": 7100, "x": 7200, "o": 7300, "u": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS if k[1:].isdigit()})
-LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317})
+LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317, "RT16": 8516, "RT17": 8517, "WC16": 8816, "WC17": 8817})
 STEP_LEVEL_NUM = {"a46": "16", "a47": "17", "a56": "16", "a57": "17", "r46": "16", "r47": "17", "r56": "16", "r57": "17",
-                  "HL16": "8116", "HL17": "8117", "DC16": "8216", "DC17": "8217", "DP16": "8316", "DP17": "8317"}
+                  "HL16": "8116", "HL17": "8117", "DC16": "8216", "DC17": "8217", "DP16": "8316", "DP17": "8317",
+                  "RT16": "8516", "RT17": "8517", "WC16": "8816", "WC17": "8817"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
