@@ -78,9 +78,17 @@ WRITE_STEPS = {
     "J19": ("libJit_zv_J19.so", "9a3100c3ca960b3e9103173d95033837c62c8353b65729a5fb8276cab5b11bc7", "apply the encoder-side design ogfile4224nm_zv_v1 (205 + 4 sites, without the MP4 header size)"),
     "R19": ("libJit_zv_R19.so", "05190ab51170b86f62dc1dabb72f749390db7e60de3bf73eaf12c3218b5007dd", "apply the encoder-side design ogfile4224r300_zv_v1 (238 + 13 sites: as K19, the 100M record settings at 300 Mbps)"),
     "R20": ("libJit_zv_R20.so", "5322e518f3a01b9b68ec97aa005a70831d8d16ddec5534b8e07f47312b6cee31", "put back the encoder-side design ogfile4224r300_zv_v1"),
+    # 12MP 3840x2560 59.94p / 50p open gate (OFFLINE-EMULATED ONLY - not yet tested on physical hardware; layered on L13 + L5 + M19).
+    # CAVEAT: ZV-E1 2.02 ships vcd_firmware_imola2.bin SW_VER_45_21_10_0 (327 KB smaller than SW_VER_46_21_02_0).
+    "V5": ("libJit_zv_V5.so", "37610a6c9551d7b6903361f4238bab22e3f1dcf6f4b5212e4ba166ca7177689a", "apply the 59.94p/50p sensor-side design ogsq60_zv_v1 (drive mode 0x820, NTSC + PAL; needs L5 first) - OFFLINE-EMULATED ONLY (VCD SW_VER_45_21_10_0 unverified)"),
+    "V6": ("libJit_zv_V6.so", "575be8e6ef57bad3cfd3f420ba069e0c189c193f10ebd59ba91bde5187ad6190", "put back the 59.94p/50p sensor-side design ogsq60_zv_v1 (before L6) - OFFLINE-EMULATED ONLY"),
+    "Y19": ("libJit_zv_Y19.so", "71e3b5fda0b09a6ab1d3217183eeb78c11e9fb6220d80a0c430835a2264d8ca6", "apply the 59.94p/50p encoder-side design ogfile2560_60p_zv_v1 (26 descriptors + 64 profile heights = 90 sites; needs M19/L19 first) - OFFLINE-EMULATED ONLY (VCD SW_VER_45_21_10_0 unverified)"),
+    "Y20": ("libJit_zv_Y20.so", "33036d8fc7a0b730197854ab42e697a2491bd4c501815c865e21ee60f7c1d171", "put back the 59.94p/50p encoder-side design ogfile2560_60p_zv_v1 (after Z20, before M20/L20) - OFFLINE-EMULATED ONLY"),
+    "Z19": ("libJit_zv_Z19.so", "f46f1a708449117428589b97e6b55075418d1cc0eacd48f0b5d933e428cd45c8", "apply the encoder LD memory bump encmem_zv_v1 (row 3 LD 0x474 -> 0x486, for HS 4K 4:2:2 10-bit 59.94p/50p; needs Y19 first) - OFFLINE-EMULATED ONLY (VCD SW_VER_45_21_10_0 unverified)"),
+    "Z20": ("libJit_zv_Z20.so", "8389c184cd9bb527644a48ff2f1bf8329836830b5005dcbd0fd3dbc60efdff1d", "put back the encoder LD memory bump encmem_zv_v1 (before Y20) - OFFLINE-EMULATED ONLY"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "Z": 1400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 

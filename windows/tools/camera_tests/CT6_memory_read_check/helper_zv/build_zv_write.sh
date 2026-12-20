@@ -56,5 +56,15 @@ for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile4224r300_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_R$L.so"
 done
 "${CC[@]}" -DLEVEL=19 '-DMP_H="expected_mp_ogfile4224nm_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_J19.so"
+# V5 / V6 (ogsq60_zv_v1), Y19 / Y20 (ogfile2560_60p_zv_v1), Z19 / Z20 (encmem_zv_v1): 3840x2560 59.94p / 50p
+# (OFFLINE-EMULATED ONLY - not yet tested on physical hardware; CAVEAT: VCD SW_VER_45_21_10_0 unverified).
+for L in 5 6; do
+  "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogsq60_zv_v1.h"' '-DDESIGN_LABEL="ogsq60_zv_v1"' -DIMAGER=0x17f1f64UL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
+    readcheck.c "$SEN" -o "$H/libJit_zv_V$L.so"
+done
+for L in 19 20; do
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_60p_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_Y$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_encmem_zv_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_zv_Z$L.so"
+done
 cd "$H"
-for N in L13 L14 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
+for N in L13 L14 L5 L6 L16 L17 L19 L20 M19 M20 S16 S17 C19 C20 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 V5 V6 Y19 Y20 Z19 Z20; do echo "$(sha256sum libJit_zv_$N.so | cut -d' ' -f1) $(stat -c %s libJit_zv_$N.so) $N"; done
