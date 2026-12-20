@@ -121,11 +121,14 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         # 4K 100p/120p Gyroflow metadata (gyro120_zv_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "gyro-120p": ("W19",), "gyro-120p-putback": ("W20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
+GYRO120_STATES = ("gyro-120p", "gyro-120p-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
 ACTIVE = {"H5": "B5", "H6": "B6", "Q5": "A5", "Q6": "A6", "P5": "X5", "P6": "X6"}      # --active: the sensor step that also covers SteadyShot Active
 SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5", "X6")
@@ -339,7 +342,7 @@ def engine(name="one_session"):
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
     # the de-squeeze menu step brings its own, stricter read-only check (d36): the generic one does not know the applied open-gate states
-    return (("check",) if applying and "d36" not in steps else ()) + tuple(steps)
+    return (("check",) if applying and "d36" not in steps and steps[0] != "W19" else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -454,6 +457,7 @@ def main():
     ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
+    ap.add_argument("--gyro-120p", action="store_true", help="relax SD card speed/exFAT fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus for 4K 100p/120p Gyroflow metadata (W19/W20); OFFLINE-EMULATED ONLY — not yet tested on physical hardware")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -473,8 +477,8 @@ def main():
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if any_nr and a.what == "dsqmenu-check":
-        raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
+    if (any_nr or a.gyro_120p) and a.what == "dsqmenu-check":
+        raise SystemExit("dsqmenu-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
         steps = steps + ("H19",) if a.what in APPLIES else ("H20",) + steps
@@ -491,12 +495,14 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off", "gyro-120p")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
         extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
+    if a.gyro_120p and a.what not in GYRO120_STATES:
+        steps = steps + ("W19",) if applying else ("W20",) + steps
     closing = a.what in APPLIES or a.what == "screen"
     new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)
@@ -521,7 +527,7 @@ def main():
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
-    if applying and a.replug and (chk is None or not chk[1]):
+    if applying and a.replug and a.what != "gyro-120p" and (chk is None or not chk[1]):
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
@@ -557,6 +563,9 @@ def main():
         say("  2.25:1, 2.39:1, 2.55:1 and 1.33x / 1.5x / 1.6x / 1.7x vertical), and the choices worked in stills and in video. Not yet tried on a camera: a custom key assigned to it, the put back, NTSC.")
         say("  Apply the open-gate state first (its screen step S16 is what the movie lines need; without it only the stills lines work). Sony's own De-Squeeze setting is never touched.")
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
+    if a.what in GYRO120_STATES:
+        say("4K 100p/120p Gyroflow metadata (gyro120_zv_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  Relaxes only the SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (per-frame rtmd grows 0xc00 -> 0x2c00; slow SD cards may hit write stalls).")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     if applying:

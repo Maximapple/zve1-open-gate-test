@@ -226,6 +226,20 @@
     "--lim28-off"
    ],
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+  },
+  {
+   "name": "4K 100p/120p Gyroflow metadata (SD card cap)",
+   "args": [
+    "gyro-120p"
+   ],
+   "text": "Relax the SD card speed/exFAT fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (W19: 1 instruction) so 4K 100p/120p records LmbMlog gyro metadata on SD cards. OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Per-frame rtmd grows from 3 KB to 11 KB (~983 KB/s at 120p); slow SD cards (V30/V60) may hit write stalls."
+  },
+  {
+   "name": "Put back 4K 100p/120p Gyroflow metadata",
+   "args": [
+    "gyro-120p-putback"
+   ],
+   "text": "Put the mpr::GetLmbMlogRecStatus SD card fps<=60 cap back to stock (W20)."
   }
  ],
  "boxes": [
@@ -284,6 +298,14 @@
    ],
    "default": false,
    "text": "With an apply of a 3840 x 2560 state (default, PAL 25p, real rows): also the XAVC S-I 4K step (I19), so the menu entry XAVC S-I 4K records 3840 x 2560 All-Intra 4:2:2 10-bit. Tested on one ZV-E1 (PAL and NTSC) with a V60 card; the camera asks a V90 card for S-I 4K. Never record S-I at 50p or 60p. Put back an apply made with it with it ticked."
+  },
+  {
+   "name": "4K 100p/120p Gyroflow metadata (SD card)",
+   "args": [
+    "--gyro-120p"
+   ],
+   "default": false,
+   "text": "With an apply/putback: also relax the SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus (W19/W20). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
@@ -292,7 +314,8 @@
   "--nr-off",
   "--nrv-off",
   "--nrs-off",
-  "--lim28-off"
+  "--lim28-off",
+  "--gyro-120p"
  ],
  "modes": [
   {
