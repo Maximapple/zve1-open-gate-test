@@ -261,11 +261,34 @@ __attribute__((unused)) static void fsync_dir(const char *path)
     if (dfd >= 0) { sys_fsync(dfd); sys_close(dfd); }
 }
 
+/* Power-cut guard for Sony's FAT driver: if both `to` and `to.new` exist with identical bytes (same size and SHA-256),
+ * they may share FAT clusters after a cut mid-rename. Open BOTH read-only first, unlink BOTH while both fds stay open,
+ * and close both only afterwards. Returns 1 if a duplicate pair was scrubbed. */
+__attribute__((unused)) static int scrub_dup_pair(const char *to)
+{
+    static char tmp[200];
+    u8 h1[32], h2[32];
+    if (!join(tmp, sizeof tmp, to, ".new")) return 0;
+    if (!sys_exists(to) || !sys_exists(tmp)) return 0;
+    i64 n1 = sha_file(to, MAX_FILE, h1);
+    i64 n2 = sha_file(tmp, MAX_FILE, h2);
+    if (n1 < 0 || n1 != n2 || !same(h1, h2, 32)) return 0;
+    i64 fd1 = sys_open(to, O_RDONLY, 0);
+    i64 fd2 = sys_open(tmp, O_RDONLY, 0);
+    sys_unlink(tmp);
+    sys_unlink(to);
+    if (fd2 >= 0) sys_close(fd2);
+    if (fd1 >= 0) sys_close(fd1);
+    return 1;
+}
+
 __attribute__((unused)) static int place(const char *to, const u8 *bytes, u64 n, int mode)
 {
     static u8 back[MAX_FILE];
     static char tmp[200];
     if (!join(tmp, sizeof tmp, to, ".new")) return 0;
+    scrub_dup_pair(to);
+    if (sys_exists(tmp)) sys_unlink(tmp);
     i64 fd = sys_open(tmp, O_WRONLY | O_CREAT | O_TRUNC, mode);
     if (fd < 0) return 0;
     i64 w = n ? sys_write(fd, bytes, n) : 0;
@@ -331,6 +354,10 @@ static void run(void)
         /* Reinstall safety (AGENTS.md § 2): remove /etc/ld.so.preload BEFORE copying any file into /etc/zvboot,
          * so no program can load a half-replaced hook/helper pair; write /etc/ld.so.preload LAST. */
         if (p == 1) {
+            if (scrub_dup_pair(PRELOAD)) {
+                fsync_dir("/etc");
+                put("  " PRELOAD ": scrubbed duplicate .new pair\n");
+            }
             sys_unlink(PRELOAD);
             sys_unlink(PRELOAD ".new");
             fsync_dir("/etc");
@@ -381,9 +408,15 @@ static void run(void)
     if (!out_begin("UNINSTALL the start-up loader: removes " PRELOAD " first, then " FLASH)) return;
     int p = preload_state(1);
     put(PRELOAD ": "); put(p == 0 ? "was absent\n" : p == 1 ? "held this loader's line\n" : "held something else (shown above)\n");
+    scrub_dup_pair(PRELOAD);
     sys_unlink(PRELOAD);
     sys_unlink(PRELOAD ".new");
     fsync_dir("/etc");
+    for (u64 i = 0; i <= NR_FILES; i++) {
+        const struct zvboot_file *f = i < NR_FILES ? &zvboot_files[i] : &zvboot_hook;
+        if (join(path_a, sizeof path_a, FLASH "/", f->name)) scrub_dup_pair(path_a);
+    }
+    scrub_dup_pair(FLASH "/off");
     int listed = for_names(FLASH, 0, remove_in, 1);
     sys_rmdir(FLASH);
     fsync_dir("/etc");

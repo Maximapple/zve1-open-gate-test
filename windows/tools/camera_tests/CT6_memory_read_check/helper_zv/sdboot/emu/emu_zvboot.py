@@ -918,6 +918,8 @@ class Proc:
                 self._trace("open_w", f"{p} fl={oct(flags)}")
             elif p == "/etc/zvboot/zvboot_hook.so":
                 self._trace("preload_hook", p)
+            if not wmode and p and p != "/dev/null":
+                self._trace("open_r", p)
             if not p:
                 ret = -ENOENT
             elif nofollow and p in self.k.nodes and self.k.nodes[p].kind == "symlink":
@@ -974,6 +976,8 @@ class Proc:
                     ret = -ENOENT
         elif nr == 57:  # close
             f = self.fds.pop(a[0], None)
+            if f and f.path:
+                self._trace("close", f.path)
             if f and f.pipe and not isinstance(f.pipe, bytes):
                 if f.kind == "pipe_r":
                     f.pipe.readers -= 1
@@ -1633,6 +1637,35 @@ def gate_5_1(hc: dict, pins: dict, models: dict):
        and unlink_idx < min(copy_idxs) and max(copy_idxs) < preload_wr_idx
        and bytes(k.nodes["/etc/ld.so.preload"].data) == PRELOAD_LINE,
        "5.1g2 W40 reinstall unlinks /etc/ld.so.preload before copying files and restores it last")
+
+    def _check_scrub_order(trace_rows, path: str) -> bool:
+        tmp = path + ".new"
+        u_tmp = next((i for i, tr in enumerate(trace_rows) if tr[3] == "unlink" and tr[4] == tmp), -1)
+        u_to = next((i for i, tr in enumerate(trace_rows) if tr[3] == "unlink" and tr[4] == path), -1)
+        if u_tmp < 0 or u_to < 0:
+            return False
+        o_to = max((i for i, tr in enumerate(trace_rows[:min(u_tmp, u_to)]) if tr[3] == "open_r" and tr[4] == path), default=-1)
+        o_tmp = max((i for i, tr in enumerate(trace_rows[:min(u_tmp, u_to)]) if tr[3] == "open_r" and tr[4] == tmp), default=-1)
+        if o_to < 0 or o_tmp < 0:
+            return False
+        c_to = next((i for i, tr in enumerate(trace_rows) if i > o_to and tr[3] == "close" and tr[4] == path), -1)
+        c_tmp = next((i for i, tr in enumerate(trace_rows) if i > o_tmp and tr[3] == "close" and tr[4] == tmp), -1)
+        return max(o_to, o_tmp) < min(u_tmp, u_to) and max(u_tmp, u_to) < min(c_to, c_tmp)
+
+    # W40 duplicate .new pair scrub (FAT power-cut mid-rename recovery)
+    helper_bytes = bytes(k.nodes["/etc/zvboot/zvboot_helper"].data)
+    k.write_file("/etc/ld.so.preload.new", PRELOAD_LINE, 0o100644)
+    k.write_file("/etc/zvboot/zvboot_helper.new", helper_bytes, 0o100700)
+    k.trace.clear()
+    t_dup_inst = run_kit_step(k, "W40")
+    ok(outcome(t_dup_inst) == "DONE"
+       and "/etc/ld.so.preload.new" not in k.nodes
+       and "/etc/zvboot/zvboot_helper.new" not in k.nodes
+       and bytes(k.nodes["/etc/ld.so.preload"].data) == PRELOAD_LINE
+       and bytes(k.nodes["/etc/zvboot/zvboot_helper"].data) == helper_bytes
+       and _check_scrub_order(k.trace, "/etc/ld.so.preload")
+       and _check_scrub_order(k.trace, "/etc/zvboot/zvboot_helper"),
+       "5.1g3 W40 reinstall scrubs identical .new pairs via open-both -> unlink-both -> close-both")
     # W42 status
     t_st = run_kit_step(k, "W42")
     ok(outcome(t_st) == "DONE" and "every file is this build's" in t_st, "5.1h W42 status confirms complete installed copy")
@@ -1645,9 +1678,15 @@ def gate_5_1(hc: dict, pins: dict, models: dict):
     ok("switched off by /etc/zvboot/off" in log_off and "START build" in log_off, "5.1j /etc/zvboot/off skips SD card and steps cleanly")
     k.nodes.pop("/dev/mmcb1", None)
     ok(outcome(run_kit_step(k, "W59")) == "DONE" and "/etc/zvboot/off" not in k.nodes, "5.1k W59 removes /etc/zvboot/off")
-    # W41 uninstall
-    ok(outcome(run_kit_step(k, "W41")) == "DONE" and "/etc/ld.so.preload" not in k.nodes and not k.tree_hashes("/etc/zvboot"),
-       "5.1l W41 uninstall removes /etc/ld.so.preload and /etc/zvboot cleanly")
+    # W41 uninstall with duplicate .new pairs (open-both -> unlink-both -> close-both)
+    k.write_file("/etc/ld.so.preload.new", PRELOAD_LINE, 0o100644)
+    k.write_file("/etc/zvboot/zvboot_helper.new", bytes(k.nodes["/etc/zvboot/zvboot_helper"].data), 0o100700)
+    k.trace.clear()
+    ok(outcome(run_kit_step(k, "W41")) == "DONE"
+       and "/etc/ld.so.preload" not in k.nodes and not k.tree_hashes("/etc/zvboot")
+       and _check_scrub_order(k.trace, "/etc/ld.so.preload")
+       and _check_scrub_order(k.trace, "/etc/zvboot/zvboot_helper"),
+       "5.1l W41 uninstall scrubs identical .new pairs (open-both -> unlink-both -> close-both) and removes /etc/ld.so.preload and /etc/zvboot cleanly")
 
     # 4. Hook integrity & truncated hazard under real /lib/ld-2.25.so
     k = Kernel(hc)

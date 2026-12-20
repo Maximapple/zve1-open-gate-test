@@ -7,11 +7,12 @@ PASS  5.1e W40 refuses install on cold boot (suspend_stats=0), flash untouched
 PASS  5.1f W40 refuses install when /etc/ld.so.preload holds another line
 PASS  5.1g W40 installs loader to /etc/zvboot and writes /etc/ld.so.preload
 PASS  5.1g2 W40 reinstall unlinks /etc/ld.so.preload before copying files and restores it last
+PASS  5.1g3 W40 reinstall scrubs identical .new pairs via open-both -> unlink-both -> close-both
 PASS  5.1h W42 status confirms complete installed copy
 PASS  5.1i W58 sets /etc/zvboot/off
 PASS  5.1j /etc/zvboot/off skips SD card and steps cleanly
 PASS  5.1k W59 removes /etc/zvboot/off
-PASS  5.1l W41 uninstall removes /etc/ld.so.preload and /etc/zvboot cleanly
+PASS  5.1l W41 uninstall scrubs identical .new pairs (open-both -> unlink-both -> close-both) and removes /etc/ld.so.preload and /etc/zvboot cleanly
 PASS  5.1m 1-byte tampered payload refused by hook SHA-256 check, names tampered file
 PASS  5.1n HAZARD verified under real ld-2.25.so: truncated zvboot_hook.so (1000/3000/6000 B of 8256 B) kills program at load
 PASS  5.1o.1 plan og2560 (fat32): all steps DONE, 60s Rule B cleared, kit result preserved
@@ -59,5 +60,5 @@ PASS  5.4h Rule C (symlink try1): immediate self-removal, 0 steps run
 PASS  5.4h Rule C (try2 without try1): immediate self-removal, 0 steps run
 PASS  5.4h Rule C (unreadable try1 (0000)): immediate self-removal, 0 steps run
 PASS  5.4h Rule C (unwritable /etc/zvboot (0555)): immediate self-removal, 0 steps run
-PASS  5.5 trace audit: 897 syscalls verified (0 mounts, 0 symlinks, 0 /dev/mmcb* writes, 0 unauthorized flash writes)
-ALL PASS (61 checks)
+PASS  5.5 trace audit: 2065 syscalls verified (0 mounts, 0 symlinks, 0 /dev/mmcb* writes, 0 unauthorized flash writes)
+ALL PASS (62 checks)

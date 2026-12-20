@@ -555,14 +555,14 @@
   },
   "W40": {
    "file": "libJit_zv_W40.so",
-   "sha256": "a342c8d93ebae1ddbd2130225d9837f09d181c26d851329433dc000acb379d79",
-   "size": 15584,
+   "sha256": "70a89354a51f299dc3b09e25fab6a16ff4a50973ace1218130d6574c723e4dbc",
+   "size": 16728,
    "what": "FLASH: install the start-up loader (copies its checked files to /etc/zvboot and writes /etc/ld.so.preload)"
   },
   "W41": {
    "file": "libJit_zv_W41.so",
-   "sha256": "4f7f99bae9b80de1f346b6e9c0f9a01404cb31f80b45eb5724acbae43b6b860e",
-   "size": 7240,
+   "sha256": "cb8a7b7baa798f4027f14e0690166bca22a52a86cf4dddf27a330208081c4e34",
+   "size": 12112,
    "what": "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/zvboot and RAM marks)"
   },
   "W42": {
@@ -573,56 +573,56 @@
   },
   "W50": {
    "file": "libJit_zv_W50.so",
-   "sha256": "d9cb757198369ee795bcf82802c7fb49c3b6976d83181bbb3d180f52d90f92f9",
-   "size": 4200,
+   "sha256": "9222ee9ff23d3c1eb5d516a4bdb78598e529818c6ab981006abec5c3e70ea3df",
+   "size": 6448,
    "what": "RAM only: choose the helper's plan for W30: check (read-only X61 from outside im.elf)"
   },
   "W51": {
    "file": "libJit_zv_W51.so",
-   "sha256": "486773e7b9ad6ceec7ed212bf802600e3ddc5879872b1afe79c79eba411c4fa2",
-   "size": 4656,
+   "sha256": "62ae37ef8bf870b21ee4f2a733539bef1fc22269f807ddf80da81bd92854b042",
+   "size": 6904,
    "what": "RAM only: choose the helper's plan for W30: og2560 (3840x2560 open gate 23.98p/24p)"
   },
   "W52": {
    "file": "libJit_zv_W52.so",
-   "sha256": "3352e94424009d10a2fee9c99b8073a78c22f34577dbf2c865de4f8ba54f30eb",
-   "size": 4672,
+   "sha256": "4e03ac4bffe4b2720c8966843726455a477479a4ece3774aa124ed3cc5ceb771",
+   "size": 6928,
    "what": "RAM only: choose the helper's plan for W30: og2560pal (3840x2560 open gate PAL 25p)"
   },
   "W53": {
    "file": "libJit_zv_W53.so",
-   "sha256": "58985c268f4a503d13061490af18e545af92e1a72871bf18bcb03cb22a9d7ac7",
-   "size": 4216,
+   "sha256": "e5c653b60dd7c43f1344ea43fe272e18cf04497526bafd82f4dc8f65960c1809",
+   "size": 6904,
    "what": "RAM only: choose the helper's plan for W30: og4224 (4224x2816 open gate NTSC 24p)"
   },
   "W54": {
    "file": "libJit_zv_W54.so",
-   "sha256": "dc991f0044bc1d23e15fcb43cfb22daf65825a50d24a4dc6aa1e949c51785b56",
-   "size": 4688,
+   "sha256": "20f3af1f221e84aec8894dbd1ac31fadd8f2c5bb13573a16c8577c34b4c86cd4",
+   "size": 6936,
    "what": "RAM only: choose the helper's plan for W30: og4224pal (4224x2816 open gate PAL 25p + Active)"
   },
   "W55": {
    "file": "libJit_zv_W55.so",
-   "sha256": "0a6deb0f14f5f936943e367a3a0373eed6b6ce62bf05c920f3f6ca0a269cd417",
-   "size": 4296,
+   "sha256": "797b1f6e09f88b374943e30c6d75e274c537724351f1722f1390cfa1cb8b55eb",
+   "size": 6552,
    "what": "RAM only: choose the helper's plan for W30: og4224active (4224x2816 open gate NTSC 24p + Active)"
   },
   "W56": {
    "file": "libJit_zv_W56.so",
-   "sha256": "8eae9cf9c2d7a6f25345cf1c5f56b9778ed99b6216417f84eb8894f55494b777",
-   "size": 4232,
+   "sha256": "b7d2c1ca052953c756ce01921a49ca9ae1d8a1d4f26cf4eaeb36e0c21a56dfbb",
+   "size": 6488,
    "what": "RAM only: choose the helper's plan for W30: og4224r300 (4224x2816 300 Mbps NTSC 24p)"
   },
   "W57": {
    "file": "libJit_zv_W57.so",
-   "sha256": "8048c99647ea647dd7e4fe3ca68f283220a6135a5092ffe7b462a955a7b634da",
-   "size": 4320,
+   "sha256": "c4f45d0f0702d4bc76022267f0774a215dc9d71d1cfa34577ed74d8265c50df8",
+   "size": 6568,
    "what": "RAM only: choose the helper's plan for W30: og4224palr300 (4224x2816 300 Mbps PAL 25p)"
   },
   "W58": {
    "file": "libJit_zv_W58.so",
-   "sha256": "505539ceb33f232af24f5c284243b6ad72ecb53c781a66a53fbf3c4d153026c9",
-   "size": 4288,
+   "sha256": "cc8e3810f12ff8e032d33aa5455ade56cbb4bcfb622edb9bf2ce0beff90185f3",
+   "size": 6520,
    "what": "FLASH (one empty file): switch the start-up hook off (/etc/zvboot/off)"
   },
   "W59": {
@@ -633,26 +633,26 @@
   },
   "W60": {
    "file": "libJit_zv_W60.so",
-   "sha256": "2096f89531e9fc495fa1aa3f3050094b4c3b5f21dc2552258b9660ab5d574fe2",
-   "size": 4208,
+   "sha256": "1a1d920271cef0b5615d4eca5ad988a95056ccdd979194755dca8210b40d422c",
+   "size": 6456,
    "what": "RAM only: choose the helper's plan for W30: og2560si (3840x2560 + XAVC S-I 4K NTSC)"
   },
   "W61": {
    "file": "libJit_zv_W61.so",
-   "sha256": "14e05062f347612ee646ac3ad9e81445a01a5a796fe7b2584b5269be8264abf5",
-   "size": 4256,
+   "sha256": "3d58141eb1db8345fab9ea62e148244a8150a0adaba0588925f0e471815b7631",
+   "size": 6504,
    "what": "RAM only: choose the helper's plan for W30: og2560palsi (3840x2560 + XAVC S-I 4K PAL)"
   },
   "W62": {
    "file": "libJit_zv_W62.so",
-   "sha256": "dab799f2cc082687b8fd736ad49479a8a22db711e6f50bb13996d59d5a38782d",
-   "size": 4208,
+   "sha256": "8acd91b9fed35d9e5cd0d4837abf1dbc46e62d37a24965f8099cc4e1aa651466",
+   "size": 6456,
    "what": "RAM only: choose the helper's plan for W30: realrows (4224x2816 sensor into 3840x2560 NTSC)"
   },
   "W63": {
    "file": "libJit_zv_W63.so",
-   "sha256": "55d5068bf99b0e9b978ab25f15d3260ec7808f5ede39badc28b4fe497889e469",
-   "size": 4256,
+   "sha256": "8532b5ca0d8e357afa9b5ecc7a65db8e863dd3ab5c62f9d65330e4f7b8585b03",
+   "size": 6504,
    "what": "RAM only: choose the helper's plan for W30: realrowspal (4224x2816 sensor into 3840x2560 PAL)"
   }
  }
