@@ -163,9 +163,18 @@ WRITE_STEPS = {
     "r47": ("libJit_zv_r47.so", "73ede1af649eb061a807cc42addb29153a9ae440aee62badf24e70bced2320b2", "put back red_zv_v1 (restore stock S-Log3 gamma; OFFLINE-EMULATED ONLY)"),
     "r56": ("libJit_zv_r56.so", "4689fe37803e5d4f379e66aef51c6e86ddde91119098fcd18f1138a055775806", "apply red_gamut_zv_v1 (OPT-IN HAZARD: RWG Table A 0x16f1094 in 0x02a4000d backup RAM; put back before power-off; OFFLINE-EMULATED ONLY)"),
     "r57": ("libJit_zv_r57.so", "29e741513a7806ba96f8311d77e35de625f7c35949794d13a07777b31731a5a2", "put back red_gamut_zv_v1 (restore stock S-Gamut3.Cine Table A 0x16f1094; OFFLINE-EMULATED ONLY)"),
+    # w16/w17: FX2-style AWB priority erlla-97 (-1/0/97, coeffs 254/256/450; default) in cpapp-b.bin RX RAM only (zero backup writes; OFFLINE-EMULATED ONLY).
+    "w16": ("libJit_zv_awb97a.so", "b79b6fed8158ec9f6a59bce4f971053458866e188dc20db3400dfc981280af71", "apply awbprio97_zv_v1 (FX2-style AWB priority erlla-97: -1/0/97, volatile CP RX only, zero backup writes; OFFLINE-EMULATED ONLY)"),
+    "w17": ("libJit_zv_awb97p.so", "22e9007616e7597e8b8245d2b130e3b3397bf73404bf8a5c868f10655fce69f9", "put back awbprio97_zv_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
+    # x16/x17: FX2-style AWB priority fx2-stock-88 (-1/0/88, coeffs 254/256/432; exact ILME-FX2 1.01 BK4 factory) in cpapp-b.bin RX RAM only (OFFLINE-EMULATED ONLY).
+    "x16": ("libJit_zv_awb88a.so", "1beb1912531b6c5c0e53610a3b6d4e799a726853d5bacefdf210c0aca59a4fe6", "apply awbprio88_zv_v1 (FX2-style AWB priority fx2-stock-88: -1/0/88, exact FX2 1.01 BK4 factory, volatile CP RX only; OFFLINE-EMULATED ONLY)"),
+    "x17": ("libJit_zv_awb88p.so", "8348d0e85095502c80aa9740785005e5a43b4d51ad0a1f52b3a223ead73cb3ed", "put back awbprio88_zv_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
+    # o16/o17: Third-party lens AF filter bypass lensaf_zv_v1 (4B cp_Mount_IsModelIdFiltered, volatile CP RAM only; OFFLINE-EMULATED ONLY; no guarantee of faster AF/fps).
+    "o16": ("libJit_zv_lensca.so", "9fe23cb382afa9e6d1f8e6bf6bb34b655c84c400f437d4780569f8906e8c3e27", "apply lensaf_zv_v1 (third-party lens model-ID filter bypass, 4B volatile CP RAM; OFFLINE-EMULATED ONLY; no guarantee of faster AF/fps)"),
+    "o17": ("libJit_zv_lenscp.so", "1fb1b45d33671aca72d74cd3212ca4b695af233bce9ec2df25d6b98f8ad2f707", "put back lensaf_zv_v1 (restore stock cp_Mount_IsModelIdFiltered; OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700, "w": 7100, "x": 7200, "o": 7300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 STEP_LEVEL_NUM = {"a46": "16", "a47": "17", "a56": "16", "a57": "17", "r46": "16", "r47": "17", "r56": "16", "r57": "17"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)

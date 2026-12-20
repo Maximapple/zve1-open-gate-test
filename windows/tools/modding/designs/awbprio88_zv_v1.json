@@ -1,0 +1,54 @@
+{
+  "design": "awbprio88_zv_v1",
+  "build": "zve1_202",
+  "camera": "ZV-E1, firmware 2.02",
+  "preset": "fx2-stock-88",
+  "ambience": -1,
+  "standard": 0,
+  "white": 88,
+  "title": "FX2-style AWB priority (fx2-stock-88: -1/0/88, volatile CP RX override, zero backup writes)",
+  "artifact_sha256": {
+    "cpapp-b.bin": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
+  },
+  "volatile_ram_only": true,
+  "in_backup_block": false,
+  "guards": [
+    {
+      "addr": "0x253de8",
+      "bytes": "bbf1020f"
+    },
+    {
+      "addr": "0x253df4",
+      "bytes": "323906e0"
+    },
+    {
+      "addr": "0x253dfc",
+      "bytes": "96f8"
+    },
+    {
+      "addr": "0x253e02",
+      "bytes": "00210023"
+    }
+  ],
+  "sites": [
+    {
+      "ram_address": "0x253dec",
+      "len": 4,
+      "old": "09d196f8",
+      "new": "09d14ff0"
+    },
+    {
+      "ram_address": "0x253df0",
+      "len": 4,
+      "old": "301996f8",
+      "new": "580196f8"
+    },
+    {
+      "ram_address": "0x253df8",
+      "len": 4,
+      "old": "96f83119",
+      "new": "4ff0ff01"
+    }
+  ],
+  "status": "OFFLINE-EMULATED ONLY -- not yet tested on physical hardware"
+}
