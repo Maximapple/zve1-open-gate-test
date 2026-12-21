@@ -118,9 +118,9 @@ WRITE_STEPS = {
     "R19": ("libJit_zv_R19.so", "05190ab51170b86f62dc1dabb72f749390db7e60de3bf73eaf12c3218b5007dd", "apply the encoder-side design ogfile4224r300_zv_v1 (238 + 13 sites: as K19, the 100M record settings at 300 Mbps)"),
     "R20": ("libJit_zv_R20.so", "5322e518f3a01b9b68ec97aa005a70831d8d16ddec5534b8e07f47312b6cee31", "put back the encoder-side design ogfile4224r300_zv_v1"),
     # d36 / d37 / d38: the De-Squeeze Display menu step dsqmenu_zv_v1 (check, apply, put back). Ran on one PAL ZV-E1 on 2026-11-29 (menu, nine choices work in stills and video). (lowercase letter: all capitals are taken)
-    "d36": ("libJit_zv_d36.so", "cef209011b335358a77c2fa894ab8494587c04cde8ba8f911b89e0f777124326", "check (read-only) dsqmenu_zv_v1: every guard and every site, no write"),
-    "d37": ("libJit_zv_d37.so", "836e2d2ff199f921db8618b4d24e99b8cd10c99f972ce616e6d42435c5ba328d", "apply dsqmenu_zv_v1 (De-Squeeze Display as our own menu item, nine ratios; Sony's own De-Squeeze commit is never called)"),
-    "d38": ("libJit_zv_d38.so", "c73e107c1dfa342883e5c71f02fdf9d123895f776f54ada14aa5e01f3148e98c", "put back dsqmenu_zv_v1 (the code block stays mapped)"),
+    "d36": ("libJit_zv_d36.so", "043ea570b2020976eda78fe90f7d31a07338ef82b5eea260409b562ef8b9a347", "check (read-only) dsqmenu_zv_v1: every guard and every site, no write"),
+    "d37": ("libJit_zv_d37.so", "9e1a8028f8475d4596701eff91ea0cde5f0d11995c8e6e7766f657cc9c8883e5", "apply dsqmenu_zv_v1 (De-Squeeze Display as our own menu item, nine ratios; Sony's own De-Squeeze commit is never called)"),
+    "d38": ("libJit_zv_d38.so", "2fa44f257190a4f28206014966d1065ee79cf3d0feca6d7c6886b6294ae39498", "put back dsqmenu_zv_v1 (the code block stays mapped)"),
     # Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
     "V16": ("libJit_zv_V16.so", "438aeca89d6ea851c48596d3fc1f78aca848b904605f5721fd4e38776ebdf882", "apply temporal 3DNR bypass nrvoff_zv_v1 (CamNrv mode 1)"),
     "V17": ("libJit_zv_V17.so", "e260892a8aec811f58d15ec1facba285e0361202984dcd80dda9d38934c75593", "put back temporal 3DNR bypass nrvoff_zv_v1"),

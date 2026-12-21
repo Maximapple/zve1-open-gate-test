@@ -179,8 +179,9 @@ __attribute__((noinline)) static u32 lines(u32 target)
                 else {
                     u32 ok_m = 0, ok_s = 0;
                     if (now_m < STATES) {
-                        if (now_m == target) ok_m = 1;                    /* already there: nothing written */
-                        else if (upd(&c, D_A, now_m, target) != NONE && upd(&c, D_B, now_m, target) != NONE) {
+                        if (now_m == target && upd(&c, D_A, target, NONE) != NONE) ok_m = 1;  /* already there in both D_A & D_B */
+                        else if ((upd(&c, D_A, now_m, target) != NONE || (now_m == 0 && upd(&c, D_A, 1, target) != NONE))
+                                 && upd(&c, D_B, now_m, target) != NONE) {
                             ok_m = 1;
                             wrote = 1;
                             for (u32 t = D_T0; t <= D_TLAST; t++)

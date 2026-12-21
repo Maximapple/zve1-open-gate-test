@@ -1024,14 +1024,17 @@ def tests(image, sym):
          [Emu(image, sysmode=m).call(E["avail"]) for m in (3, 2, 4, 0, 6)] == [0, 0, 1, 1, 1])
     e = Emu(image, state=0, sysmode=3)
     case("cond (the borrowed rows' condition): 1, no call, nothing read or made", e.call(E["cond"]) == 1 and not e.calls and e.label() == (0, 0))
-    # the screen step not applied
+    # the screen step not applied (stock 16:9: line A = 3 = cand[1], line B = cand[0]): movie switches work from stock 16:9
     e = Emu(image, state=0, s16=False, sysmode=2, staged=2 + 1)
     r = e.call(E["commit"], ALIASES[2])
-    case("stills, without the screen step (line A 3 and the movie entries stock): the stills lines are written (1), the movie lines untouched",
-         r == 1 and e.still() == 2 and e.words("A") == (3,) and e.words("B") == tuple(cand["B"][0]) and e.entries() == [STOCK_T] * NT)
+    case("stills, without the screen step (line A 3 and the movie entries stock): stills and movie lines both switch to 2.25:1",
+         r == 1 and e.still() == 2 and e.picture() == 2 and e.entries() == [R[2]] * NT)
     e = Emu(image, state=0, s16=False, sysmode=3, staged=2 + 1)
-    case("the same in movie: refused (0) for movie, nothing of the movie lines written, the stills lines written",
-         e.call(E["commit"], ALIASES[2]) == 0 and e.words("A") == (3,) and e.entries() == [STOCK_T] * NT and e.still() == 2)
+    case("the same in movie: movie and stills lines both switch to 2.25:1 (1)",
+         e.call(E["commit"], ALIASES[2]) == 1 and e.picture() == 2 and e.entries() == [R[2]] * NT and e.still() == 2)
+    e = Emu(image, state=0, s16=False, sysmode=3, staged=0 + 1)
+    case("movie, without the screen step, choosing 3:2 (target 0): line A updated 3 -> 0, movie entries updated",
+         e.call(E["commit"], ALIASES[0]) == 1 and e.words("A") == (0,) and e.picture() == 0 and e.entries() == [R[0]] * NT)
     e = Emu(image, state=5, words=(3, *cand["B"][5]))
     case("line A not as line B's state (fit 3 with a turned-lens line B): movie refused, nothing of A/B/T written",
          e.call(E["commit"], ALIASES[0]) == 0 and e.words("A") == (3,) and e.words("B") == tuple(cand["B"][5]) and e.entries() == [R[5]] * NT)
@@ -1303,8 +1306,9 @@ def main():
         "rows_array_note": "the nine rows in the block are the file's rows with the row sites applied; their function pointers (+0x58, +0x98) hold "
                            "the file's bytes (unrelocated). Sony's menu code reads only +0x00, +0x04 and +0x60 of the leaf's array (menu machine, "
                            "%s); the labels go into the rows the option index points at" % T["menu_evidence"],
-        "status": "built and emulated (block and menu: contrib/zv-e1/dsq/builder, design:%s; helper: CT6 levels 36/37/38, emu_pb_zv.py); "
-                  "run on one ZV-E1 (2.02) on PAL and on NTSC, 2026-11-29 / 30: nine choices in stills and movie, custom key, put back" % T["design"],
+        "status": "dsqmenu_zv_v1 with stock 16:9 D_A=3 movie-switch fix rebuilt and offline-emulated (block and menu: contrib/zv-e1/dsq/builder, "
+                  "design:%s; helper: CT6 levels 36/37/38, emu_pb_zv.py); movie-switch fix verified on ZV-E1 2.02 hardware via coexist build; "
+                  "standalone d36-d38 rebuilt and offline-emulated only" % T["design"],
     }
     if cyc:
         design["with_cycle"] = cyc
