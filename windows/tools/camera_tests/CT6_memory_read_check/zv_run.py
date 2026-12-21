@@ -159,9 +159,9 @@ WRITE_STEPS = {
     "t40": ("libJit_zv_t40.so", "f7e82b19cf879ad0de9bded6d394944a4e3471781eda8e50f3bccaab20466306", "check (read-only) ceiiso_zv_v1: the 7 guards and the class-map slot; no write"),
     "t41": ("libJit_zv_t41.so", "c7f449fbc74f5304bca2aa89936ff619f0da7966e4273a47b3b35735af3cd089", "apply ceiiso_zv_v1 (sets class-map slot to ALCIN_UUD so Cine EI forces ISO to Base ISO; one 8-byte write with read-back)"),
     "t42": ("libJit_zv_t42.so", "85da4f1f1abec05f09806f699f3046af72972d95af2be3731353287ddc2c354a", "put back ceiiso_zv_v1 (zeroes the slot)"),
-    "i36": ("libJit_zv_i36.so", "2818fc61bef69d5a3bc457cd95ad32dec9ed86aab0402c0420de9b3cd87bb834", "check (read-only) bkclamp3_zv_v1: every guard and site; no write"),
-    "i37": ("libJit_zv_i37.so", "07ff1f98632f412f791ad902bd8b0769d73fa150a5d32b0ae2c2724763e691e7", "apply bkclamp3_zv_v1 (clamps Backup BKID_APP_SETTING_LOG_SHOOTING 2/3 -> 1 so live Cine EI works while Backup stays stock Flexible ISO)"),
-    "i38": ("libJit_zv_i38.so", "08fbf5daaafd047ab8765accd98bca9f36603f2690989b2356a8b870aa0a5f7e", "put back bkclamp3_zv_v1"),
+    "i36": ("libJit_zv_i36.so", "493ecd0bf5c05bbdbd5b5f1c0ee87eab62e9e4c01c5d617bcfdfc3414207341b", "check (read-only) bkclamp3_zv_v1: every guard and site; no write"),
+    "i37": ("libJit_zv_i37.so", "222edeaacde896eb8d0c6366ac988e17ecbf18e4280bbfbd09dd537d8ee6c750", "apply bkclamp3_zv_v1 (clamps Backup BKID_APP_SETTING_LOG_SHOOTING 2/3 -> 1 so live Cine EI works while Backup stays stock Flexible ISO)"),
+    "i38": ("libJit_zv_i38.so", "5a0d233911c3c8187db5b25f4da96e57692a3596ec0d59ef5375baad1907fa2c", "put back bkclamp3_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "c": 4600, "i": 5700, "t": 5800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
