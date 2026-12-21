@@ -40,3 +40,14 @@ Or use `macos/cineei_apply.command` / `macos/cineei_putback.command` (macOS) or 
 ### Not Yet Hardware-Tested
 - NTSC ZV-E1 body (identical `appFw.so` tables; emulated).
 - Long recording sessions in Cine EI Quick / Base ISO Auto switching.
+
+## Known Limitations
+
+### Blank Live Shooting-Screen ISO / EI Readout (PR #50)
+- While **Cine EI** or **Cine EI Quick** is active, the bottom shooting-screen sensitivity slot on ZV-E1 2.02 is blank (no ISO or EI/Base ISO readout is drawn on the live preview).
+- **Root cause (static analysis + Unicorn ARM64 emulation of ZV-E1 2.02 `appFw.so`):**
+  - Inside `translator_mp_iso_sensitivity::translate` (`0x249694c`), when `setting_log_shooting` (`model+0x4ba0`) is `2` (`CINE_EI_QUICK`) or `3` (`CINE_EI`) and `model+0x2fc8 == 1`, instruction `0x2496990` (`cset w1, eq`) sets `param_t.hide_flag_50 = 1`.
+  - `view_mp_iso_sensitivity::update_visibility` (`0x1990bb4`) reads that flag and hides the live shooting-screen ISO widget (`vis = 3`).
+  - On FX3 / FX30, dedicated Cine EI HUD widgets (`No1322_BackgroundOfCineEIForMovieModeIcon`, `No121_BaseISOButton`, `scr7286`) take over the readout; those layout widgets are omitted in ZV-E1 2.02.
+- The **Exposure menu** continues to report full `ISO / Base ISO / EI` (`3200EI / 4.0E`, etc.) via `0x2491c20`, and switching **Log Shooting** back to **Flexible ISO** or **Off** restores the live ISO readout immediately.
+- A candidate 4-byte RAM-only fix (`0x2496990`: `cset w1, eq` -> `mov w1, #0`) restores the live **Base ISO** number (`800` / `12800`) only (not the omitted Big 6 `"3200EI / 4.0E"` overlay). It is **`OFFLINE-EMULATED ONLY — not yet tested on physical hardware`** and is intentionally not included on this PR branch pending hardware testing.
