@@ -125,8 +125,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          # 12MP 3840x2560 59.94p / 50p open gate (OFFLINE-EMULATED ONLY; VCD SW_VER_45_21_10_0 unverified; layered on L13 + L5 + M19)
          "og60": ("V5", "Y19", "Z19"), "og60-putback": ("Z20", "Y20", "V6"),
          "hs422": ("Z19",), "hs422-putback": ("Z20",),
-         # 4K 100p/120p Gyroflow metadata (gyro120_zv_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
-         "gyro-120p": ("W19",), "gyro-120p-putback": ("W20",),
+         # 4K 100p/120p Gyroflow metadata (LmbCollo: gyro120_cp_zv_v1 W26/W27 + gyro120_zv_v1 W19/W20)
+         "gyro-120p": ("W26", "W19"), "gyro-120p-putback": ("W20", "W27"),
          # Dual Base ISO toggle (dualbaseiso_zv_v1; 800 <-> 12800 in Movie; LIFO: ftpbkclamp before q37, q38 before ftpbkclamp-putback; OFFLINE-EMULATED ONLY)
          "dualbaseiso-check": ("q36",), "dualbaseiso": ("q36", "q37"), "dualbaseiso-putback": ("q38",),
          # NTSC/PAL boot popup suppress (ntscpal_zve1_v1; warm standby/resume only; OFFLINE-EMULATED ONLY)
@@ -147,7 +147,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",),
          "og-remaintime-300m": ("RT16",), "og-remaintime-300m-putback": ("RT17",),
          "waveform-v2-cp": ("WC16",), "waveform-v2-cp-putback": ("WC17",),
-         "waveform-v2": ("WA16",), "waveform-v2-putback": ("WA17",)}
+         "waveform-v2": ("WA16",), "waveform-v2-putback": ("WA17",),
+}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 HEVC_STATES = ("hevc25", "hevc25-putback")
@@ -374,7 +375,7 @@ def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
     # standalone steps that carry their own strict checks/guards do not run the open-gate-only zvread_v3 preflight
     skip_gate = ("d36", "q36", "n36", "a46", "a56", "r46", "r56")
-    return (("check",) if applying and not any(k in steps for k in skip_gate) and steps[0] != "W19" else ()) + tuple(steps)
+    return (("check",) if applying and not any(k in steps for k in skip_gate) and steps[0] not in ("W26", "W19") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -491,7 +492,7 @@ def main():
     ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
-    ap.add_argument("--gyro-120p", action="store_true", help="relax SD card speed/exFAT fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus for 4K 100p/120p Gyroflow metadata (W19/W20); OFFLINE-EMULATED ONLY — not yet tested on physical hardware")
+    ap.add_argument("--gyro-120p", action="store_true", help="enable LmbCollo gyro metadata up to 120p (cpapp-b.bin IsColloProducerEnabled W26/W27 + libmpr.so IsColloEnabled/GetLargeMetaInfoForCollo W19/W20)")
     ap.add_argument("--include-gamut", action="store_true", help="with arri/red/arri-putback/red-putback: ALSO write/restore Table A gamut matrix at 0x16f1094 (coprocessor backup block 0x02a4000d RAM — FLASH-PERSISTENCE HAZARD! Restore before power-off)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
@@ -555,7 +556,7 @@ def main():
         extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
     if a.gyro_120p and a.what not in GYRO120_STATES:
-        steps = steps + ("W19",) if applying else ("W20",) + steps
+        steps = steps + ("W26", "W19") if applying else ("W20", "W27") + steps
     closing = a.what in APPLIES or a.what == "screen"
     new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
     sensor = next((k for k in steps if k in SENSOR_STEPS), None)

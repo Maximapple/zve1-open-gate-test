@@ -142,9 +142,11 @@ WRITE_STEPS = {
     "Y20": ("libJit_zv_Y20.so", "33036d8fc7a0b730197854ab42e697a2491bd4c501815c865e21ee60f7c1d171", "put back the 59.94p/50p encoder-side design ogfile2560_60p_zv_v1 (after Z20, before M20/L20) - OFFLINE-EMULATED ONLY"),
     "Z19": ("libJit_zv_Z19.so", "f46f1a708449117428589b97e6b55075418d1cc0eacd48f0b5d933e428cd45c8", "apply the encoder LD memory bump encmem_zv_v1 (row 3 LD 0x474 -> 0x486, for HS 4K 4:2:2 10-bit 59.94p/50p; needs Y19 first) - OFFLINE-EMULATED ONLY (VCD SW_VER_45_21_10_0 unverified)"),
     "Z20": ("libJit_zv_Z20.so", "8389c184cd9bb527644a48ff2f1bf8329836830b5005dcbd0fd3dbc60efdff1d", "put back the encoder LD memory bump encmem_zv_v1 (before Y20) - OFFLINE-EMULATED ONLY"),
-    # W19 / W20: 4K 100p/120p Gyroflow metadata gyro120_zv_v1 (1 instruction in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
-    "W19": ("libJit_zv_W19.so", "5847fb3bbc71bc0579b12a1d2b5ef7a2cbc5d51edb9f6fe4081511eb14484eb7", "apply gyro120_zv_v1 (4K 100p/120p Gyroflow metadata: relax SD card fps<=60 cap in libmpr.so mpr::GetLmbMlogRecStatus; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
-    "W20": ("libJit_zv_W20.so", "d2b32b3348ce5283e18184772bf19955ae21dd3db78931c09d82735872041932", "put back gyro120_zv_v1 (restore stock SD card fps<=60 cap in mpr::GetLmbMlogRecStatus)"),
+    # W26 / W27 + W19 / W20: 4K 100p/120p Gyroflow metadata (LmbCollo: gyro120_cp_zv_v1 in cpapp-b.bin + gyro120_zv_v1 in libmpr.so)
+    "W26": ("libJit_zv_W26.so", "5119cdc1d6966954049335170596ceae1312800453e952a7f3c64563f5098eea", "apply gyro120_cp_zv_v1 (4K 100p/120p LmbCollo gyro producer gate bypass in cpapp-b.bin IsColloProducerEnabled 0xb1d460, 4B volatile CP RAM)"),
+    "W27": ("libJit_zv_W27.so", "1910266ae8b319cc09632e24d212060a33d9570a80e675926e15207e80170ded", "put back gyro120_cp_zv_v1 (restore stock cpapp-b.bin IsColloProducerEnabled 0xb1d460)"),
+    "W19": ("libJit_zv_W19.so", "907b2bd53fed6947d299febcf2cc4c73812e4e02146a6edede587f6032d45223", "apply gyro120_zv_v1 (4K 100p/120p LmbCollo gyro metadata: enable IsColloEnabled <=120p and GetLargeMetaInfoForCollo enums 8/9 in libmpr.so)"),
+    "W20": ("libJit_zv_W20.so", "991ec0d614d67e257caf5e5d75b3fd916ab17178730c2ed75081c3e7d1e0bbac", "put back gyro120_zv_v1 (restore stock libmpr.so IsColloEnabled & GetLargeMetaInfoForCollo)"),
     # q36 / q37 / q38: Dual Base ISO toggle dualbaseiso_zv_v1 (800 <-> 12800 in Movie; LIFO: apply ftpbkclamp before q37, put back q38 first; OFFLINE-EMULATED ONLY)
     "q36": ("libJit_zv_q36.so", "a1b7ce797462c3eed6ab16c4de6c9beebd1d06b8345b5bca36029781bbb448f3", "check (read-only) dualbaseiso_zv_v1: cave and 5 hook sites in appFw.so (OFFLINE-EMULATED ONLY)"),
     "q37": ("libJit_zv_q37.so", "a125a1f2fe096bd39841c09b81abee039c45b26e35540ef61eeffe35e22c4eb8", "apply dualbaseiso_zv_v1 (Movie Dual Base ISO toggle 800 <-> 12800; volatile RAM-only; apply ftpbkclamp first; OFFLINE-EMULATED ONLY)"),
@@ -193,13 +195,21 @@ WRITE_STEPS = {
     # WA16/WA17: waveform-v2 FULL LCD-only AP+CP (wfm2_zv_full_v1; 12,424 B AP flat PIC mmap + 64 B relay cave @ 0x4afa880 + 4 AP hooks + 2,850 B CP payload @ 0xcda000 + 408 B CP tramp @ 0xc0fc98 + 5 CP hooks; conflicts w/ hdmi32 & hfr-fallback; OFFLINE-EMULATED ONLY).
     "WA16": ("libJit_zv_wfm2_apply.so", "7a8db6074e12108a13096c18a51c78c89d9d3c539aeacddca67568b473cd7889", "apply wfm2_zv_full_v1 (waveform-v2 FULL LCD-only AP+CP, 4 AP + 5 CP hooks, DT_NEEDED=libsencore.so; conflicts hdmi32/hfr-fallback; OFFLINE-EMULATED ONLY)"),
     "WA17": ("libJit_zv_wfm2_putback.so", "62c4f7b467bfdbb4145eb59ef1056fd0b3208c5335d8c97e2342ef357d1cf280", "put back wfm2_zv_full_v1 (restore 4 AP + 5 CP hooks, zero relay/payload/tramp/RW state; OFFLINE-EMULATED ONLY)"),
+    # OGP36/OGP37/OGP38 (PAL) & OGN36/OGN37 (NTSC): Open Gate v2.5 5-state native menu (0x700, Active/Dynamic Active SS 0x2820 in PAL, fixed +0x08 FileFormat 0xb & FPS 7 fallback, LEAF_STATE_ARRAY sync on failure, fps_req 3=25p/4=24p, cp_group Photo-mode gate, pid 0x31d5 fix, clean labels & plain-English Help Guide; OFFLINE-EMULATED ONLY).
+    "OGP36": ("libJit_zv_OGP36.so", "e6be79d0120fac5a51b606893d8ce8914823134d05ac360e03e8b6c9b5f0394e", "check (read-only) ogmenu_pal_zv_v1 v2.5 (Open Gate 5-state PAL + Active SS 0x2820 menu, 0x1be1438 + 0x552fc10)"),
+    "OGP37": ("libJit_zv_OGP37.so", "78019587c551e439c43c0e9857cce25a5257df424aae2c41b1ad17c1234eb9a9", "apply ogmenu_pal_zv_v1 v2.5 (Open Gate 5-state PAL + Active SS 0x2820, +0x08 fallbacks, fps_req=3 25p, Photo gate, pid 0x31d5)"),
+    "OGP38": ("libJit_zv_OGP38.so", "81c47017d78741faae74a7af9956c1e61d04944ff99890e4e2c9b52b584acd21", "put back ogmenu_pal_zv_v1 / ogmenu_zv_v1 (restore Movie Settings count 37->36, slot [36], 0x552fc10 hook, 0x1be1438 branch)"),
+    "OGN36": ("libJit_zv_OGN36.so", "c6fe517e3df00d8cb2c16643b1ff8eaf9220a1a276194b97a7f89d230434253c", "check (read-only) ogmenu_zv_v1 v2.5 (Open Gate 5-state NTSC menu, 0x1be1438 + 0x552fc10)"),
+    "OGN37": ("libJit_zv_OGN37.so", "23d5e6c526bf0b5ddfbaa1499ac894c241ce88c2e3aecf500fff0d65a3b4c30c", "apply ogmenu_zv_v1 v2.5 (Open Gate 5-state NTSC, +0x08 fallbacks, fps_req=4 24p, Photo gate, pid 0x31d5)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "W": 3300, "q": 3400, "n": 3500, "a": 3600, "r": 3700, "w": 7100, "x": 7200, "o": 7300, "u": 7400}[k[0]] + int(k[1:]) for k in WRITE_STEPS if k[1:].isdigit()})
-LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317, "RT16": 8516, "RT17": 8517, "WC16": 8816, "WC17": 8817, "WA16": 8916, "WA17": 8917})
+LEVELS.update({"HL16": 8116, "HL17": 8117, "DC16": 8216, "DC17": 8217, "DP16": 8316, "DP17": 8317, "RT16": 8516, "RT17": 8517, "WC16": 8816, "WC17": 8817, "WA16": 8916, "WA17": 8917, "OGP36": 8736, "OGP37": 8737, "OGN36": 8738, "OGN37": 8739, "OGP38": 8740})
 STEP_LEVEL_NUM = {"a46": "16", "a47": "17", "a56": "16", "a57": "17", "r46": "16", "r47": "17", "r56": "16", "r57": "17",
+                  "W26": "16", "W27": "17",
                   "HL16": "8116", "HL17": "8117", "DC16": "8216", "DC17": "8217", "DP16": "8316", "DP17": "8317",
-                  "RT16": "8516", "RT17": "8517", "WC16": "8816", "WC17": "8817", "WA16": "8916", "WA17": "8917"}
+                  "RT16": "8516", "RT17": "8517", "WC16": "8816", "WC17": "8817", "WA16": "8916", "WA17": "8917",
+                  "OGP36": "36", "OGP37": "37", "OGP38": "38", "OGN36": "36", "OGN37": "37"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 

@@ -5,23 +5,27 @@
   python -B windows/tools/modding/zve1/gen_zv_gyro120.py [--libmpr PATH] [--avcam PATH]
 
 Binary-proven against ZV-E1 2.02 libmpr.so (SHA-256 e45dde41291cf45d...):
-  - mpr::GetLmbMlogRecStatus (0x0c320c, size 0x17c) sets LmbMlogRecStatus = 1 (enabling
-    LmbMlog gyroscope/accelerometer/imager/lens KLV logging) for 1 <= fps <= 120 when:
-      * DeviceType == 9 (CFexpress Type A — absent on ZV-E1), OR
-      * DeviceType == 3 && FileSystemType == 4 (exFAT) && speed > 80 (V90), OR
-      * fps <= 60 (0x3c).
-  - At 0x0c337c..0x0c3384:
-      0x0c337c: cmp  w0, #0x3c
-      0x0c3380: b.ls #0xc3350   (89feff54 -> f4ffff17: b #0xc3350)
-      0x0c3384: b    #0xc3288
-  - Changing only 0x0c3380 from `b.ls #0xc3350` to `b #0xc3350` keeps:
-      * 1 <= fps <= 120 and captureFps <= 120 and captureType != 2 checks intact,
-      * DeviceType == 3 (SD) / DeviceType == 9 check intact,
-      * proxy metadata gate (*out2 = 0 when proxy != 0) intact.
-  - Note: per-frame rtmd reservation grows from 0xc00 (3,072 B) to 0x2c00 (11,264 B)
-    (+8,192 B/frame, ~983 KB/s at 120p). Slow SD cards (V30/V60) may hit write stalls.
+  - The 5 Catalyst Browse / Gyroflow KLV groups (20520000..20520004: ImagerControlInformation,
+    LensControlInformation, DistortionCorrection, Gyroscope 0xe43b, Accelerometor 0xe44b) come from
+    LmbCollo (type=0, 0x824 B), NOT LmbMlog (type=1, 0x2000 B, tag 0xf010).
+  - Live clip C1790.MP4 (4K 100p with the old LmbMlog-only patch) proved LmbMlog (0xf010, 0x2000 B)
+    was present, while all five 20520000..20520004 groups were absent and XML reported status="none".
+  - Two <= 60p gates in libmpr.so disable LmbCollo at 100p/120p (paired with cpapp-b.bin
+    gyro120_cp_zv_v1 W16/W17 at VA 0x00b1d460):
+      1. xavcsMovieMeta::IsColloEnabled (0x0f6304):
+           cmp w0, #0x3c (1ff00071) -> cmp w0, #0x78 (1fe00171)
+         Allows up to 120p; interlaced 50i/60i and 200p/240p remain disabled.
+      2. xavcsMovieMeta::GetLargeMetaInfoForCollo (0x0f5a38, 0x0f5a64..0x0f5a70):
+           0x0f5a38: cmp w2, #7 (5f1c0071) -> cmp w2, #9 (5f240071)
+           0x0f5a64: jump-table dispatch -> cmp w2, #3; b.ls #0xf5aac; nop; nop
+                     (5f0c0071290200541f2003d51f2003d5)
+         Routes FrameRate enums 0..3 to DUAL_FRAME (0xf5aac), 5/7/8/9 to SINGLE_FRAME (0xf5a74,
+         reading MetaInfo+0xb2/+0x204), and >= 10 (200p/240p) to {NULL, NULL}.
+         Enums 4/6 (interlaced) are already excluded by IsColloEnabled.
+  - Dropping the old GetLmbMlogRecStatus (0x0c3380) patch avoids +8 KB/frame of 0xf010 overhead
+    on slower SD cards; LmbCollo fits inside the stock 0x0c00 (3,072 B) rtmd reservation.
 
-100% volatile RAM-only (OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+100% volatile RAM-only (paired with W16/W17 gyro120_cp_zv_v1).
 """
 import argparse
 import hashlib
@@ -33,21 +37,43 @@ from pathlib import Path
 EXPECTED_LM_SHA256 = "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd"
 EXPECTED_AV_SHA256 = "36b49addab28db7010966b2ac2b89b75a0c99e8a8fa0e33c331f2733d15eb455"
 
-SITE_OFF = 0x0C3380
-TARGET_OFF = 0x0C3350
 AV_GUARD_OFF = 0x38F868
 AV_FIRST = 0x38F000
 AV_BYTES = 0x1000
 
+SITES_SPEC = [
+    (
+        0x0F5A38,
+        bytes.fromhex("5f1c0071"),
+        bytes.fromhex("5f240071"),
+        "xavcsMovieMeta::GetLargeMetaInfoForCollo 0x0f5a38: cmp w2, #7 -> cmp w2, #9 (allow FrameRate enums 8=100p, 9=120p; >=10 stays NULL)",
+    ),
+    (
+        0x0F5A64,
+        bytes.fromhex("00486238610000102088208b00001fd6"),
+        bytes.fromhex("5f0c0071290200541f2003d51f2003d5"),
+        "xavcsMovieMeta::GetLargeMetaInfoForCollo 0x0f5a64: cmp w2, #3; b.ls #0xf5aac; nop; nop (0..3 dual-frame, 5/7/8/9 single-frame)",
+    ),
+    (
+        0x0F6304,
+        bytes.fromhex("1ff00071"),
+        bytes.fromhex("1fe00171"),
+        "xavcsMovieMeta::IsColloEnabled 0x0f6304: cmp w0, #0x3c -> cmp w0, #0x78 (allow up to 120p; interlace and 200p/240p stay off)",
+    ),
+]
+
+GUARDS_SPEC = [
+    (0x0, 16, "ELF64 header guard"),
+    (0x0F5A28, 16, "16-byte guard before 0x0f5a38 (GetLargeMetaInfoForCollo entry)"),
+    (0x0F5A40, 16, "16-byte guard after 0x0f5a38 (GetLargeMetaInfoForCollo prologue)"),
+    (0x0F5A74, 16, "16-byte guard after 0x0f5a64 (SINGLE_FRAME path)"),
+    (0x0F62F4, 16, "16-byte guard before 0x0f6304 (IsColloEnabled fps lookup)"),
+    (0x0F6308, 16, "16-byte guard after 0x0f6304 (IsColloEnabled return)"),
+]
+
 ROOT = Path(__file__).resolve().parents[4]
 DESIGN_OUT = ROOT / "windows/tools/modding/designs/gyro120_zv_v1.json"
 HEADER_OUT = ROOT / "windows/tools/camera_tests/CT6_memory_read_check/helper/expected_mp_gyro120_zv_v1.h"
-
-
-def encode_b(pc, target):
-    diff = target - pc
-    assert diff % 4 == 0 and -(1 << 27) <= diff < (1 << 27)
-    return struct.pack("<I", 0x14000000 | ((diff >> 2) & 0x03FFFFFF))
 
 
 def resolve_bin(cli_path, env_var, name, expected_sha, fallbacks):
@@ -70,22 +96,54 @@ def resolve_bin(cli_path, env_var, name, expected_sha, fallbacks):
     raise SystemExit(f"ZV-E1 2.02 {name} not found; pass CLI flag or set {env_var} / ZVE1_FW_DIR")
 
 
+def encode_cmp_w_imm(rn, imm):
+    assert 0 <= rn <= 31 and 0 <= imm <= 0xFFF
+    return struct.pack("<I", 0x7100001F | (imm << 10) | (rn << 5))
+
+
+def encode_b_cond(pc, target, cond):
+    diff = target - pc
+    assert diff % 4 == 0 and -(1 << 20) <= diff < (1 << 20)
+    return struct.pack("<I", 0x54000000 | (((diff >> 2) & 0x7FFFF) << 5) | cond)
+
+
 def build_design(lm, av):
-    old = lm[SITE_OFF:SITE_OFF + 4]
-    new = encode_b(SITE_OFF, TARGET_OFF)
-    assert old == bytes.fromhex("89feff54"), f"{SITE_OFF:#x}: got {old.hex()}, expected 89feff54 (b.ls #0xc3350)"
-    assert new == bytes.fromhex("f4ffff17"), f"unexpected branch encoding {new.hex()}"
+    # Cross-check encodings procedurally
+    assert encode_cmp_w_imm(2, 9) == SITES_SPEC[0][2]
+    assert encode_cmp_w_imm(2, 3) + encode_b_cond(0x0F5A68, 0x0F5AAC, 9) + struct.pack("<II", 0xD503201F, 0xD503201F) == SITES_SPEC[1][2]
+    assert encode_cmp_w_imm(0, 0x78) == SITES_SPEC[2][2]
+
+    covered = []
+    sites_out = []
+    for off, old, new, what in SITES_SPEC:
+        got = lm[off:off + len(old)]
+        assert got == old, f"{off:#x}: got {got.hex()}, expected {old.hex()}"
+        covered.append((off, off + len(old), f"site {off:#x}"))
+        sites_out.append({
+            "binary": "libmpr.so",
+            "file_off": hex(off),
+            "old": old.hex(),
+            "new": new.hex(),
+            "what": what,
+        })
+
+    guards_out = []
+    for off, ln, what in GUARDS_SPEC:
+        b = lm[off:off + ln]
+        for lo, hi, lbl in covered:
+            assert not (off < hi and lo < off + ln), f"guard {off:#x} overlaps {lbl}"
+        covered.append((off, off + ln, f"guard {off:#x}"))
+        guards_out.append({
+            "binary": "libmpr.so",
+            "file_off": hex(off),
+            "bytes": b.hex(),
+            "what": what,
+        })
 
     av_guard = av[AV_GUARD_OFF:AV_GUARD_OFF + 16]
     assert struct.unpack("<4I", av_guard) == (0x486, 0x474, 0x477, 0x47A)
 
-    lm_guards = [
-        (0x0, lm[:16], "ELF64 header guard"),
-        (SITE_OFF - 16, lm[SITE_OFF - 16:SITE_OFF], "16-byte guard before 0x0c3380 (SD exFAT>80 check + cmp w0, #0x3c)"),
-        (SITE_OFF + 4, lm[SITE_OFF + 4:SITE_OFF + 20], "16-byte guard after 0x0c3380 (b #0xc3288 + next function prologue)"),
-    ]
-
-    span_lo, span_hi = SITE_OFF - 16, SITE_OFF + 20
+    # Verify non-overlap with all other libmpr.so designs
     for dj in sorted((ROOT / "windows/tools/modding/designs").glob("*.json")):
         if dj == DESIGN_OUT:
             continue
@@ -94,44 +152,39 @@ def build_design(lm, av):
             if p.get("binary") == "libmpr.so":
                 a = int(p["file_off"], 16)
                 n = len(p["old"]) // 2
-                assert not (a < span_hi and span_lo < a + n), f"overlap with {dj.name} at {a:#x}"
+                for lo, hi, lbl in covered:
+                    if lo == 0:
+                        continue
+                    assert not (a < hi and lo < a + n), f"overlap with {dj.name} at {a:#x} ({lbl})"
     hevc = ROOT / "contrib/zv-e1/hevc25/hevc25_zv_v1.json"
     if hevc.is_file():
         d = json.loads(hevc.read_text(encoding="utf8"))
         for p in d.get("sites", []) + d.get("guards", []):
             a = int(p["off"], 16)
             n = len(p.get("old", p.get("bytes", ""))) // 2
-            assert not (a < span_hi and span_lo < a + n), f"overlap with hevc25 at {a:#x}"
+            for lo, hi, lbl in covered:
+                if lo == 0:
+                    continue
+                assert not (a < hi and lo < a + n), f"overlap with hevc25 at {a:#x} ({lbl})"
 
     return {
         "design": "gyro120_zv_v1",
         "build": "zve1_202",
         "camera": "ZV-E1, firmware 2.02",
         "kind": "main_proc",
-        "title": "4K 100p/120p Gyroflow Metadata (relax SD card speed/exFAT fps<=60 cap in mpr::GetLmbMlogRecStatus)",
+        "title": "4K 100p/120p Gyroflow Metadata (enable LmbCollo up to 120p in libmpr.so; pair with gyro120_cp_zv_v1 W16/W17)",
         "artifact_sha256": {
             "libmpr.so": EXPECTED_LM_SHA256,
             "av-cam.bin": EXPECTED_AV_SHA256,
         },
         "generated_by": "windows/tools/modding/zve1/gen_zv_gyro120.py",
-        "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
+        "status": "OFFLINE-EMULATED ONLY — pending live 4K 100p clip verification",
         "av_guards": [
             {"file_off": hex(AV_GUARD_OFF), "bytes": av_guard.hex(), "what": "read-only av-cam.bin identity guard"},
         ],
-        "sites": [
-            {
-                "binary": "libmpr.so",
-                "file_off": hex(SITE_OFF),
-                "old": old.hex(),
-                "new": new.hex(),
-                "what": "mpr::GetLmbMlogRecStatus 0x0c3380: b.ls #0xc3350 (fps <= 60) -> b #0xc3350 (allow 1 <= fps <= 120 on SD cards)",
-            }
-        ],
-        "guards": [
-            {"binary": "libmpr.so", "file_off": hex(a), "bytes": b.hex(), "what": w}
-            for a, b, w in lm_guards
-        ],
-        "restore": "put back with W20 (gyro-120p-putback), or cold boot (battery out for 10 seconds)",
+        "sites": sites_out,
+        "guards": guards_out,
+        "restore": "put back with W20/W17 (gyro-120p-putback), or cold boot (battery out for 10 seconds)",
     }
 
 

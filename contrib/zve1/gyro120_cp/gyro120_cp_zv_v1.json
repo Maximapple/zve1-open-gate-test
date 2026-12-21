@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "design": "gyro120_cp_zv_v1",
+ "build": "zve1_202",
+ "camera": "ZV-E1, firmware 2.02",
+ "title": "4K 100p/120p LmbCollo gyro producer gate bypass (IsColloProducerEnabled 0xb1d460; volatile CP RAM only; pair with gyro120_zv_v1 W19/W20)",
+ "kind": "ram_words",
+ "status": "OFFLINE-EMULATED ONLY \u2014 pending live 4K 100p clip verification",
+ "artifact": "cpapp-b.bin, RAM only (load base 0x108000)",
+ "cpapp_sha256": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a",
+ "persistent_writes": false,
+ "sites": [
+  {
+   "ram_address": "0xb1d460",
+   "file_off": "0xa15460",
+   "len": 4,
+   "old": "607818b9",
+   "new": "607800bf",
+   "note": "0xb1d460 (IsColloProducerEnabled 0xb1d3f6): keep ldrb r0, [r4, #1] (6078), replace cbnz r0, #0xb1d46c (18b9) -> nop (00bf); single aligned 4-byte write, leaves [0x019aff4c+1] untouched for IBIS"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xb1d44e",
+   "file_off": "0xa1544e",
+   "len": 16,
+   "bytes": "4df28331207ac0f2a511097808430006",
+   "note": "16B guard: IsColloProducerEnabled flag check head (cl_off=14..30)"
+  },
+  {
+   "ram_address": "0xb1d464",
+   "file_off": "0xa15464",
+   "len": 16,
+   "bytes": "a07a08b9e07a08b10020b0bd217b0020",
+   "note": "16B guard: IsColloProducerEnabled remaining flag checks (cl_off=36..52)"
+  },
+  {
+   "ram_address": "0xb1d474",
+   "file_off": "0xa15474",
+   "len": 12,
+   "bytes": "19b9e17b002908bf0120b0bd",
+   "note": "12B guard: IsColloProducerEnabled return tail (cl_off=52..64)"
+  }
+ ],
+ "summary": {
+  "sites": 1,
+  "bytes": 4,
+  "function_va": "0xb1d3f6",
+  "flag_va": "0x19aff4d",
+  "callers": 6
+ },
+ "restore": "put back with W17 (gyro-120p-putback, after W20), or cold boot (battery out for 10 seconds)"
+}
