@@ -1877,7 +1877,26 @@ static int mp_find_lib(u64 *lo, u64 *hi, char *perms)
             char c = (char)buf[i];
             if (c != '\n') { if (n + 1 < sizeof line) line[n++] = c; else over = 1; continue; }
             line[n] = 0;
-            if (!over && !found && mp_line(line, n, lo, hi, perms)) found = 1;       /* the first such line; the rest of the file is read and ignored */
+            if (!over) {
+                if (!found) {
+                    if (mp_line(line, n, lo, hi, perms)) found = 1;
+                } else if (perms[0] == 'r') {
+                    static const char want[] = "/" MP_LIB;
+                    u64 w = sizeof want - 1, a, b, off;
+                    char lp[8];
+                    const char *p = line;
+                    if (n >= w) {
+                        int eq = 1;
+                        for (u64 k = 0; k < w; k++) if (line[n - w + k] != want[k]) eq = 0;
+                        if (eq && mp_hex(&p, &a) && *p++ == '-' && mp_hex(&p, &b) && *p++ == ' ') {
+                            int okp = 1;
+                            for (int k = 0; k < 4; k++) { if (!*p) { okp = 0; break; } lp[k] = *p++; }
+                            if (okp && *p++ == ' ' && mp_hex(&p, &off) && b > a && a == *hi && off == *hi - *lo && lp[0] == 'r')
+                                *hi = b;
+                        }
+                    }
+                }
+            }
             n = 0; over = 0;
         }
     }
@@ -3698,7 +3717,7 @@ static void pb_run(void)
     int bad = 0, n_stock = 0, n_target = 0, n_runtime = 0, n_file = 0;
     for (u64 i = 0; i < n_s0; i++) {
         const struct pb_site *e = &pb_s0[i];
-        st_s0[i] = (u8)pb_site("seg0", e, e->off < pb_hi - pb_lo && e->len <= pb_hi - pb_lo - e->off, pb_got_s0[i]);
+        st_s0[i] = (u8)pb_site("seg0", e, pb_mapped(e->off, e->len, e->off), pb_got_s0[i]);
     }
     for (u64 i = 0; i < n_ds; i++) st_ds[i] = (u8)pb_site("data", &pb_ds[i], pb_mapped(pb_ds[i].off, pb_ds[i].len, pb_ds_foff[i]), tmp);
     for (u64 i = 0; i < n_p; i++) st_p[i] = (u8)pb_ptr_state(&pb_ptr[i]);

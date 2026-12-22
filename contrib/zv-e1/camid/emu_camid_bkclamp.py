@@ -300,7 +300,20 @@ def main() -> int:
 
     # 7. Execute hooked Backup_write stub in Unicorn across all clamp/passthrough paths
     test_backup_write_clamp(applied)
-    print(f"camid_bkclamp_zv_v1: C36/C37/C38 ({n_sites} writes + {3 * n_sites} rollbacks) + live Backup_write clamp emulation ALL PASSED")
+    # 8. Linux 4.9 split VMA (r--p + r-xp) roundtrip for C36/C37/C38
+    split_maps = (
+        f"{APP_BASE:x}-{APP_BASE + 0x17d7000:x} r--p 00000000 fc:8f 108743                         /usr/lib/appFw.so\n"
+        f"{APP_BASE + 0x17d7000:x}-{APP_BASE + 0x17d8000:x} r-xp 017d7000 fc:8f 108743                         /usr/lib/appFw.so\n"
+        f"{APP_BASE + 0x17d8000:x}-{APP_BASE + 0x3600000:x} r-xp 017d8000 fc:8f 108743                         /usr/lib/appFw.so\n"
+    )
+    t_s36, wr_s36, _ = run_pb(c36, appfw, maps_override=split_maps)
+    assert "verdict: READY" in t_s36 and not wr_s36, t_s36
+    t_s37, wr_s37, app_s37 = run_pb(c37, appfw, maps_override=split_maps)
+    assert "DONE: every site holds the target bytes (apply)" in t_s37 and len(wr_s37) == n_sites, t_s37
+    t_s38, wr_s38, pb_s38 = run_pb(c38, appfw, maps_override=split_maps, patch_va=applied_patches)
+    assert "DONE: every site holds the target bytes (put back)" in t_s38 and len(wr_s38) == n_sites, t_s38
+    assert pb_s38[STUB:STUB + 4] == appfw[STUB:STUB + 4] and pb_s38[0x17D4208:0x17D42C8] == appfw[0x17D4208:0x17D42C8]
+    print(f"camid_bkclamp_zv_v1: C36/C37/C38 ({n_sites} writes + {3 * n_sites} rollbacks) + split-VMA + live Backup_write clamp emulation ALL PASSED")
     return 0
 
 

@@ -135,13 +135,11 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
+         # Camera ID / Reel Number / Camera Position rows and the "Cam ID + Reel#" file name format shown in the menus (contrib/zv-e1/camid), paired with Backup_write flash-safety clamp C37/C38, independent of the open-gate states
+         "camid": ("C37", "D19"), "camid-putback": ("D20", "C38"),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
-         # Camera ID / Reel Number / Camera Position rows and the "Cam ID + Reel#" file name format shown in the menus (contrib/zv-e1/camid), independent of the open-gate states
-         "camid": ("D19",), "camid-putback": ("D20",)}
-         # Camera ID / Reel Number / Camera Position rows and the "Cam ID + Reel#" file name format shown in the menus (contrib/zv-e1/camid), paired with Backup_write flash-safety clamp C37/C38, independent of the open-gate states
-         "camid": ("C37", "D19"), "camid-putback": ("D20", "C38")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 CLEAR_NRV = "clear-temporal-nr-setting"
@@ -722,7 +720,6 @@ def main():
         say("(One exception: the camera keeps the temporal noise reduction switch, whatever you do with the battery. See above.)")
     if "T17" in steps:
         say("(One exception: the camera may keep an 80 ms interval that a kit before 1.1 wrote. See above.)")
-    if a.what in APPLIES or a.what in ("hevc25", "burst80"):
     if a.what in APPLIES or a.what in ("hevc25", "burst80", "camid"):
         say("Before you go on: shooting mode stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")

@@ -224,6 +224,19 @@ def main():
     no_lib = "\n".join(l for l in maps.split("\n") if "appFw.so" not in l) + "\n"
     rr = P.run19(maps_text=no_lib)
     check(not rr.writes and snap(rr) == stock and "not in this process's list of mappings" in rr.text, "refusal: appFw.so is not mapped in the process")
+    # ---- 5b. Linux 4.9 split VMA (r--p + r-xp) across the code mapping
+    split_maps = maps.replace(
+        "7f60c49000-7f65744000 r-xp 00000000 fc:8f 108743                         /usr/lib/appFw.so",
+        "7f60c49000-7f62420000 r--p 00000000 fc:8f 108743                         /usr/lib/appFw.so\n"
+        "7f62420000-7f62421000 r-xp 017d7000 fc:8f 108743                         /usr/lib/appFw.so\n"
+        "7f62421000-7f65744000 r-xp 017d8000 fc:8f 108743                         /usr/lib/appFw.so",
+    )
+    rs = P.run19(maps_text=split_maps)
+    check(not rs.bad and E.outcome(rs.text) == "done" and snap(rs) == applied and len(rs.writes) == NS,
+          "split-VMA apply: DONE with r--p + r-xp split appFw.so mapping (%d writes)" % len(rs.writes))
+    rs_pb = P.run20(patch=applied_patch, maps_text=split_maps)
+    check(not rs_pb.bad and E.outcome(rs_pb.text) == "done" and snap(rs_pb) == stock and len(rs_pb.writes) == NS,
+          "split-VMA put back: DONE with r--p + r-xp split appFw.so mapping (%d writes)" % len(rs_pb.writes))
     # ---- 6. rollback at every write index (parallel)
     jobs = [("apply_fail", n) for n in range(1, NS + 1)] + [("put_fail", n) for n in range(1, NS + 1)] + [("apply_unseen", n) for n in range(1, NS + 1)]
     with ctx.Pool(12) as pool:
