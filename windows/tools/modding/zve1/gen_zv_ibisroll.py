@@ -28,7 +28,6 @@ BASE = 0x108000
 EXPECTED_CPAPP_SHA256 = "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
 
 ROOT = Path(__file__).resolve().parents[4]
-DEFAULT_CPAPP = Path.home() / ".paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
 DESIGN_OUT = ROOT / "windows/tools/modding/designs/ibisroll_zv_v1.json"
 HEADER_OUT = ROOT / "windows/tools/camera_tests/CT6_memory_read_check/helper/expected_words_ibisroll_zv_v1.h"
 
@@ -57,7 +56,10 @@ GUARDS_SPEC = [
 
 
 def resolve_cpapp(cli_path):
-    cand = Path(cli_path) if cli_path else Path(os.environ.get("ZVE1_CPAPP", str(DEFAULT_CPAPP)))
+    raw = cli_path or os.environ.get("ZVE1_CPAPP")
+    if not raw:
+        raise SystemExit("cpapp-b.bin path required; pass --cpapp or set ZVE1_CPAPP")
+    cand = Path(raw)
     if not cand.is_file():
         raise SystemExit(f"cpapp-b.bin not found at {cand}; pass --cpapp or set ZVE1_CPAPP")
     data = cand.read_bytes()

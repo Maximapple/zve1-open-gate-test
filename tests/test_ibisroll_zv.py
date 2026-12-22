@@ -26,7 +26,9 @@ from unicorn.arm_const import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+CT1 = ROOT / "windows/tools/camera_tests/CT1_usb_first_contact"
 CT6 = ROOT / "windows/tools/camera_tests/CT6_memory_read_check"
+sys.path.insert(0, str(CT1))
 sys.path.insert(0, str(CT6))
 import ct1_common as c  # noqa: E402
 import zv_apply  # noqa: E402
@@ -34,7 +36,6 @@ import zv_run  # noqa: E402
 
 DESIGN_PATH = ROOT / "windows/tools/modding/designs/ibisroll_zv_v1.json"
 HEADER_PATH = CT6 / "helper/expected_words_ibisroll_zv_v1.h"
-DEFAULT_CPAPP = Path.home() / ".paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
 
 
 def parse_header():
@@ -328,7 +329,10 @@ class IbisRollZvTest(unittest.TestCase):
 
     def test_unicorn_full_cpapp_when_present(self):
         """When local cpapp-b.bin is available, run the real firmware reset block 0x00a9c22c..0x00a9c300 and getters in Unicorn."""
-        cpapp_path = Path(os.environ.get("ZVE1_CPAPP", str(DEFAULT_CPAPP)))
+        cpapp_env = os.environ.get("ZVE1_CPAPP")
+        if not cpapp_env:
+            self.skipTest("ZVE1_CPAPP not set on this machine")
+        cpapp_path = Path(cpapp_env)
         if not cpapp_path.is_file():
             self.skipTest("local cpapp-b.bin not present on this machine")
         cp = cpapp_path.read_bytes()
