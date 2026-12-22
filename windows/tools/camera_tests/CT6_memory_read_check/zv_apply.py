@@ -608,7 +608,6 @@ def main():
     any_nr = a.nr_off or a.nrs_off or a.lim28_off
     if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active):
         raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
-    if any_nr and a.what in ("dsqmenu-check", "cineei-check"):
     if any_nr and a.what in ("dsqmenu-check", "cineei-check", "cineei-hud-check"):
         raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
@@ -802,11 +801,10 @@ def main():
         say("CINE EI ISO HUD FIX (cineei_hud_zv_v1, h40-h42, contrib/zv-e1/cineei/cineei_hud): verified on physical PAL ZV-E1 2.02.")
         say("  appFw.so 0x2496990: e1179f1a (cset w1, eq) -> 01008052 (mov w1, #0), 4 bytes, volatile RAM only.")
         say("  Restores the live shooting-screen Base ISO readout (e.g. 12800). Does NOT restore the omitted FX3/FX30 Big-6 '3200EI / 4.0E' overlay.")
-    if applying and a.what not in NR_STATES and a.what not in ("cineei", "cineei-hud"):
     if a.what == "nr-off":
         for line in RESTARTED:
             say(line)
-    if applying and a.what not in NR_STATES and a.what != "cineei":
+    if applying and a.what not in NR_STATES and a.what not in ("cineei", "cineei-hud"):
         in_place = None
         if not movie:
             say(">>> Unplug USB. Then switch to MOVIE mode (Still/Movie/S&Q button; it does nothing while USB is connected).")

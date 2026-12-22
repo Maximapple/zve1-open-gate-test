@@ -153,12 +153,12 @@ WRITE_STEPS = {
     #   cineei2 (c40-c42): unlocks Cine EI / Cine EI Quick, Base ISO and Exposure Index
     #   ceiiso  (t40-t42): forces ISO to Base ISO on Cine EI selection (restores ISO when Cine EI turned Off)
     #   bkclamp3 (i36-i38): clamps Backup BKID_APP_SETTING_LOG_SHOOTING 2/3 -> 1 (Flexible ISO) so cold boots are safe
-    "c40": ("libJit_zv_c40.so", "2cba730fe1e05891af812df8951b2372108e770cb99f5eebe7758e40b288ddd6", "check (read-only) cineei2_zv_v1: guards, code area, 6 hook words, 60 menu bytes, 6 predicates, 75 counters, 111 cell bytes, undo area; no write"),
-    "c41": ("libJit_zv_c41.so", "c86ca7f46349257500ef9888a5b922ab37a631e2731112ca84ea6f2099212041", "apply cineei2_zv_v1 (Cine EI / Cine EI Quick, Base ISO and Exposure Index; up to 291 writes with journal and rollback)"),
-    "c42": ("libJit_zv_c42.so", "5cd90e9e58b10465c1914815b73f6d851adc37de899f36716344c3a2f3e5fb30", "put back cineei2_zv_v1"),
-    "t40": ("libJit_zv_t40.so", "f7e82b19cf879ad0de9bded6d394944a4e3471781eda8e50f3bccaab20466306", "check (read-only) ceiiso_zv_v1: the 7 guards and the class-map slot; no write"),
-    "t41": ("libJit_zv_t41.so", "c7f449fbc74f5304bca2aa89936ff619f0da7966e4273a47b3b35735af3cd089", "apply ceiiso_zv_v1 (sets class-map slot to ALCIN_UUD so Cine EI forces ISO to Base ISO; one 8-byte write with read-back)"),
-    "t42": ("libJit_zv_t42.so", "85da4f1f1abec05f09806f699f3046af72972d95af2be3731353287ddc2c354a", "put back ceiiso_zv_v1 (zeroes the slot)"),
+    "c40": ("libJit_zv_c40.so", "6b129a0c68a4266088b3418a1612b1c9890acb94311dac149544ea4c87b4c5dd", "check (read-only) cineei2_zv_v1: guards, code area, 6 hook words, 60 menu bytes, 6 predicates, 75 counters, 111 cell bytes, undo area; no write"),
+    "c41": ("libJit_zv_c41.so", "35c9e1b7d17cc54b84ff8509777aef3c132161d6555afd6b97cfa11afb2c7105", "apply cineei2_zv_v1 (Cine EI / Cine EI Quick, Base ISO and Exposure Index; up to 291 writes with journal and rollback)"),
+    "c42": ("libJit_zv_c42.so", "9d61ee908119710e375d63303bc6674ab3c25db190f7e498294d692ef0017f14", "put back cineei2_zv_v1"),
+    "t40": ("libJit_zv_t40.so", "901c504872c711b3f12c3871f3672a06a82662dd76c5d10678f83498f8e6588b", "check (read-only) ceiiso_zv_v1: the 7 guards and the class-map slot; no write"),
+    "t41": ("libJit_zv_t41.so", "f9be10729f993f51f71eac095c0a9c2c678811fca8fd9e6dfc78d0a015fe96f5", "apply ceiiso_zv_v1 (sets class-map slot to ALCIN_UUD so Cine EI forces ISO to Base ISO; one 8-byte write with read-back)"),
+    "t42": ("libJit_zv_t42.so", "9ef769939b3e08e104a2a85eb947075b3c287f576b45362624b7a0bd5e47bb41", "put back ceiiso_zv_v1 (zeroes the slot)"),
     "i36": ("libJit_zv_i36.so", "493ecd0bf5c05bbdbd5b5f1c0ee87eab62e9e4c01c5d617bcfdfc3414207341b", "check (read-only) bkclamp3_zv_v1: every guard and site; no write"),
     "i37": ("libJit_zv_i37.so", "222edeaacde896eb8d0c6366ac988e17ecbf18e4280bbfbd09dd537d8ee6c750", "apply bkclamp3_zv_v1 (clamps Backup BKID_APP_SETTING_LOG_SHOOTING 2/3 -> 1 so live Cine EI works while Backup stays stock Flexible ISO)"),
     "i38": ("libJit_zv_i38.so", "5a0d233911c3c8187db5b25f4da96e57692a3596ec0d59ef5375baad1907fa2c", "put back bkclamp3_zv_v1"),
