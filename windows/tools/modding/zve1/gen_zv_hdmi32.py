@@ -40,13 +40,11 @@ MD = Cs(CS_ARCH_ARM, CS_MODE_THUMB)
 
 
 def default_cpapp() -> Path:
-    env = os.environ.get("ZVE1_CPAPP")
-    if env:
-        return Path(env)
-    return (
-        Path.home()
-        / ".paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
-    )
+    for var in ("ZVE1_CPAPP_B", "ZVE1_CPAPP"):
+        env = os.environ.get(var)
+        if env:
+            return Path(env)
+    return REPO / "windows/work/extracted/zve1_202/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
 
 
 def hx(b: bytes) -> str:
