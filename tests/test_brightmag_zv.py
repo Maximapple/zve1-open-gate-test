@@ -88,7 +88,7 @@ def _emulate_caller_aarch64(table_word: int, bright_active: int) -> dict:
     return {"seen": seen, "pc": mu.reg_read(UC_ARM64_REG_PC)}
 
 
-def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = False) -> str:
+def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = False, split_vma: bool = False) -> str:
     """Run libJit_zv_g36/g37/g38 constructor in AArch64 Unicorn with /proc/self/maps and /proc/self/mem."""
     from elftools.elf.elffile import ELFFile
     from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_INTR
@@ -134,7 +134,14 @@ def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = Fal
             if val:
                 init_arr.append(val)
 
-    maps_bytes = f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
+    if split_vma:
+        maps_bytes = (
+            f"{AP_BASE:x}-{AP_BASE + 0x17d7000:x} r--p 00000000 00:00 1 /usr/lib/appFw.so\n"
+            f"{AP_BASE + 0x17d7000:x}-{AP_BASE + 0x17d8000:x} r-xp 017d7000 00:00 1 /usr/lib/appFw.so\n"
+            f"{AP_BASE + 0x17d8000:x}-{AP_END:x} r-xp 017d8000 00:00 1 /usr/lib/appFw.so\n"
+        ).encode("ascii")
+    else:
+        maps_bytes = f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
     guard_mem = bytearray(appfw_mem)
     if dirty_guard:
         guard_mem[0x1915170] ^= 0xFF
@@ -299,6 +306,16 @@ class BrightMagTests(unittest.TestCase):
         # g38 putback -> exact stock restoration
         out38 = _emulate_pb_elf(zv_run.S3 / "libJit_zv_g38.so", appfw_mem)
         self.assertIn("DONE: every site holds the target bytes (put back)", out38)
+        self.assertEqual(bytes(appfw_mem), stock_snap)
+
+        # Linux 4.9 split-VMA (r--p + r-xp) roundtrip
+        out36_s = _emulate_pb_elf(zv_run.S3 / "libJit_zv_g36.so", appfw_mem, split_vma=True)
+        self.assertIn("== level 36 verdict: READY", out36_s)
+        out37_s = _emulate_pb_elf(zv_run.S3 / "libJit_zv_g37.so", appfw_mem, split_vma=True)
+        self.assertIn("DONE: every site holds the target bytes (apply)", out37_s)
+        self.assertEqual(appfw_mem[EXCLUSION_VA:EXCLUSION_VA + 4], bytes.fromhex("00000000"))
+        out38_s = _emulate_pb_elf(zv_run.S3 / "libJit_zv_g38.so", appfw_mem, split_vma=True)
+        self.assertIn("DONE: every site holds the target bytes (put back)", out38_s)
         self.assertEqual(bytes(appfw_mem), stock_snap)
 
     def test_zv_apply_selftest(self):

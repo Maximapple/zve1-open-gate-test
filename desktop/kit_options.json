@@ -214,9 +214,6 @@
    "text": "Restores the stock Bright Monitoring Focus Magnifier exclusion."
   },
   {
-   "name": "Noise reduction off (temporal + spatial)",
-  },
-  {
    "name": "Noise reduction off (spatial)",
    "args": [
     "nr-off"

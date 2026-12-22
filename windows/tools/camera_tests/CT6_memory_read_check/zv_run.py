@@ -136,9 +136,9 @@ WRITE_STEPS = {
     "d37": ("libJit_zv_d37.so", "836e2d2ff199f921db8618b4d24e99b8cd10c99f972ce616e6d42435c5ba328d", "apply dsqmenu_zv_v1 (De-Squeeze Display as our own menu item, nine ratios; Sony's own De-Squeeze commit is never called)"),
     "d38": ("libJit_zv_d38.so", "c73e107c1dfa342883e5c71f02fdf9d123895f776f54ada14aa5e01f3148e98c", "put back dsqmenu_zv_v1 (the code block stays mapped)"),
     # g36 / g37 / g38: Focus Magnifier during Bright Monitoring (brightmag_zv_v1; offline-emulated only, not yet tested on physical hardware)
-    "g36": ("libJit_zv_g36.so", "3e59016e4646908ad742faf00bd79a26b7fa030f414b80a73a2973ca3fde43f4", "check (read-only) brightmag_zv_v1: appFw.so guards and FM-bright-mag site, no write"),
-    "g37": ("libJit_zv_g37.so", "11c3c631276f0b8754014fb0dd5aa845e228a669917b3f88e37c507288b2b5fb", "apply brightmag_zv_v1 (unlock Focus Magnifier during Bright Monitoring in appFw.so; volatile RAM only)"),
-    "g38": ("libJit_zv_g38.so", "9290abeab6c98c9c14c513fc0e967a80005ce1c9451a80a585ee983ac86848a8", "put back brightmag_zv_v1 (restore Bright Monitoring exclusion in appFw.so)"),
+    "g36": ("libJit_zv_g36.so", "d51b24230df899498e9c6e993de65ba569600e369e21f4b4720243622f8cb88b", "check (read-only) brightmag_zv_v1: appFw.so guards and FM-bright-mag site, no write"),
+    "g37": ("libJit_zv_g37.so", "04a9b0dbef55007a2206790efd567ef2e91c14942bfd5d0d054956a28ece1915", "apply brightmag_zv_v1 (unlock Focus Magnifier during Bright Monitoring in appFw.so; volatile RAM only)"),
+    "g38": ("libJit_zv_g38.so", "a71145de6fe03d4f4bb48b7da20b4bdd00d9fffb94c58ce9438e9963ab4cba3f", "put back brightmag_zv_v1 (restore Bright Monitoring exclusion in appFw.so)"),
     # Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
     # The temporal 3DNR bypass nrvoff_zv_v1 cannot be applied from this kit (since kit 1.0): its byte 0x19967e5 lies in the block the camera saves
     # (0x1996738, item 0x30072), so a battery pull does not undo it. Its put back V17 stays, for a camera that had it from an earlier kit.
