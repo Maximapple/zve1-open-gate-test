@@ -150,9 +150,9 @@ WRITE_STEPS = {
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
     # f18 / f19 / f20: the card-speed check of movie recording removed (libmpr.so RateCheck::GetMediaTransferRateInh: two instructions become NOPs); a port of the FX30 kit's step. Ran on one ZV-E1 (PAL and NTSC).
-    "f18": ("libJit_zv_f18.so", "cb0f4e65629484f5d59efe18ce6e0822a2fbbfca97828ff362639a7a697d1546", "check (read-only) cardspeed_off_zv_v1: libmpr.so's check and both sites, no write"),
-    "f19": ("libJit_zv_f19.so", "a2b8faeff812c63095e16b83bbb7a200760609adbd3ae60b6945ea001582139b", "apply cardspeed_off_zv_v1 (the camera no longer refuses a card for being too slow for a movie setting; 2 NOPs in libmpr.so)"),
-    "f20": ("libJit_zv_f20.so", "9eadff67bf2a5b91e765aa48024dfe05a5820ae1a3705a791aadd6ce22731389", "put back cardspeed_off_zv_v1"),
+    "f18": ("libJit_zv_f18.so", "95a036b6359b5b41efd26c0b2c30ae161123bc7c2b5b48e6152b3102457100e2", "check (read-only) cardspeed_off_zv_v1: libmpr.so's check and both sites, no write"),
+    "f19": ("libJit_zv_f19.so", "5538db31c7696f253fb2f4fa926f72626b8b99dced0e0600391c00698dc6610b", "apply cardspeed_off_zv_v1 (the camera no longer refuses a card for being too slow for a movie setting; 2 NOPs in libmpr.so)"),
+    "f20": ("libJit_zv_f20.so", "ad7782db0c8bedce99aad41360d5ea50a93b80d5cf34cc42ec6e338ebf8b6b71", "put back cardspeed_off_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "f": 3300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
