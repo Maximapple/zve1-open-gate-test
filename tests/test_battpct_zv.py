@@ -265,7 +265,7 @@ def _emulate_percentage_total(patched: bool) -> int:
     return mu.mem_read(out_obj + 0x4E, 1)[0]
 
 
-def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = False) -> str:
+def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = False, split_vma: bool = False) -> str:
     """Run libJit_zv_b36/b37/b38 constructor in AArch64 Unicorn with /proc/self/maps and /proc/self/mem."""
     from elftools.elf.elffile import ELFFile
     from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_INTR
@@ -310,7 +310,14 @@ def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = Fal
             if val:
                 init_arr.append(val)
 
-    maps_bytes = f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
+    if split_vma:
+        maps_bytes = (
+            f"{AP_BASE:x}-{AP_BASE + 0x17d7000:x} r--p 00000000 00:00 1 /usr/lib/appFw.so\n"
+            f"{AP_BASE + 0x17d7000:x}-{AP_BASE + 0x17d8000:x} r-xp 017d7000 00:00 1 /usr/lib/appFw.so\n"
+            f"{AP_BASE + 0x17d8000:x}-{AP_END:x} r-xp 017d8000 00:00 1 /usr/lib/appFw.so\n"
+        ).encode("ascii")
+    else:
+        maps_bytes = f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
     guard_mem = bytearray(appfw_mem)
     if dirty_guard:
         guard_mem[0x2453FD4] ^= 0xFF
@@ -491,6 +498,18 @@ class BattPctTests(unittest.TestCase):
         # b38 putback -> exact stock restoration
         out38 = _emulate_pb_elf(zv_run.S3 / "libJit_zv_b38.so", appfw_mem)
         self.assertIn("DONE: every site holds the target bytes (put back)", out38)
+        self.assertEqual(bytes(appfw_mem), stock_snap)
+
+        # Linux 4.9 split-VMA (r--p + r-xp) roundtrip
+        out36_s = _emulate_pb_elf(zv_run.S3 / "libJit_zv_b36.so", appfw_mem, split_vma=True)
+        self.assertIn("== level 36 verdict: READY", out36_s)
+        out37_s = _emulate_pb_elf(zv_run.S3 / "libJit_zv_b37.so", appfw_mem, split_vma=True)
+        self.assertIn("DONE: every site holds the target bytes (apply)", out37_s)
+        for p in design["patches"]:
+            off = int(p["file_off"], 16)
+            self.assertEqual(appfw_mem[off:off + p["length"]], bytes.fromhex(p["new"]))
+        out38_s = _emulate_pb_elf(zv_run.S3 / "libJit_zv_b38.so", appfw_mem, split_vma=True)
+        self.assertIn("DONE: every site holds the target bytes (put back)", out38_s)
         self.assertEqual(bytes(appfw_mem), stock_snap)
 
     def test_zv_apply_selftest(self):

@@ -214,9 +214,6 @@
    "text": "Restores the stock non-InfoLITHIUM percentage suppression and caution checks."
   },
   {
-   "name": "Noise reduction off (temporal + spatial)",
-  },
-  {
    "name": "Noise reduction off (spatial)",
    "args": [
     "nr-off"
