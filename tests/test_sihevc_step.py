@@ -148,7 +148,10 @@ class SiHevcStep(unittest.TestCase):
                 elif nr == 67:
                     if a[0] == 4:
                         o = a[3] - B.AVCAM_PHYS
-                        uc.mem_write(a[1], bytes(av_buf[o:o + a[2]]))
+                        if st["av_first"] <= o and o + a[2] <= st["av_first"] + st["av_span"]:
+                            uc.mem_write(a[1], bytes(uc.mem_read(AVVA + (o - st["av_first"]), a[2])))
+                        else:
+                            uc.mem_write(a[1], bytes(av_buf[o:o + a[2]]))
                         ret = a[2]
                     elif a[0] == 6:
                         uc.mem_write(a[1], bytes(uc.mem_read(a[3], a[2])))
