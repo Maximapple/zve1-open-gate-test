@@ -152,8 +152,8 @@ WRITE_STEPS = {
     # e19 / e20: Higher Bitrates for all 40 4K Long-GOP profiles (23.98p, 25p, 29.97p; hbr_zv_v1, 160 av-cam.bin data sites, 0 code sites, contrib/zv-e1/hbr).
     # 25p clip-proven on one PAL ZV-E1 2.02 (2026-12-02, v1 27-profile build): XAVC S 4K 25p 140M 4:2:2 10-bit recorded at 299.5 Mbps video (373.2 Mbps container) at 3840x2560, 0 decode errors.
     # Upgraded 40-profile build (+13 NTSC 29.97p profiles + defensive width==3840 guard at 0x3a54a4) passed live USB apply/idempotency/putback on one ZV-E1 2.02 and offline Unicorn ARM64 emulation (29.97p recording not yet clip-tested).
-    "e19": ("libJit_zv_e19.so", "664e17a5f1f0174172df9c8e90f9fc613b7f2663e7cf27656bdc4f89e7f3b6ab", "apply hbr_zv_v1 (200 / 300 Mbps for 40 4K Long-GOP profiles: 23.98p, 25p, 29.97p; 160 av-cam.bin data sites, 0 code sites)"),
-    "e20": ("libJit_zv_e20.so", "6638741025c7ba984c3794259512d97d44ba1c5b8759fbd270b1742ed1d525fa", "put back hbr_zv_v1"),
+    "e19": ("libJit_zv_e19.so", "4c155cd180c3fd2d25d6170f942c0b2b35dc40aba5730516acd9d1bbdecb79fe", "apply hbr_zv_v1 (200 / 300 Mbps for 40 4K Long-GOP profiles: 23.98p, 25p, 29.97p; 160 av-cam.bin data sites, 0 code sites)"),
+    "e20": ("libJit_zv_e20.so", "50f029b10483a02f0048d0a87509cf3bf7877649985b5b0b4f83a7f41124b6a9", "put back hbr_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "e": 3700}[k[0]] + int(k[1:]) for k in WRITE_STEPS})

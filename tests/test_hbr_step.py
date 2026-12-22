@@ -39,7 +39,7 @@ def parse_mp_header(path: Path):
     return first, span, tables
 
 
-def emu_mp_so(so_path: Path, lm_mem: bytes, av_mem: bytes, av_read_override=None):
+def emu_mp_so(so_path: Path, lm_mem: bytes, av_mem: bytes, av_read_override=None, maps_override=None):
     from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_INTR
     from unicorn import arm64_const as A
 
@@ -77,7 +77,7 @@ def emu_mp_so(so_path: Path, lm_mem: bytes, av_mem: bytes, av_read_override=None
     ctor = struct.unpack("<Q", mu.mem_read(SO + tags[25], 8))[0]
 
     st = {"out": bytearray(), "lm_writes": [], "files": {}, "next": 10, "av": None, "pread_hits": 0}
-    maps = f"7f00000000-{LIB + lib_map_sz:x} r-xp 00000000 fd:00 42 /usr/lib/libmpr.so\n".encode()
+    maps = maps_override if maps_override is not None else f"7f00000000-{LIB + lib_map_sz:x} r-xp 00000000 fd:00 42 /usr/lib/libmpr.so\n".encode()
 
     def cstr(va):
         out = bytearray()
@@ -286,6 +286,41 @@ class HbrStep(unittest.TestCase):
             rep, lma, ava, w = emu_mp_so(so, lm_stock, bav, av_read_override=(last_site, 2))
             self.assertIn("NOT DONE: a step failed", rep)
             self.assertEqual((lma, ava, len(w)), (lm_stock, bav, 0))
+
+    def test_split_vma_unicorn_emulation(self):
+        try:
+            import unicorn  # noqa: F401
+        except ImportError:
+            self.skipTest("unicorn not installed")
+        first, span, tables = parse_mp_header(HEADER)
+        lm = bytearray(LOAD0)
+        av = bytearray(first + span)
+        for off, ln, _, st, _ in tables["mp_lm"]:
+            lm[off:off + ln] = st
+        for off, ln, _, st, _ in tables["mp_av"]:
+            av[off:off + ln] = st
+        lm_stock, av_stock = bytes(lm), bytes(av)
+        av_exp = bytearray(av_stock)
+        for off, ln, kd, _, ch in tables["mp_av"]:
+            if kd == 1:
+                av_exp[off:off + ln] = ch
+        av_exp = bytes(av_exp)
+
+        LIB = 0x7F00000000
+        lib_map_sz = (LOAD0 + 0xFFF) & ~0xFFF
+        split_maps = (
+            f"{LIB:x}-{LIB + 0x207000:x} r-xp 00000000 fd:00 42 /usr/lib/libmpr.so\n"
+            f"{LIB + 0x207000:x}-{LIB + 0x208000:x} r-xp 00207000 fd:00 42 /usr/lib/libmpr.so\n"
+            f"{LIB + 0x208000:x}-{LIB + lib_map_sz:x} r-xp 00208000 fd:00 42 /usr/lib/libmpr.so\n"
+        ).encode()
+        e19 = zv_run.S3 / "libJit_zv_e19.so"
+        e20 = zv_run.S3 / "libJit_zv_e20.so"
+        rep, lm1, av1, w = emu_mp_so(e19, lm_stock, av_stock, maps_override=split_maps)
+        self.assertIn("DONE: every site holds the target bytes (apply)", rep)
+        self.assertEqual((lm1, av1, len(w)), (lm_stock, av_exp, 0))
+        rep, lm2, av2, w = emu_mp_so(e20, lm1, av1, maps_override=split_maps)
+        self.assertIn("DONE: every site holds the target bytes (put back)", rep)
+        self.assertEqual((lm2, av2, len(w)), (lm_stock, av_stock, 0))
 
 
 if __name__ == "__main__":
