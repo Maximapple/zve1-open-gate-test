@@ -158,9 +158,9 @@ WRITE_STEPS = {
     "h17": ("libJit_zv_h17.so", "2d5fd1e38c75def434557d8bb0fa0bc9c2ec1429d0668182ab33b2bd9902f812", "put back hfr_fallback_zv_v3 step 2: zero cpapp-b.bin cave at 0xc0fd80 (66 words)"),
     "j16": ("libJit_zv_j16.so", "23caa6d3a155566770feec394021ab5c5a4481c538a458065ac9c4a5f7e9bfed", "apply hfr_fallback_zv_v3 step 2: 4 atomic 4B-aligned cpapp-b.bin hooks (size3, lcdfill, 25p30p 0x4b3d3c, 50p60p 0xb0ba60)"),
     "j17": ("libJit_zv_j17.so", "79c64428a4f1fbe386637797cad2f30ca5881d5bf9e2886b9db506bc6c7820c7", "put back hfr_fallback_zv_v3 step 1: restore 4 atomic cpapp-b.bin hooks to stock"),
-    "h36": ("libJit_zv_h36.so", "050df7e2aa4c4540dc28c2a15fc561df06de653cd54aca8f0bf851c9ade62872", "check (read-only) hfr_fallback_zv_v3 libmpr.so: 17 guards and 32 sites; zero writes"),
-    "h37": ("libJit_zv_h37.so", "e8245879c7c24f6cec058009d8a138208fcce9f346e0a8e8e57fc7440c9f1a10", "apply hfr_fallback_zv_v3 libmpr.so (cave 0x67400 + L2-lvl-avc + S&Q-norm + comb1/2 + clip-info 0xca0e0 + l2-mp4 + post-SetVideoFrame NRT XML 0x238108)"),
-    "h38": ("libJit_zv_h38.so", "35fc76b460820a89fc3e49f16992f71e8fff4aba5d9f7520c920871601cf45cb", "put back hfr_fallback_zv_v3 libmpr.so (hooks FIRST in reverse order, cave LAST)"),
+    "h36": ("libJit_zv_h36.so", "47fa9f8ea13387f61af89aa6bf21c651f54a8ac898ff0485b36286a2f3f7a1f3", "check (read-only) hfr_fallback_zv_v3 libmpr.so: 17 guards and 32 sites; zero writes"),
+    "h37": ("libJit_zv_h37.so", "b53758c26fa7a562d47ed56a14aff892dd5b06d54bc8911336b18e9d10b2593e", "apply hfr_fallback_zv_v3 libmpr.so (cave 0x67400 + L2-lvl-avc + S&Q-norm + comb1/2 + clip-info 0xca0e0 + l2-mp4 + post-SetVideoFrame NRT XML 0x238108)"),
+    "h38": ("libJit_zv_h38.so", "fe158099f0351d4c080424a87a22835b23ceb9115d1e7fdf73366f6492e8339f", "put back hfr_fallback_zv_v3 libmpr.so (hooks FIRST in reverse order, cave LAST)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "h": 6100, "j": 6200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})

@@ -17,8 +17,8 @@ Built libraries:
   libJit_zv_h17.so     17168 B  sha256=2d5fd1e38c75def434557d8bb0fa0bc9c2ec1429d0668182ab33b2bd9902f812
   libJit_zv_j16.so     16560 B  sha256=23caa6d3a155566770feec394021ab5c5a4481c538a458065ac9c4a5f7e9bfed
   libJit_zv_j17.so     16560 B  sha256=79c64428a4f1fbe386637797cad2f30ca5881d5bf9e2886b9db506bc6c7820c7
-  libJit_zv_h36.so     17256 B  sha256=050df7e2aa4c4540dc28c2a15fc561df06de653cd54aca8f0bf851c9ade62872
-  libJit_zv_h37.so     18824 B  sha256=e8245879c7c24f6cec058009d8a138208fcce9f346e0a8e8e57fc7440c9f1a10
-  libJit_zv_h38.so     18904 B  sha256=35fc76b460820a89fc3e49f16992f71e8fff4aba5d9f7520c920871601cf45cb
+  libJit_zv_h36.so     18912 B  sha256=47fa9f8ea13387f61af89aa6bf21c651f54a8ac898ff0485b36286a2f3f7a1f3
+  libJit_zv_h37.so     20544 B  sha256=b53758c26fa7a562d47ed56a14aff892dd5b06d54bc8911336b18e9d10b2593e
+  libJit_zv_h38.so     20664 B  sha256=fe158099f0351d4c080424a87a22835b23ceb9115d1e7fdf73366f6492e8339f
 
 SUMMARY: 12/12 ELF stages PASS | Thumb-2: 80/80 PASS | AArch64: 745/745 PASS | Refusals: 366/366 | Rollbacks: 78/78 | 0 failed
