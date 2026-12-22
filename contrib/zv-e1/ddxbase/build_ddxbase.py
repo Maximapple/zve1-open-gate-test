@@ -23,7 +23,6 @@ from unicorn import arm64_const as A
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 CT6 = REPO / "windows/tools/camera_tests/CT6_memory_read_check"
-FWDEV = Path.home() / ".paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev"
 BASE = 0x108000
 CP_SHA256 = "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
 
@@ -399,8 +398,10 @@ def emulate_all(cp, built, rows_cave, rows_main, g_cave, g_main):
 
 
 def main():
-    cp_path = Path(sys.argv[1]) if len(sys.argv) > 1 else FWDEV / "nflasha8_unpacked/cpapp-b.bin"
-    sen_path = Path(sys.argv[2]) if len(sys.argv) > 2 else FWDEV / "nflasha15_unpacked/lib/libsencore.so"
+    if len(sys.argv) < 3:
+        raise SystemExit(f"usage: {sys.argv[0]} <path/to/cpapp-b.bin> <path/to/libsencore.so> [out_dir]")
+    cp_path = Path(sys.argv[1])
+    sen_path = Path(sys.argv[2])
     out_dir = Path(sys.argv[3]) if len(sys.argv) > 3 else HERE / "built"
     out_dir.mkdir(parents=True, exist_ok=True)
 

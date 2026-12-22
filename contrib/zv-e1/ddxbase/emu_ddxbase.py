@@ -23,7 +23,6 @@ from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_HOOK_CODE
 from unicorn import arm_const as R
 
-FW = Path.home() / ".paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
 CP_SHA256 = "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
 BASE = 0x108000
 
@@ -575,7 +574,9 @@ def run_all_tests(cp_bytes):
 
 
 if __name__ == "__main__":
-    cp = FW.read_bytes()
+    if len(sys.argv) < 2:
+        raise SystemExit(f"usage: {sys.argv[0]} <path/to/cpapp-b.bin>")
+    cp = Path(sys.argv[1]).read_bytes()
     res, insns = run_all_tests(cp)
     print(f"CAVE @ {CAVE:#x}: {len(CAVE_BYTES)} bytes ({len(CAVE_WORDS)} words), COMMIT @ {LIVE:#x}: {COMMIT_WORD.hex()}")
     for i in insns:
