@@ -153,6 +153,7 @@ static void putn(const char *s, u64 n) {
     u64 done = 0;
     while (done < n) {
         i64 w = sys_write(out_fd, s + done, n - done);
+        if (w == -4) continue; /* EINTR */
         if (w <= 0) { out_fd = -1; return; }
         done += (u64)w;
         out_total += (u32)w;
@@ -193,17 +194,18 @@ static void putnum(i64 v) {
     puts_(buf + i);
 }
 
-static int parse_hex(const char **pp, u64 *out) {
+static int parse_hex(const char **pp, const char *endp, u64 *out) {
     const char *p = *pp;
     u64 v = 0;
     int any = 0;
-    while (*p) {
+    while (p < endp) {
         u8 c = (u8)*p;
         u64 d;
         if (c >= '0' && c <= '9') d = (u64)(c - '0');
         else if (c >= 'a' && c <= 'f') d = (u64)(c - 'a' + 10);
         else if (c >= 'A' && c <= 'F') d = (u64)(c - 'A' + 10);
         else break;
+        if (v > (0xFFFFFFFFFFFFFFFFULL >> 4)) return 0;
         v = (v << 4) | d;
         any = 1;
         p++;
@@ -231,9 +233,14 @@ static u32 load_appfw_segs(struct fw_seg *segs, u32 cap) {
     char buf[8192];
     u64 carry = 0;
     u32 count = 0;
+    int read_err = 0;
     for (;;) {
-        i64 rd = sys_read(fd, buf + carry, sizeof(buf) - 1U - carry);
-        if (rd <= 0 && carry == 0) break;
+        i64 rd;
+        do {
+            rd = sys_read(fd, buf + carry, sizeof(buf) - 1U - carry);
+        } while (rd == -4); /* EINTR */
+        if (rd < 0) { read_err = 1; break; }
+        if (rd == 0 && carry == 0) break;
         u64 total = carry + (rd > 0 ? (u64)rd : 0U);
         buf[total] = 0;
         u64 pos = 0;
@@ -245,21 +252,21 @@ static u32 load_appfw_segs(struct fw_seg *segs, u32 cap) {
                 const char *p = buf + pos;
                 const char *endp = buf + nl;
                 u64 s0 = 0, s1 = 0, foff = 0, unused = 0;
-                if (parse_hex(&p, &s0) && *p == '-') {
+                if (parse_hex(&p, endp, &s0) && p < endp && *p == '-') {
                     p++;
-                    if (parse_hex(&p, &s1) && *p == ' ') {
+                    if (parse_hex(&p, endp, &s1) && p < endp && *p == ' ') {
                         while (p < endp && *p == ' ') p++;
-                        if (p + 4 <= endp) {
-                            u8 r = (u8)(p[0] == 'r');
+                        if (p + 5 <= endp && p[0] == 'r' && p[1] == '-' && (p[2] == 'x' || p[2] == '-') && p[3] == 'p' && p[4] == ' ') {
+                            u8 r = 1;
                             u8 x = (u8)(p[2] == 'x');
-                            p += 4;
+                            p += 5;
                             while (p < endp && *p == ' ') p++;
-                            if (parse_hex(&p, &foff) && *p == ' ') {
+                            if (parse_hex(&p, endp, &foff) && p < endp && *p == ' ') {
                                 while (p < endp && *p == ' ') p++;
                                 /* skip dev (xx:xx) + inode */
                                 while (p < endp && *p != ' ') p++;
                                 while (p < endp && *p == ' ') p++;
-                                if (parse_hex(&p, &unused)) {
+                                if (parse_hex(&p, endp, &unused) && p < endp && *p == ' ') {
                                     while (p < endp && *p == ' ') p++;
                                     if (p < endp && ends_with_appfw(p, (u64)(endp - p))) {
                                         if (count < cap && s1 > s0) {
@@ -280,15 +287,15 @@ static u32 load_appfw_segs(struct fw_seg *segs, u32 cap) {
             if (nl >= total) { pos = total; break; }
             pos = nl + 1U;
         }
-        if (rd <= 0) break;
+        if (rd == 0) break;
         carry = total - pos;
-        if (carry >= sizeof(buf) - 256U) carry = 0;
-        else if (carry > 0) {
+        if (carry >= sizeof(buf) - 256U) { read_err = 1; break; }
+        if (carry > 0) {
             for (u64 i = 0; i < carry; i++) buf[i] = buf[pos + i];
         }
     }
     sys_close(fd);
-    return count;
+    return read_err ? 0 : count;
 }
 
 static u64 resolve_off(const struct fw_seg *segs, u32 nsegs, u64 off, u64 len, u32 need_x) {
@@ -296,8 +303,9 @@ static u64 resolve_off(const struct fw_seg *segs, u32 nsegs, u64 off, u64 len, u
         if (!segs[i].r) continue;
         if (need_x && !segs[i].x) continue;
         u64 seg_len = segs[i].end - segs[i].start;
-        if (off >= segs[i].foff && (off - segs[i].foff) + len <= seg_len) {
-            return segs[i].start + (off - segs[i].foff);
+        u64 rel = off - segs[i].foff;
+        if (off >= segs[i].foff && rel <= seg_len && len <= seg_len - rel) {
+            return segs[i].start + rel;
         }
     }
     return 0;

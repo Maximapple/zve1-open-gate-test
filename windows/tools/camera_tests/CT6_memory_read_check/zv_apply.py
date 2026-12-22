@@ -714,7 +714,6 @@ def main():
     if "V17" in steps:
         for line in CLEAR_NRV_LINES:
             say(line)
-    if applying:
     if applying and a.what not in PAL25_HEVC422_STATES:
         if not new_state and a.what not in NR_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
