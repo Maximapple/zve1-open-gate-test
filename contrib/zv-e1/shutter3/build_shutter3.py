@@ -44,7 +44,6 @@ CT6 = REPO / "windows/tools/camera_tests/CT6_memory_read_check"
 HELPER = CT6 / "helper"
 HELPER_ZV = CT6 / "helper_zv"
 DESIGNS = REPO / "windows/tools/modding/designs"
-FWDEV = Path.home() / ".paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev"
 
 NAME = "shutterangle3_zv_v1"
 ZV_SHA256 = "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
@@ -2043,7 +2042,10 @@ def emu_libs(z: bytes, sites, log: List[str]):
 
 def main():
     verify_only = "--verify-only" in sys.argv
-    app_path = Path(os.environ.get("ZV_APPFW") or FWDEV / "nflasha15_unpacked/lib/appFw.so")
+    app_env = os.environ.get("ZV_APPFW")
+    if not app_env:
+        raise SystemExit("Set ZV_APPFW to the ZV-E1 2.02 appFw.so path")
+    app_path = Path(app_env)
     z = app_path.read_bytes()
     assert hashlib.sha256(z).hexdigest() == ZV_SHA256
     cave_new, labels, hook_specs, sites, design, hdr_text = build_artifacts(z)

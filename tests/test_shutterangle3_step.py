@@ -34,8 +34,7 @@ def _find_zv_appfw() -> Path | None:
     if cand:
         p = Path(cand)
         return p if p.is_file() else None
-    p = bs3.FWDEV / "nflasha15_unpacked/lib/appFw.so"
-    return p if p.is_file() else None
+    return None
 
 
 class ShutterAngle3Step(unittest.TestCase):
