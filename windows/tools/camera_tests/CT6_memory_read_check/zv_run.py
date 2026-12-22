@@ -151,8 +151,8 @@ WRITE_STEPS = {
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
     # s29 / s30: HEVC All-Intra XAVC S-I 4K at 3840x2560 (ogfilesih2560_zv_v1, 30 data sites, 0 code sites, contrib/zv-e1/sihevc).
     # Hardware-proven on one PAL ZV-E1 2.02 (2026-12-02): 3840x2560 HEVC (hvc1) 4:2:2 10-bit All-Intra (122/122 I-frames, ~302 Mbps, 0 decode errors).
-    "s29": ("libJit_zv_s29.so", "b9a8fe6cb0af5e4147472651e5e802f646e0049dc73267a268a05fdc8bbd34d0", "apply ogfilesih2560_zv_v1 (XAVC S-I 4K recorded as HEVC 4:2:2 10-bit I-only at 3840x2560, 25p/23.98p; 30 data sites, 0 code sites; replaces AVC --si)"),
-    "s30": ("libJit_zv_s30.so", "46e62e99e68881a0680fb169aa6e08b9325fa819475505b44d3d0d7b6129367d", "put back ogfilesih2560_zv_v1"),
+    "s29": ("libJit_zv_s29.so", "05d60270c2516786259f1705f91bd24a881099a1ec8f88bb7a21dc62dfc35695", "apply ogfilesih2560_zv_v1 (XAVC S-I 4K recorded as HEVC 4:2:2 10-bit I-only at 3840x2560, 25p/23.98p; 30 data sites, 0 code sites; replaces AVC --si)"),
+    "s30": ("libJit_zv_s30.so", "be22676b64b011039eb81af1e74ce813e362d01b890320916e40f42b07320c6e", "put back ogfilesih2560_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "s": 4100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
