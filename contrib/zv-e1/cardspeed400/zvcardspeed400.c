@@ -168,27 +168,46 @@ static u64 read_maps(void)
     if (fd < 0) return 0;
     for (;;) {
         i64 r = sys_read((int)fd, maps + got, sizeof maps - 1 - got);
-        if (r <= 0) break;
+        if (r == -4) continue;
+        if (r < 0) {
+            sys_close((int)fd);
+            return 0;
+        }
+        if (r == 0) break;
         got += (u64)r;
-        if (got >= sizeof maps - 1) break;
+        if (got >= sizeof maps - 1) {
+            char extra;
+            i64 r2;
+            do { r2 = sys_read((int)fd, &extra, 1); } while (r2 == -4);
+            sys_close((int)fd);
+            if (r2 != 0) return 0;
+            maps[got] = 0;
+            return got;
+        }
     }
     sys_close((int)fd);
     maps[got] = 0;
     return got;
 }
 
-static u64 hexval(const char **p)
+static int hexval(const char **p, const char *le, u64 *out)
 {
     u64 v = 0;
-    for (;; (*p)++) {
+    int any = 0;
+    while (*p < le) {
         char c = **p;
-        int d;
-        if (c >= '0' && c <= '9') d = c - '0';
-        else if (c >= 'a' && c <= 'f') d = c - 'a' + 10;
+        u64 d;
+        if (c >= '0' && c <= '9') d = (u64)(c - '0');
+        else if (c >= 'a' && c <= 'f') d = (u64)(c - 'a' + 10);
         else break;
-        v = (v << 4) | (u64)d;
+        if (v > ((u64)-1 >> 4)) return 0;
+        v = (v << 4) | d;
+        (*p)++;
+        any = 1;
     }
-    return v;
+    if (!any) return 0;
+    *out = v;
+    return 1;
 }
 
 static int ends_with(const char *s, u64 n, const char *suffix)
@@ -203,30 +222,42 @@ static int ends_with(const char *s, u64 n, const char *suffix)
 static u64 maps_scan(const char *name, int mode, u64 addr, u64 len, u64 foff)
 {
     const char *p = maps, *end = maps + maps_len;
+    u64 cur = addr, rem = len, cur_foff = foff;
     while (p < end) {
         const char *line = p, *q = p;
         while (p < end && *p != '\n') p++;
-        u64 n = (u64)(p - line);
+        const char *le = p;
+        u64 n = (u64)(le - line);
         if (p < end) p++;
         if (!ends_with(line, n, name)) continue;
-        u64 lo = hexval(&q);
-        if (*q != '-') continue;
+        u64 lo = 0, hi = 0, fo = 0;
+        if (!hexval(&q, le, &lo) || q >= le || *q != '-') continue;
         q++;
-        u64 hi = hexval(&q);
-        if (*q != ' ' || hi <= lo) continue;
+        if (!hexval(&q, le, &hi) || q >= le || *q != ' ' || hi <= lo) continue;
         q++;
+        if ((u64)(le - q) < 5 || q[4] != ' ') continue;
         char r = q[0], x = q[2];
-        q += 4;
-        if (*q != ' ') continue;
-        q++;
-        u64 fo = hexval(&q);
+        q += 5;
+        if (!hexval(&q, le, &fo) || q >= le || *q != ' ') continue;
         if (mode == 0) {
             if (fo == 0) return lo;
             continue;
         }
+        if (rem == 0) return 0;
+        if (mode != 1 && mode != 2) continue;
         if (r != 'r') continue;
         if (mode == 1 && x != 'x') continue;
-        if (addr >= lo && addr < hi && len <= hi - addr && fo + (addr - lo) == foff) return 1;
+        if (cur >= lo && cur < hi) {
+            u64 off = cur - lo;
+            if (fo <= (u64)-1 - off && fo + off == cur_foff) {
+                u64 take = hi - cur;
+                if (take >= rem) return 1;
+                if (cur_foff > (u64)-1 - take) return 0;
+                cur += take;
+                cur_foff += take;
+                rem -= take;
+            }
+        }
     }
     return 0;
 }

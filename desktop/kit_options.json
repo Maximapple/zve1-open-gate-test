@@ -214,9 +214,6 @@
    "text": "Puts the tiered card-speed cap back to stock."
   },
   {
-   "name": "Noise reduction off (temporal + spatial)",
-  },
-  {
    "name": "Noise reduction off (spatial)",
    "args": [
     "nr-off"
