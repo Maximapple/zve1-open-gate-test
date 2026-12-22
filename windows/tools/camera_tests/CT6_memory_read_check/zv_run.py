@@ -162,9 +162,13 @@ WRITE_STEPS = {
     "i36": ("libJit_zv_i36.so", "493ecd0bf5c05bbdbd5b5f1c0ee87eab62e9e4c01c5d617bcfdfc3414207341b", "check (read-only) bkclamp3_zv_v1: every guard and site; no write"),
     "i37": ("libJit_zv_i37.so", "222edeaacde896eb8d0c6366ac988e17ecbf18e4280bbfbd09dd537d8ee6c750", "apply bkclamp3_zv_v1 (clamps Backup BKID_APP_SETTING_LOG_SHOOTING 2/3 -> 1 so live Cine EI works while Backup stays stock Flexible ISO)"),
     "i38": ("libJit_zv_i38.so", "5a0d233911c3c8187db5b25f4da96e57692a3596ec0d59ef5375baad1907fa2c", "put back bkclamp3_zv_v1"),
+    # h40-h42: dedicated Cine EI live shooting-screen Base ISO HUD fix (contrib/zv-e1/cineei/cineei_hud)
+    "h40": ("libJit_zv_h40.so", "c6fb5d8956e33e9e27a8dcc2e540c18e85dec50864b01d0d0f3cb6185b737846", "check (read-only) cineei_hud_zv_v1: both 16-byte guards and 0x2496990; no write"),
+    "h41": ("libJit_zv_h41.so", "ffe73b3f36eb06493d6e4125b247ee388be03a7c8ec47c495ecb36389a223546", "apply cineei_hud_zv_v1 (appFw.so 0x2496990: cset w1, eq -> mov w1, #0 to keep Base ISO HUD visible in Cine EI)"),
+    "h42": ("libJit_zv_h42.so", "be6135375a3b597668dfb6b360fffb92e80d7d08270307021068f5d02f02eeb1", "put back cineei_hud_zv_v1 (restores cset w1, eq at 0x2496990)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "c": 4600, "i": 5700, "t": 5800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "c": 4600, "i": 5700, "t": 5800, "h": 5900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"

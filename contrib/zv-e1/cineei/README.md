@@ -27,15 +27,29 @@ Or use `macos/cineei_apply.command` / `macos/cineei_putback.command` (macOS) or 
 - Do **not** run **Setting Reset / Initialize** while applied (put back or cold boot first).
 - Before running `cineei-putback`, switch **Log Shooting → Off** (or simply cold boot with a 10-second battery pull).
 
+## Optional Step: Live Shooting-Screen Base ISO Readout (`cineei_hud`)
+
+4. **`cineei_hud_zv_v1` (`h40` check / `h41` apply / `h42` putback)** — `contrib/zv-e1/cineei/cineei_hud/`:
+   - Single guarded 4-byte volatile RAM patch in `appFw.so` (`0x2496990`: `e1179f1a` `cset w1, eq` -> `01008052` `mov w1, #0`) inside `translator_mp_iso_sensitivity::translate`.
+   - Clears `param_t.hide_flag_50` so `view_mp_iso_sensitivity` stays visible under Cine EI / Cine EI Quick.
+   - **Dedicated step** (kept separate from `cineei` so the existing `c40-c42` / `t40-t42` / `i36-i38` binaries and hashes remain unchanged):
+
+```bash
+python windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py cineei-hud-check
+python windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py cineei-hud
+python windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py cineei-hud-putback
+```
+
 ## Verification Status
 
 ### Real Camera Hardware Proof (PAL ZV-E1 2.02, 2026-12-02)
 - **`cineei2` + `ceiiso`:** With ISO set to `3200`, selecting **Log Shooting → Cine EI** automatically jumped ISO to Base ISO (`800`/`12800`), Base ISO switching and Exposure Index stepping worked smoothly, and switching **Log Shooting → Off** restored ISO cleanly back to `3200`.
 - **`bkclamp3` + live cold-boot proof:** With `cineei2` + `ceiiso` + `bkclamp3` applied and the camera running live in **Cine EI**, read-only Backup readout confirmed `0x02cf1018 BKID_APP_SETTING_LOG_SHOOTING = 01` (stock Flexible ISO, clamped from `03`). Pulling the battery for 10 seconds while still in live Cine EI booted cleanly back into stock **Flexible ISO** with no errors or glitches.
+- **`cineei_hud` (`h40-h42`):** Verified on physical **PAL ZV-E1 `2.02`**: restores the live shooting-screen **Base ISO** readout (e.g. `12800`) under Cine EI / Cine EI Quick. Does **not** restore the omitted FX3/FX30 Big-6 `"3200EI / 4.0E"` overlay.
 - Full check -> apply -> putback -> check (`c40-c42`, `t40-t42`, `i36-i38`) verified `CHECK READY` / `DONE` on hardware.
 
 ### Offline Unicorn Emulation
-- `cineei2` (`emulation_result_cineei2.txt`), `ceiiso` (`emu_ceiiso_result.txt`), and `bkclamp3` (`emulation_result_bkclamp3.txt`, `emulation_result_libraries_bkclamp3.txt`): all PASS, including guard refusals and fault-injected rollback.
+- `cineei2` (`emulation_result_cineei2.txt`), `ceiiso` (`emu_ceiiso_result.txt`), `bkclamp3` (`emulation_result_bkclamp3.txt`, `emulation_result_libraries_bkclamp3.txt`), and `cineei_hud` (`emu_cineei_hud_result.txt`, 35/35 checks): all PASS, including guard refusals and fault-injected rollback.
 
 ### Not Yet Hardware-Tested
 - NTSC ZV-E1 body (identical `appFw.so` tables; emulated).
@@ -50,4 +64,4 @@ Or use `macos/cineei_apply.command` / `macos/cineei_putback.command` (macOS) or 
   - `view_mp_iso_sensitivity::update_visibility` (`0x1990bb4`) reads that flag and hides the live shooting-screen ISO widget (`vis = 3`).
   - On FX3 / FX30, dedicated Cine EI HUD widgets (`No1322_BackgroundOfCineEIForMovieModeIcon`, `No121_BaseISOButton`, `scr7286`) take over the readout; those layout widgets are omitted in ZV-E1 2.02.
 - The **Exposure menu** continues to report full `ISO / Base ISO / EI` (`3200EI / 4.0E`, etc.) via `0x2491c20`, and switching **Log Shooting** back to **Flexible ISO** or **Off** restores the live ISO readout immediately.
-- A candidate 4-byte RAM-only fix (`0x2496990`: `cset w1, eq` -> `mov w1, #0`) restores the live **Base ISO** number (`800` / `12800`) only (not the omitted Big 6 `"3200EI / 4.0E"` overlay). It is **`OFFLINE-EMULATED ONLY — not yet tested on physical hardware`** and is intentionally not included on this PR branch pending hardware testing.
+- The dedicated 4-byte RAM-only step `cineei-hud` (`0x2496990`: `e1179f1a` `cset w1, eq` -> `01008052` `mov w1, #0`) is verified on physical **PAL ZV-E1 `2.02`** and restores the live shooting-screen **Base ISO** readout (e.g. `12800`). It does **not** restore the omitted FX3/FX30 Big-6 `"3200EI / 4.0E"` overlay.

@@ -1,0 +1,36 @@
+PASS  stock process: 0x2496990 holds e1179f1a (cset w1, eq)
+PASS  stock process: both 16-byte guards match
+PASS  check at stock: READY, no write, memory unchanged
+PASS  level 40 opened /proc/self/mem read-only (flags 0)
+PASS  apply on stock: DONE
+PASS  apply: exactly one write of 4 bytes at 0x2496990 = 01008052
+PASS  apply: memory differs only in 0x2496990..0x2496993 (4 bytes differ)
+PASS  check after apply: APPLIED, no write
+PASS  apply again: NOTHING TO DO, no write
+PASS  put back: DONE, one write of 4 bytes = e1179f1a
+PASS  put back: process equals stock bit for bit
+PASS  put back at stock: NOTHING TO DO, no write
+PASS  apply refuses a changed byte in both guards (32 cases): refused, nothing written
+PASS  apply refuses site holding NOP
+PASS  put back refuses site holding NOP
+PASS  apply refuses site holding partial
+PASS  put back refuses site holding partial
+PASS  apply refuses site holding all ones
+PASS  put back refuses site holding all ones
+PASS  put back refuses changed guard 0x2496980
+PASS  put back refuses changed guard 0x2496994
+PASS  apply, write 1 fail_write: NOT DONE, restored
+PASS  put back, write 1 fail_write: NOT DONE, restored
+PASS  apply, write 1 unseen_write: NOT DONE, restored
+PASS  put back, write 1 unseen_write: NOT DONE, restored
+PASS  apply, short write completed in second write: DONE
+PASS  put back, short write completed in second write: DONE
+PASS  apply, short write + rest fails: NOT DONE, restored to stock
+PASS  put back, short write + rest fails: NOT DONE, restored to applied
+PASS  apply, short write + rest fails + restore fails: UNDO INCOMPLETE
+PASS  put back, short write + rest fails + restore fails: UNDO INCOMPLETE
+PASS  result file already exists: nothing done
+PASS  no appFw.so mapping: nothing written
+PASS  two appFw.so mappings: nothing written
+PASS  /proc/self/mem cannot be opened: nothing written
+35 passed, 0 failed

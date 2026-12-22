@@ -137,6 +137,8 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
          # Complete Cine EI suite (contrib/zv-e1/cineei): all 3 read-only checks first (c40, t40, i36), then cineei2 (c41) + ceiiso Base-ISO fix (t41) + bkclamp3 Backup clamp (i37)
          "cineei-check": ("c40", "t40", "i36"), "cineei": ("c40", "t40", "i36", "c41", "t41", "i37"), "cineei-putback": ("i38", "t42", "c42"),
+         # Optional dedicated Cine EI live shooting-screen Base ISO HUD fix (contrib/zv-e1/cineei/cineei_hud)
+         "cineei-hud-check": ("h40",), "cineei-hud": ("h40", "h41"), "cineei-hud-putback": ("h42",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
@@ -460,8 +462,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    # steps that bring their own stricter read-only check (d36, c40) skip the generic check (which does not know applied open-gate states)
-    return (("check",) if applying and not ({"d36", "c40"} & set(steps)) else ()) + tuple(steps)
+    # steps that bring their own stricter read-only check (d36, c40, h40) skip the generic check (which does not know applied open-gate states)
+    return (("check",) if applying and not ({"d36", "c40", "h40"} & set(steps)) else ()) + tuple(steps)
 
 
 def offline(mode, plan, one, closing):
@@ -607,6 +609,7 @@ def main():
     if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active):
         raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
     if any_nr and a.what in ("dsqmenu-check", "cineei-check"):
+    if any_nr and a.what in ("dsqmenu-check", "cineei-check", "cineei-hud-check"):
         raise SystemExit("%s is read-only; NR flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if a.hevc:                                       # independent of every encoder step (checked against all of the kit's libmpr sites)
@@ -624,7 +627,7 @@ def main():
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
     if a.active:
         steps = tuple(ACTIVE.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "cineei", "nr-off")
+    applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "cineei", "cineei-hud", "nr-off")
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -708,7 +711,7 @@ def main():
         for line in CLEAR_NRV_LINES:
             say(line)
     if applying:
-        if not new_state and a.what not in NR_STATES and a.what != "cineei":
+        if not new_state and a.what not in NR_STATES and a.what not in ("cineei", "cineei-hud"):
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
@@ -795,6 +798,11 @@ def main():
         say("  shape (other movie formats look squeezed). Please report: the screen in each state, the focus frames in each, and anything C2 does that is not this.")
         if movie:
             say("  The closing session below saves a dump that reads the display tables: leave the preview at 3:2 for it.")
+    if a.what in ("cineei-hud", "cineei-hud-check", "cineei-hud-putback"):
+        say("CINE EI ISO HUD FIX (cineei_hud_zv_v1, h40-h42, contrib/zv-e1/cineei/cineei_hud): verified on physical PAL ZV-E1 2.02.")
+        say("  appFw.so 0x2496990: e1179f1a (cset w1, eq) -> 01008052 (mov w1, #0), 4 bytes, volatile RAM only.")
+        say("  Restores the live shooting-screen Base ISO readout (e.g. 12800). Does NOT restore the omitted FX3/FX30 Big-6 '3200EI / 4.0E' overlay.")
+    if applying and a.what not in NR_STATES and a.what not in ("cineei", "cineei-hud"):
     if a.what == "nr-off":
         for line in RESTARTED:
             say(line)

@@ -1,0 +1,45 @@
+{
+  "design": "cineei_hud_zv_v1",
+  "build": "zve1_202",
+  "camera": "ILCE-ZV-E1 (ZV-E1), firmware 2.02",
+  "status": "Verified on physical PAL ZV-E1 2.02: restores live shooting-screen Base ISO readout (e.g. 12800). Does not restore the omitted FX3/FX30 Big-6 '3200EI / 4.0E' overlay.",
+  "title": "Keep view_mp_iso_sensitivity visible under Cine EI / Cine EI Quick (clears hide_flag_50 in translator_mp_iso_sensitivity::translate)",
+  "safety": {
+    "volatile_ram_only": true,
+    "flash_writes": 0,
+    "backup_bin_writes": 0,
+    "cave_required": false,
+    "bss_required": false,
+    "patch_size_bytes": 4
+  },
+  "artifact_sha256": {
+    "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+  },
+  "function": {
+    "name": "translator_mp_iso_sensitivity::translate",
+    "va_start": "0x249694c",
+    "va_end": "0x2496e54",
+    "consumer_visibility_va": "0x1990bb4",
+    "consumer_visibility_check_va": "0x1990bdc",
+    "consumer_distributor_va": "0x19902a8",
+    "consumer_distributor_copy_va": "0x1990370"
+  },
+  "patches": [
+    {
+      "binary": "appFw.so",
+      "kind": "S-insn",
+      "va": "0x2496990",
+      "file_off": "0x2496990",
+      "old": "e1179f1a",
+      "new": "01008052",
+      "old_asm": "cset w1, eq",
+      "new_asm": "mov w1, #0",
+      "context_before_va": "0x2496980",
+      "context_before": "010080528800005460d043b91f040071",
+      "context_after_va": "0x2496994",
+      "context_after": "760240b91700805281420139618a40b9",
+      "code": true,
+      "note": "Clear param_t.hide_flag_50 (+0x50 -> view+0x2c8) so view_mp_iso_sensitivity stays visible when log_shooting is CINE_EI_QUICK (2) or CINE_EI (3) and model+0x2fc8 == 1."
+    }
+  ]
+}
