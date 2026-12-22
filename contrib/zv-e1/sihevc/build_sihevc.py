@@ -39,7 +39,6 @@ CT6 = REPO / "windows/tools/camera_tests/CT6_memory_read_check"
 HELPER = CT6 / "helper"
 HELPER_ZV = CT6 / "helper_zv"
 DESIGNS = REPO / "windows/tools/modding/designs"
-FWDEV = Path.home() / ".paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev"
 
 DESIGN = "ogfilesih2560_zv_v1"
 LIBMPR_SHA256 = "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd"
@@ -82,8 +81,12 @@ def hx(b: bytes) -> str:
 
 
 def load_firmware():
-    lm_path = Path(os.environ.get("ZV_LIBMPR") or FWDEV / "nflasha15_unpacked/lib/libmpr.so")
-    av_path = Path(os.environ.get("ZV_AVCAM") or FWDEV / "nflasha3_unpacked/av-cam.bin")
+    lm_env = os.environ.get("ZV_LIBMPR")
+    av_env = os.environ.get("ZV_AVCAM")
+    if not lm_env or not av_env:
+        raise SystemExit("Set ZV_LIBMPR and ZV_AVCAM to the ZV-E1 2.02 libmpr.so and av-cam.bin paths")
+    lm_path = Path(lm_env)
+    av_path = Path(av_env)
     lm = lm_path.read_bytes()
     av = av_path.read_bytes()
     assert hashlib.sha256(lm).hexdigest() == LIBMPR_SHA256, f"libmpr.so sha mismatch: {hashlib.sha256(lm).hexdigest()}"
