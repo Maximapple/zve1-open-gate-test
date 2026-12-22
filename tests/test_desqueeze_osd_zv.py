@@ -37,13 +37,11 @@ FRAME_TABLE_ROWS = [
 
 
 def _find_cpapp():
-    env = os.environ.get("ZVE1_CPAPP")
-    if env and Path(env).is_file():
-        return Path(env)
-    cand = (
-        Path.home()
-        / ".paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
-    )
+    for var in ("ZVE1_CPAPP_B", "ZVE1_CPAPP"):
+        env = os.environ.get(var)
+        if env and Path(env).is_file():
+            return Path(env)
+    cand = ROOT / "windows/work/extracted/zve1_202/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin"
     return cand if cand.is_file() else None
 
 

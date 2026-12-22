@@ -214,9 +214,6 @@
    "text": "Put the De-Squeeze AF & Tracking Box Fix back to stock (d49 commit -> d47 body -> d45 gate; offline-emulated only)."
   },
   {
-   "name": "Noise reduction off (temporal + spatial)",
-  },
-  {
    "name": "Noise reduction off (spatial)",
    "args": [
     "nr-off"

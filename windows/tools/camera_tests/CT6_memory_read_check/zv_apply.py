@@ -137,9 +137,6 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
          # De-Squeeze AF & Tracking Box Fix + HDMI r0==2 overlays (desqueeze_af_zv_v1 in-place: d43 check, d44/d45 gate, d46/d47 body, d48/d49 commit); offline-emulated only
          "desqueeze-af-check": ("d43",), "desqueeze-af": ("d43", "d44", "d46", "d48"), "desqueeze-af-putback": ("d49", "d47", "d45"),
-         # De-Squeeze AF & Tracking Box Fix + HDMI r0==2 overlays (desqueeze_af_zv_v1) and 1.7x/1.8x anamorphic ratios (anamorphic_17_18x_zv_v1); offline-emulated only
-         "desqueeze-af-check": ("d43",), "desqueeze-af": ("d43", "d44"), "desqueeze-af-putback": ("d45",),
-         "anamorphic-17-18x-check": ("d46",), "anamorphic-17-18x": ("d46", "d47"), "anamorphic-17-18x-putback": ("d48",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
          # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
          "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
