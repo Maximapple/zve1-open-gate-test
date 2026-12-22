@@ -23,8 +23,8 @@ HEADER_PATH = HLP / "expected_mp_pal25_hevc_422_zv_v1.h"
 BUILD_SCRIPT = ROOT / "windows/tools/modding/zve1/build_pal25_hevc422_zv.py"
 
 sys.path.insert(0, str(CT6))
+import zv_apply  # noqa: E402   (adds the CT1 folder to sys.path)
 import ct1_common as c  # noqa: E402
-import zv_apply  # noqa: E402
 import zv_run  # noqa: E402
 
 try:
