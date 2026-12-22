@@ -269,6 +269,111 @@ class ShutterAngle3Step(unittest.TestCase):
         ]:
             self.assertEqual(run_apply(fps_idx, 6, (1, 80)), exp_cur)
 
+    def test_unicorn_split_vma_roundtrip(self):
+        """Simulate Linux 4.9 splitting appFw.so r-xp at 0x017d7000 after an earlier mprotect."""
+        appfw = _find_zv_appfw()
+        if appfw is None:
+            self.skipTest("set ZV_APPFW to run live Unicorn split-VMA emulation against appFw.so")
+        from unicorn import UC_HOOK_INTR
+
+        z = appfw.read_bytes()
+        X = lambda n: getattr(A, f"UC_ARM64_REG_X{n}")
+        SO, APP, STACK, STOP = 0x10000000, 0x7F00000000, 0x40000000, 0x50000000
+        split_maps = (
+            f"{APP:x}-{APP + 0x017d7000:x} r-xp 00000000 fc:8f 108743 /usr/lib/appFw.so\n"
+            f"{APP + 0x017d7000:x}-{APP + 0x017d8000:x} r-xp 017d7000 fc:8f 108743 /usr/lib/appFw.so\n"
+            f"{APP + 0x017d8000:x}-{APP + bs3.APPFW_MAPPED:x} r-xp 017d8000 fc:8f 108743 /usr/lib/appFw.so\n"
+        ).encode()
+
+        def run_split(so_path: Path, app_mem: bytearray):
+            elf = so_path.read_bytes()
+            off, es, num = struct.unpack_from("<Q", elf, 0x20)[0], *struct.unpack_from("<HH", elf, 0x36)
+            ph = [struct.unpack_from("<IIQQQQQQ", elf, off + k * es) for k in range(num)]
+            mu = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+            mu.reg_write(A.UC_ARM64_REG_CPACR_EL1, mu.reg_read(A.UC_ARM64_REG_CPACR_EL1) | (3 << 20))
+            for base, size in ((SO, 0x100000), (STACK, 0x100000), (STOP, 0x1000)):
+                mu.mem_map(base, size)
+            mu.mem_map(APP, bs3.APPFW_MAPPED)
+            mu.mem_write(APP, bytes(app_mem[:bs3.APPFW_MAPPED]))
+            for p in ph:
+                if p[0] == 1:
+                    mu.mem_write(SO + p[3], elf[p[2]:p[2] + p[5]])
+            dyn = next(p for p in ph if p[0] == 2)
+            tags = {}
+            for o in range(dyn[2], dyn[2] + dyn[5], 16):
+                t, v = struct.unpack_from("<qQ", elf, o)
+                if t == 0:
+                    break
+                tags[t] = v
+            va2off = lambda va: next(p[2] + va - p[3] for p in ph if p[0] == 1 and p[3] <= va < p[3] + p[5])
+            for t, s in ((7, 8), (23, 2)):
+                for o in range(va2off(tags[t]), va2off(tags[t]) + tags[s], 24) if t in tags else ():
+                    where, info, add = struct.unpack_from("<QQq", elf, o)
+                    assert (info & 0xFFFFFFFF) == 1027
+                    mu.mem_write(SO + where, struct.pack("<Q", SO + add))
+            ctor = struct.unpack("<Q", mu.mem_read(SO + tags[25], 8))[0]
+            st = {"out": bytearray(), "writes": [], "files": {}, "next": 10}
+
+            def cstr(va):
+                out = bytearray()
+                while (b := mu.mem_read(va + len(out), 1)[0]):
+                    out.append(b)
+                return out.decode()
+
+            def svc(uc, *_):
+                nr, a = uc.reg_read(X(8)), [uc.reg_read(X(i)) for i in range(6)]
+                ret = 0
+                if nr == 56:
+                    ret = st["next"]
+                    st["next"] += 1
+                    st["files"][ret] = [cstr(a[1]), 0]
+                elif nr == 57:
+                    st["files"].pop(a[0], None)
+                elif nr == 63:
+                    name, pos = st["files"][a[0]]
+                    chunk = split_maps[pos:pos + a[2]] if name == "/proc/self/maps" else b""
+                    if chunk:
+                        uc.mem_write(a[1], chunk)
+                    st["files"][a[0]][1] += len(chunk)
+                    ret = len(chunk)
+                elif nr == 64:
+                    st["out"] += uc.mem_read(a[1], a[2])
+                    ret = a[2]
+                elif nr == 67:
+                    o = a[3] - APP
+                    uc.mem_write(a[1], bytes(app_mem[o:o + a[2]]))
+                    ret = a[2]
+                elif nr == 68:
+                    o = a[3] - APP
+                    data = bytes(uc.mem_read(a[1], a[2]))
+                    app_mem[o:o + a[2]] = data
+                    st["writes"].append((o, len(data)))
+                    ret = a[2]
+                elif nr in (61, 78, 160, 172, 173, 174, 175, 176, 177):
+                    ret = 0 if nr != 172 else 100
+                else:
+                    raise AssertionError(f"unexpected syscall {nr}")
+                uc.reg_write(X(0), ret & ((1 << 64) - 1))
+
+            mu.mem_write(STOP, struct.pack("<I", 0xD503201F))
+            mu.hook_add(UC_HOOK_INTR, svc)
+            mu.reg_write(A.UC_ARM64_REG_SP, STACK + 0x80000)
+            mu.reg_write(X(30), STOP)
+            mu.emu_start(ctor, STOP, count=4_000_000)
+            return st["out"].decode("utf8", "replace"), st["writes"]
+
+        mem = bytearray(z[:bs3.APPFW_MAPPED])
+        stock_sha = hashlib.sha256(mem).hexdigest()
+        txt, w = run_split(zv_run.S3 / "libJit_zv_u36.so", mem)
+        self.assertIn("verdict: READY", txt)
+        self.assertFalse(w)
+        txt, w = run_split(zv_run.S3 / "libJit_zv_u37.so", mem)
+        self.assertIn("DONE:", txt)
+        self.assertTrue(w)
+        txt, w = run_split(zv_run.S3 / "libJit_zv_u38.so", mem)
+        self.assertIn("DONE:", txt)
+        self.assertEqual(hashlib.sha256(mem).hexdigest(), stock_sha)
+
 
 if __name__ == "__main__":
     unittest.main()
