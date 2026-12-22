@@ -35,7 +35,6 @@ from unicorn import arm64_const as A
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 CT6 = REPO / "windows/tools/camera_tests/CT6_memory_read_check"
-FWDEV = Path.home() / ".paradev/zve1fw/out/firmware.tar_unpacked/0700_part_image/dev"
 
 NAME = "xml3x2_zv_v1"
 LIBMPR_SHA256 = "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd"
@@ -509,7 +508,9 @@ def emulate_all(mpr: bytes, built: dict, guards, sites):
 
 
 def main():
-    mpr_path = Path(sys.argv[1]) if len(sys.argv) > 1 else FWDEV / "nflasha15_unpacked/lib/libmpr.so"
+    if len(sys.argv) < 2:
+        raise SystemExit(f"usage: {sys.argv[0]} <path/to/libmpr.so> [out_dir]")
+    mpr_path = Path(sys.argv[1])
     out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "built"
     out_dir.mkdir(parents=True, exist_ok=True)
 
