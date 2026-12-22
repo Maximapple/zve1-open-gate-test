@@ -259,6 +259,25 @@ def main():
     r5 = run_lib(38, template.clone())
     check(E.outcome(r5.text) == "nothing to do" and not r5.writes, "put back at stock (f38): NOTHING TO DO")
 
+    # Linux 4.9 split VMA (r--p + r-xp) roundtrip for f36/f37/f38
+    split_maps = maps_text.replace(
+        "7f60c49000-7f65744000 r-xp 00000000 fc:8f 108743                         /usr/lib/appFw.so",
+        "7f60c49000-7f62420000 r--p 00000000 fc:8f 108743                         /usr/lib/appFw.so\n"
+        "7f62420000-7f62421000 r-xp 017d7000 fc:8f 108743                         /usr/lib/appFw.so\n"
+        "7f62421000-7f65744000 r-xp 017d8000 fc:8f 108743                         /usr/lib/appFw.so",
+    )
+    assert split_maps != maps_text
+    stpl = E.Process(appfw, split_maps, {"trees": []})
+    rs36 = run_lib(36, stpl.clone())
+    check(E.outcome(rs36.text) == "ready" and not rs36.writes and not rs36.bad, "split-VMA check (f36): READY")
+    sp = stpl.clone()
+    rs37 = run_lib(37, sp)
+    check(E.outcome(rs37.text) == "done" and not rs37.bad and len(rs37.writes) == len(sites) and snap(sp) == targets,
+          "split-VMA apply (f37): DONE, %d writes, bit-exact" % len(rs37.writes))
+    rs38 = run_lib(38, sp)
+    check(E.outcome(rs38.text) == "done" and not rs38.bad and len(rs38.writes) == len(sites) and snap(sp) == stock,
+          "split-VMA put back (f38): DONE, %d writes, bit-exact" % len(rs38.writes))
+
     # 1-bit refusal across EVERY site byte-sample AND EVERY guard in expected_pb_ftpbkclamp_zv_v1.h
     guard_vas = [
         (0x0, 16), (WRAPPER, 16), (THREAD_STP - 8, 8), (THREAD_STP + 4, 8),

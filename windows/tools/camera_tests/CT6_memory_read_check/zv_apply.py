@@ -135,9 +135,6 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
-         # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
-         "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
          # Hardened Wi-Fi FTP Transfer UI v2 (contrib/zv-e1/ftp): ftpbkclamp (f36/f37) ALWAYS runs BEFORE ftpinhibit4 (o19) and ftpbytes (g19) so FTP_FUNCTION / AUTO_FTP_TRANSFER never persist as ON in flash Backup; putback removes f38 LAST
          "ftp-check": ("f36",),
          "ftp": ("f36", "f37", "o19", "g19", "X19", "n19", "s19"),
@@ -146,7 +143,10 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "ftpinhibit4": ("o19",), "ftpinhibit4-putback": ("o20",),
          "ftpbytes": ("g19",), "ftpbytes-putback": ("g20",),
          "ftpsub": ("X19",), "ftpsub-putback": ("X20",),
-         "ftp2": ("n19", "s19"), "ftp2-putback": ("s20", "n20")}
+         "ftp2": ("n19", "s19"), "ftp2-putback": ("s20", "n20"),
+         # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
+         # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
+         "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 CLEAR_NRV = "clear-temporal-nr-setting"
