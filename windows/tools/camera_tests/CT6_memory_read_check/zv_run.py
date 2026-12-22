@@ -150,9 +150,9 @@ WRITE_STEPS = {
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
     # n36 / n37 / n38: RAM-only Video NR native menu + Custom Key + My Menu (nrmenu_zv_v1; offline-emulated only, not yet tested on physical hardware)
-    "n36": ("libJit_zv_n36.so", "073006b1080e6d2b72d2134eb0a3aebe70160933eaa6da6de8e94a997264a77f", "check (read-only) nrmenu_zv_v1: every guard and every site, no write (offline-emulated only)"),
-    "n37": ("libJit_zv_n37.so", "a46401a887377a42875066e39bdbb64a952be2638e4cca75631292fa910868b9", "apply nrmenu_zv_v1 (RAM-only Video NR menu [Setup > Display Option + Custom Key > Shooting]; offline-emulated only)"),
-    "n38": ("libJit_zv_n38.so", "a5dc98914da483c5f77853b9533c7e52090cd9ce07bd0cd05c9e3c878ee20543", "put back nrmenu_zv_v1 (the code block stays mapped; offline-emulated only)"),
+    "n36": ("libJit_zv_n36.so", "afd45782c8a50768fffe9157d8212f74fad1e37defdefc0dc752c0989d6a08ac", "check (read-only) nrmenu_zv_v1: every guard and every site, no write (offline-emulated only)"),
+    "n37": ("libJit_zv_n37.so", "626a051547342ce2b38b29bb0e014d0e5164b926e6262585d398565f87e83c6a", "apply nrmenu_zv_v1 (RAM-only Video NR menu [Setup > Display Option + Custom Key > Shooting]; offline-emulated only)"),
+    "n38": ("libJit_zv_n38.so", "2d09ea0a0129ec00eb74f123b371dc7c87ebda7805bb0de1fede9f7b0a01d37f", "put back nrmenu_zv_v1 (the code block stays mapped; offline-emulated only)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "n": 4000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})

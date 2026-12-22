@@ -88,7 +88,8 @@ def _build_mem_image(design: dict) -> tuple[bytearray, bytearray, dict[int, int]
 
 
 def _run_pb_elf(lib_path: Path, seg0: bytearray, seg1: bytearray, ptr_targets: dict[int, int],
-                tree_vals: dict[int, int], extra_maps: dict[int, bytes] | None = None) -> tuple[str, int]:
+                tree_vals: dict[int, int], extra_maps: dict[int, bytes] | None = None,
+                split_vma: bool = False) -> tuple[str, int]:
     """Load an ARM64 shared library under Unicorn, invoke .init_array, and capture stdout + rc."""
     raw = lib_path.read_bytes()
     ef = ELFFile(io.BytesIO(raw))
@@ -149,10 +150,18 @@ def _run_pb_elf(lib_path: Path, seg0: bytearray, seg1: bytearray, ptr_targets: d
         (tree_base, tree_base + 0x2000),
     ]
 
-    maps_text = (
-        f"{app_base:x}-{app_base + 0x4afa87d:x} r-xp 00000000 00:00 0 /usr/lib/appFw.so\n"
-        f"{app_base + 0x54b0000:x}-{app_base + 0x5520000:x} rw-p 054a0000 00:00 0 /usr/lib/appFw.so\n"
-    ).encode("ascii")
+    if split_vma:
+        maps_text = (
+            f"{app_base:x}-{app_base + 0x17d7000:x} r--p 00000000 00:00 0 /usr/lib/appFw.so\n"
+            f"{app_base + 0x17d7000:x}-{app_base + 0x17d8000:x} r-xp 017d7000 00:00 0 /usr/lib/appFw.so\n"
+            f"{app_base + 0x17d8000:x}-{app_base + 0x4afa87d:x} r-xp 017d8000 00:00 0 /usr/lib/appFw.so\n"
+            f"{app_base + 0x54b0000:x}-{app_base + 0x5520000:x} rw-p 054a0000 00:00 0 /usr/lib/appFw.so\n"
+        ).encode("ascii")
+    else:
+        maps_text = (
+            f"{app_base:x}-{app_base + 0x4afa87d:x} r-xp 00000000 00:00 0 /usr/lib/appFw.so\n"
+            f"{app_base + 0x54b0000:x}-{app_base + 0x5520000:x} rw-p 054a0000 00:00 0 /usr/lib/appFw.so\n"
+        ).encode("ascii")
 
     fds: dict[int, dict] = {}
     next_fd = [10]
@@ -623,6 +632,22 @@ class NrMenuBlockAndHelperEmulationTest(unittest.TestCase):
         # 6. Check after putback -> READY (block stays mapped as designed, zero target sites remain)
         out, _ = _run_pb_elf(n36, seg0, seg1, dict(ptr_targets), dict(tree_vals), dict(live_maps))
         self.assertIn("verdict: READY", out, out)
+
+        # 7. Linux 4.9 split-VMA (r--p + r-xp) roundtrip
+        s_seg0, s_seg1, s_ptrs = _build_mem_image(design)
+        s_seg1[0x550D958 - 0x54B0000 : 0x550D960 - 0x54B0000] = struct.pack("<Q", 0x7F66110180)
+        s_trees = {0x2160070: 1001, 0x2160071: 1001}
+        s_maps: dict[int, bytes] = {}
+        out_s36, _ = _run_pb_elf(n36, s_seg0, s_seg1, dict(s_ptrs), dict(s_trees), split_vma=True)
+        self.assertIn("verdict: READY", out_s36, out_s36)
+        s_orig0, s_orig1 = bytearray(s_seg0), bytearray(s_seg1)
+        out_s37, _ = _run_pb_elf(n37, s_seg0, s_seg1, s_ptrs, s_trees, s_maps, split_vma=True)
+        self.assertIn("DONE: every site holds the target bytes", out_s37, out_s37)
+        out_s38, _ = _run_pb_elf(n38, s_seg0, s_seg1, s_ptrs, s_trees, s_maps, split_vma=True)
+        self.assertIn("DONE: every site holds the target bytes (put back)", out_s38, out_s38)
+        self.assertEqual(s_seg0, s_orig0)
+        self.assertEqual(s_seg1, s_orig1)
+        self.assertEqual(s_trees, {0x2160070: 1001, 0x2160071: 1001})
 
     def test_real_appfw_and_libobj_verification(self):
         appfw_env = os.environ.get("ZVE1_APPFW")
