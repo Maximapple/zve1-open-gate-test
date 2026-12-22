@@ -97,7 +97,7 @@ def main(l40, l41, l42, appfw_path, maps_path, header=None):
     r = run(l41, p)
     check("NOTHING TO DO" in r.text and not r.writes, "apply again: NOTHING TO DO, no write")
     r = run(l42, p)
-    check("DONE: every site holds the target bytes (put back)" in r.text and len(r.writes) == 1 and r.writes[0][1:] == (4, OLD_B),
+    check("DONE: every site holds the stock bytes (put back)" in r.text and len(r.writes) == 1 and r.writes[0][1:] == (4, OLD_B),
           "put back: DONE, one write of 4 bytes = e1179f1a")
     check(not diff(start, snap(p)), "put back: process equals stock bit for bit")
     r = run(l42, p)
@@ -142,7 +142,7 @@ def main(l40, l41, l42, appfw_path, maps_path, header=None):
     check("DONE: every site holds the target bytes (apply)" in r.text and rd(p, PATCH_VA, 4) == NEW_B,
           "apply, short write completed in second write: DONE")
     p = applied.clone(); r = run(l42, p, short_write=[1])
-    check("DONE: every site holds the target bytes (put back)" in r.text and not diff(start, snap(p)),
+    check("DONE: every site holds the stock bytes (put back)" in r.text and not diff(start, snap(p)),
           "put back, short write completed in second write: DONE")
     p = base.clone(); r = run(l41, p, short_write=[1], fail_write=[2])
     check("NOT DONE: a step failed" in r.text and not diff(start, snap(p)),

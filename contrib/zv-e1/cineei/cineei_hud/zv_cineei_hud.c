@@ -70,6 +70,7 @@ static void ofl(void)
     u32 d = 0;
     while (ofd >= 0 && d < on) {
         i64 w = sc(NR_write, ofd, (i64)(ob + d), (i64)(on - d), 0, 0, 0);
+        if (w == -4) continue; /* EINTR */
         if (w <= 0) break;
         d += (u32)w;
     }
@@ -122,6 +123,7 @@ static int rd(u64 at, void *dst, u32 n)
     u32 d = 0;
     while (d < n) {
         i64 r = sc(NR_pread64, memfd, (i64)(p + d), (i64)(n - d), (i64)(at + d), 0, 0);
+        if (r == -4) continue; /* EINTR */
         if (r <= 0) return 0;
         d += (u32)r;
     }
@@ -134,6 +136,7 @@ static int wr(u64 at, const void *src, u32 n)
     u32 d = 0;
     while (d < n) {
         i64 w = sc(NR_pwrite64, memfd, (i64)(p + d), (i64)(n - d), (i64)(at + d), 0, 0);
+        if (w == -4) continue; /* EINTR */
         if (w <= 0) return 0;
         d += (u32)w;
     }
@@ -148,50 +151,66 @@ static int eq_bytes(const u8 *a, const u8 *b, u32 n)
     return 1;
 }
 
+static void check_maps_line(char *line, u32 ll, u32 *found)
+{
+    while (ll > 0 && line[ll - 1] == '\r') ll--;
+    line[ll] = 0;
+    /* start-end perms offset dev inode  path : ends in /appFw.so, perms r-xp, offset 0 */
+    if (ll > 9 && line[ll - 9] == '/' && line[ll - 8] == 'a' && line[ll - 7] == 'p' && line[ll - 6] == 'p' && line[ll - 5] == 'F' && line[ll - 4] == 'w' && line[ll - 3] == '.' && line[ll - 2] == 's' && line[ll - 1] == 'o') {
+        u32 p = 0, sd = 0;
+        u64 start = 0;
+        int ok = 1;
+        while (p < ll && line[p] != '-') {
+            char h = line[p];
+            u32 v = (h >= '0' && h <= '9') ? (u32)(h - '0') : (h >= 'a' && h <= 'f') ? (u32)(h - 'a' + 10) : 99u;
+            if (v == 99u) { ok = 0; break; }
+            start = (start << 4) | v;
+            sd++;
+            p++;
+        }
+        if (sd == 0 || p >= ll || line[p] != '-') ok = 0;
+        while (ok && p < ll && line[p] != ' ') p++;
+        if (ok && p + 6 < ll && line[p] == ' ' && line[p + 1] == 'r' && line[p + 2] == '-' && line[p + 3] == 'x' && line[p + 4] == 'p' && line[p + 5] == ' ') {
+            u64 off = 0;
+            u32 q = p + 6, od = 0;
+            while (q < ll && line[q] != ' ') {
+                char h = line[q];
+                u32 v = (h >= '0' && h <= '9') ? (u32)(h - '0') : (h >= 'a' && h <= 'f') ? (u32)(h - 'a' + 10) : 99u;
+                if (v == 99u) { od = 0; break; }
+                off = (off << 4) | v;
+                od++;
+                q++;
+            }
+            if (od > 0 && q < ll && line[q] == ' ' && off == 0) { lo = start; (*found)++; }
+        }
+    }
+}
+
 static int find_base(void)
 {
     i64 fd = sc(NR_openat, AT_FDCWD, (i64)MAPS_PATH, O_RDONLY_, 0, 0, 0);
     char chunk[1024], line[320];
     u32 ll = 0, found = 0;
+    int over = 0;
     i64 got;
     if (fd < 0) return 0;
-    while ((got = sc(NR_read, fd, (i64)chunk, sizeof chunk, 0, 0, 0)) > 0) {
+    for (;;) {
+        got = sc(NR_read, fd, (i64)chunk, sizeof chunk, 0, 0, 0);
+        if (got == -4) continue; /* EINTR */
+        if (got <= 0) break;
         for (i64 k = 0; k < got; k++) {
             char c = chunk[k];
             if (c != '\n') {
                 if (ll < sizeof line - 1) line[ll++] = c;
+                else over = 1;
                 continue;
             }
-            line[ll] = 0;
-            /* start-end perms offset dev inode  path : ends in /appFw.so, perms r-xp, offset 0 */
-            if (ll > 9 && line[ll - 9] == '/' && line[ll - 8] == 'a' && line[ll - 7] == 'p' && line[ll - 6] == 'p' && line[ll - 5] == 'F' && line[ll - 4] == 'w' && line[ll - 3] == '.' && line[ll - 2] == 's' && line[ll - 1] == 'o') {
-                u32 p = 0;
-                u64 start = 0;
-                int ok = 1;
-                while (p < ll && line[p] != '-') {
-                    char h = line[p];
-                    u32 v = (h >= '0' && h <= '9') ? (u32)(h - '0') : (h >= 'a' && h <= 'f') ? (u32)(h - 'a' + 10) : 99u;
-                    if (v == 99u) { ok = 0; break; }
-                    start = (start << 4) | v;
-                    p++;
-                }
-                while (ok && p < ll && line[p] != ' ') p++;
-                if (ok && p + 5 < ll && line[p + 1] == 'r' && line[p + 2] == '-' && line[p + 3] == 'x' && line[p + 4] == 'p') {
-                    u64 off = 0;
-                    u32 q = p + 6;
-                    while (q < ll && line[q] != ' ') {
-                        char h = line[q];
-                        u32 v = (h >= '0' && h <= '9') ? (u32)(h - '0') : (h >= 'a' && h <= 'f') ? (u32)(h - 'a' + 10) : 99u;
-                        if (v == 99u) { off = 1; break; }
-                        off = (off << 4) | v;
-                        q++;
-                    }
-                    if (off == 0) { lo = start; found++; }
-                }
-            }
+            if (!over) check_maps_line(line, ll, &found);
             ll = 0;
+            over = 0;
         }
     }
+    if (!over && ll > 0) check_maps_line(line, ll, &found);
     sc(NR_close, fd, 0, 0, 0, 0, 0);
     return found == 1;
 }
@@ -262,12 +281,12 @@ static void level(void)
     ps(restore(ch_old) ? "NOT DONE: a step failed; every site this run touched was put back\n"
                        : "!! UNDO INCOMPLETE: main-processor memory may be partly changed; cold boot the camera (battery out) before anything else\n");
 #else
-    if (!guards_bad && site_state == S_STOCK) { ps("NOTHING TO DO: every site already holds the target bytes (put back)\n"); return; }
+    if (!guards_bad && site_state == S_STOCK) { ps("NOTHING TO DO: every site already holds the stock bytes (put back)\n"); return; }
     if (guards_bad || site_state != S_TARGET) { ps("refused: the guards and the site are not an applied state (see above); nothing is written\n"); return; }
     ofl();
     if (put4(ch_old, "put back")) {
         survey();
-        if (!guards_bad && site_state == S_STOCK) { ps("DONE: every site holds the target bytes (put back)\n"); return; }
+        if (!guards_bad && site_state == S_STOCK) { ps("DONE: every site holds the stock bytes (put back)\n"); return; }
         ps("!! the final check failed\n");
     }
     ps(restore(ch_new) ? "NOT DONE: a step failed; every site this run touched was put back\n"
