@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """Build the ZV-E1 2.02 coprocessor design `ogsq_zv_v2` (or `ogsq_zv_v1`): the A7S III's proven `ogsq_s3_v5`, ported (2026-11-24).
 
   C:/Python313/python.exe -B build/build_og_zv.py [--name ogsq_zv_v2]          (--name ogsq_zv_v1 rebuilds v1, with its guessed run-time bytes)

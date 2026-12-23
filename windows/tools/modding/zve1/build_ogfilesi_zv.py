@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Maximapple (contributor; see NOTICE)
+# Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit the author above, Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """Design (not applied anywhere): `ogfilesi2560_zv_v1`, XAVC S-I 4K at 3840x2560 on the ZV-E1 2.02, the FX3 kit's ogfilesi2560_fx3_v1 / I19
 ported. Read-only on the firmware; writes only ../designs/ogfilesi2560_zv_v1.json and ../designs/ogfilesi2560_zv_v1_pokes_{avcam,libmpr}.txt.
 

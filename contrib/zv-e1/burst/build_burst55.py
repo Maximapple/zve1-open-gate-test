@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 TaoirTTV, Maximapple (contributors; see NOTICE)
+# Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit the authors above, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """F16/F17: Hi+ interval 80 -> 55 ms (on top of the 80 ms step) in the RAM table read from the camera (categories 0..2). Uses readcheck.c levels 16/17 unmodified.
 Builds, then runs both libraries in Unicorn against the bytes the camera reported.
   zve1fw\\.venv_build\\Scripts\\python.exe -I -B build_burst80.py

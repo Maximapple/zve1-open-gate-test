@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """Build the ZV-E1 2.02 memory-only change `dmmwb_zv_v1`: the movie raw write buffer (memory id 0x43e) large enough for a full-height frame.
 
   C:/Python313/python.exe -B build/build_dmm_zv.py [--name dmmwb_zv_v1]

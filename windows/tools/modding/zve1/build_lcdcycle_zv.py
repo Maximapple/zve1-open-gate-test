@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 r"""Design lcdcycle_zv_v1: the A7C II port's C2 preview cycle (lcdcycle_c2_v1, itself the A7 IV's lcdcycle_v6, which works on that camera:
 F858, F969) for the ZV-E1 2.02 (zve1_202), with the 2.25:1 state of the A7S III's lcdcycle_s3_v3. In movie mode C2 steps the rear-screen
 preview 3:2 -> 2:1 (1.33x) -> 2.25:1 (1.5x) -> 2.4:1 (1.6x) -> 3:2 and keeps the focus frames. Notes: modding/ZVE1_PORT_LCDCYCLE.md.

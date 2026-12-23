@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 TaoirTTV, Maximapple (contributors; see NOTICE)
+# Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit the authors above, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """PAL 25p, 4224 x 2816: the 4224x2816 sensor step (ogh2816_zv_v1) for drive mode 0x820 (the ZV-E1's 4K 25p), firmware 2.02.
 
 H5 / H6 patch drive mode 0x8c0, the 4K 24p of a 59.94 camera. A PAL camera has no 24p: its 4K is 25p, and that is mode 0x820 (SteadyShot Off or

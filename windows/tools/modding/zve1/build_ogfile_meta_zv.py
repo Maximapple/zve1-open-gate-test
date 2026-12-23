@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 itsAllexB (contributor; see NOTICE)
+# Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit the author above, Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """Build the ZV-E1 2.02 encoder design `ogfile2560_hs_s_zv_v2`: `ogfile2560_hs_s_zv_v1` plus the MP4 header height (2026-11-24).
 
   python -I -B build_ogfile_meta_zv.py            (reads modding/designs/ogfile2560_hs_s_zv_v1.json and the extracted 2.02 libmpr.so)

@@ -1,0 +1,133 @@
+ZV-E1 open gate test kit
+Copyright (C) 2026 Arcane Lantern
+https://github.com/ArcaneLantern
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License, version 3 only
+(SPDX: GPL-3.0-only), as published by the Free Software Foundation, with
+the additional terms below. The full licence text is in LICENSE.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+Public License for more details. Patching a camera's memory is at your
+own risk.
+
+
+Additional terms (GNU GPL version 3, section 7)
+-----------------------------------------------
+
+These terms apply to all material in this repository that Arcane Lantern
+holds the copyright in, and to every copy, modified version and work based
+on it. They are additional terms permitted by section 7 of the licence.
+
+1. Credit (section 7(b)).
+   Every copy, modified version and work based on this material must keep
+   intact the line "Copyright (C) 2026 Arcane Lantern" together with the
+   link https://github.com/ArcaneLantern, both:
+     a. in the source: in LICENSE and NOTICE, and in the copyright header
+        of each file that carries one; and
+     b. where the program shows Appropriate Legal Notices (in this kit: the
+        banner its launchers and scripts print when they start, and the
+        About box or credit line of its desktop window and Android app),
+        or, for a work without such a place, in its documentation.
+   A work based on this material that is distributed in any form must also
+   say, in its README or other documentation, that it is based on Arcane
+   Lantern's work, with the link.
+   This applies equally to designs, patch sites and values, build ids,
+   helper libraries, file formats, findings and documentation taken from
+   this repository, whether copied, ported to another camera, translated
+   into another language, or rewritten.
+
+2. No false origin (section 7(c)).
+   No one may misrepresent the origin of this material. In particular, no
+   one may present this material, or a work based on it, as their own
+   original work, or state or imply that they hold the copyright in the
+   parts that come from Arcane Lantern. A modified version must be marked
+   in reasonable ways as different from the Arcane Lantern original, and
+   must say that it is based on Arcane Lantern's work.
+
+3. Names and marks (section 7(e)).
+   This licence grants no right to use the name "Arcane Lantern" as a
+   trade name, trademark or service mark, except as needed to give the
+   credit required by term 1 and to describe the origin of the work
+   truthfully.
+
+4. Names in publicity (section 7(d)).
+   No one may use the name "Arcane Lantern", or the name of any author or
+   contributor named in this file, for publicity purposes: to advertise,
+   promote or endorse a work based on this material, or to state or imply
+   that Arcane Lantern or any of them made, approved, endorses or supports
+   it. In particular, a work based on this material may not use "Arcane
+   Lantern" in its product, app, project or repository name. The truthful
+   statement of origin that terms 1 and 2 require (for example "based on
+   Arcane Lantern's work, https://github.com/ArcaneLantern") is not
+   publicity: it is required.
+
+Removing these terms from a copy is not permitted (section 7, fourth
+paragraph): they travel with the material.
+
+
+Contributions
+-------------
+
+Contributors keep the copyright in their own contributions, which are
+licensed under the GNU GPL version 3 as they were contributed; the
+additional terms above cover Arcane Lantern's material. Thank you to:
+
+  Maximapple              the XAVC S-I step (I19/I20, pull request 31), the
+                          De-Squeeze Display menu step (dsqmenu, pull
+                          request 27), HEVC 10-bit at 25p (H19/H20, pull
+                          request 17), the 4224 playback and PAL fix (N16,
+                          pull request 16), the service-mode wait (pull
+                          request 15), the Jiritsu mount status texts (pull
+                          request 23), the burst step range (pull request
+                          24), the record-settings notes (pull request 28),
+                          contrib/zv-e1 and macOS layer changes
+  jeromykovatana          the NRT XML and Gyroflow 3:2 metadata sites
+                          (contrib/zve1_nrt_xml_gyroflow, pull request 10),
+                          the macOS Tahoe USB takeover fix (pull request 9)
+                          and the stock read-only preflight with both MP4
+                          headers (pull request 3)
+  TaoirTTV                PAL 25p, HEVC 10-bit at 25p and the RAW burst
+                          timing (contrib/zv-e1, pull request 8)
+  itsAllexB               the MP4 header (M19) field results (pull request
+                          2) and macOS layer changes
+  leogenot                the macOS layer this kit carries: the macOS
+                          launchers, setup.command and run.sh, and the macOS
+                          USB takeover from Apple's driver with its tests
+                          (test_macos_takeover.py), first written for the
+                          A7 IV kit; and the A7 IV research
+                          (sony-a7iv-feature-research) that the USB
+                          first-contact predictions cite
+
+Their work is credited in the git history and in the files they wrote.
+
+
+Third-party software
+--------------------
+
+This repository contains, or its launchers install, software by others
+under their own licences, all compatible with GPL-3.0-only. Each keeps
+its own copyright and licence:
+
+  Sony-PMCA-RE (vendored in windows/tools/third_party/sony-pmca-re)
+                          MIT, Copyright (c) 2015 ma1co
+  pyusb (installed by setup)              BSD-3-Clause
+  pycryptodomex (installed by setup)      BSD-2-Clause and public domain
+  libusb-package (installed by setup)     Apache-2.0; it carries
+                          libusb, LGPL-2.1-or-later
+  PyInstaller (optional, to package the window)  GPL-2.0-or-later with
+                          its bootloader exception
+  Python and Tk           PSF License, Tcl/Tk licence
+  Android app: Chaquopy (MIT), AndroidX (Apache-2.0), Python (PSF)
+
+
+Not affiliated with Sony
+------------------------
+
+This is an independent project. It is not made, endorsed or supported by
+Sony. Sony, Alpha and the camera model names are trademarks of Sony Group
+Corporation or its affiliates, used here only to say which cameras the
+kit is for. Sony keeps every right in its own firmware and data; the
+copyright and terms above cover only Arcane Lantern's material.

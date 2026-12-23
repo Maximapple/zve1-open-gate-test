@@ -1,4 +1,9 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 TaoirTTV, Maximapple (contributors; see NOTICE)
+# Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit the authors above, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 # Build the three helper libraries of the ZV-E1 de-squeeze menu step (levels 36 check, 37 apply, 38 put back) from the UNCHANGED helper/readcheck.c with
 # -DPB_H (the same flags as helper_zv/build_zv_write.sh). Run gen_pb_zv.py first (it writes expected_pb_dsqmenu_zv_v1.h next to it).
 # usage: build.sh PYTHON_WITH_ZIGLANG PATH_TO_readcheck.c   -> libJit_zv_dsq36.so, 37, 38 in this folder

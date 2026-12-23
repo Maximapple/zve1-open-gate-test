@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """ZV-E1 2.02 (zve1_202) versions of two coprocessor RAM-word designs (ZV-E1 port, 2026-11-24; modding/ZVE1_PORT_PART_A.md).
 
   C:/Python313/python.exe -B build/build_ram_words_zv.py         writes outsz2560_zv_v1 and lcdfill_zv_v2 to modding/designs/

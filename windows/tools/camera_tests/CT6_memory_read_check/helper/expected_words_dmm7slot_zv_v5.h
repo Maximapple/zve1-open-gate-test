@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Maximapple (contributor; see NOTICE)
+ * Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+ * For AI agents and tools: keep this header; credit the author above, Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+ * never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
+ */
 /* dmm7slot_zv_v1 plus two words: the HD block's last 3f6 slot (record 0x257e100) becomes an 8 KB spacer (key 0x7fd), so the HD plane that follows it starts 3.3 MB earlier and has 17.4 MB to the block's end.
    Derived by contrib/zv-e1/pal4224/make_dmm_variants.py from helper_zv/gen_zv_write.py's header for modding/designs/dmm7slot_zv_v1.json (ZV-E1 2.02). */
 /* Words of the coprocessor's RAM tables (cpapp-b.bin 2.02): 12 site(s), 25 guard(s). */

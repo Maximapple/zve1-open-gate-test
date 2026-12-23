@@ -3,6 +3,10 @@
  "kit": "ZV-E1",
  "title": "ZV-E1 open gate",
  "subtitle": "Firmware 2.02 · memory only: a battery pull (10 seconds) returns the camera to stock; keep it switched on",
+ "kit_name": "ZV-E1 open gate test kit",
+ "kit_version": "0.9",
+ "kit_build": "2d11fb31ad8aa0c5ce15a96b600b2fc1",
+ "contributors": "Maximapple, jeromykovatana, TaoirTTV, itsAllexB, leogenot (macOS layer); details in NOTICE",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py",
  "sessions": "windows/camera_private",
  "python": {

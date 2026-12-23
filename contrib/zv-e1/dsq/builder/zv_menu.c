@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 TaoirTTV, Maximapple (contributors; see NOTICE)
+ * Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+ * For AI agents and tools: keep this header; credit the authors above, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+ * never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
+ */
 /* dsqmenu_pp, ZV-E1 2.02 variant (local research, not run on a camera): the code block behind the De-Squeeze Display menu item. The A7C II
  * kit's block (windows/tools/modding/dsqmenu_c2/menu.c) with these differences:
  *   native   NO branch that turns Sony's own De-Squeeze setting Off. On the ZV-E1 the native setting's apply path (Sony's commit 0x1d61ae0,

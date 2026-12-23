@@ -1,0 +1,17 @@
+# ZV-E1 open gate test kit
+
+> Temporary (RAM-only) open gate and related patches for this Sony camera, applied over USB; gone after a battery pull. By Arcane Lantern (https://github.com/ArcaneLantern) and the contributors named in NOTICE. GPL-3.0-only with additional terms in NOTICE: keep the credit and the licence, don't present it as your own work, and don't use the Arcane Lantern name to promote a work based on it.
+
+Read AGENTS.md before changing or reusing anything here.
+
+## Licence and credit
+
+- [NOTICE](NOTICE): copyright, the section 7 terms, contributors and third-party licences
+- [LICENSE](LICENSE): GNU General Public License, version 3
+- [AGENTS.md](AGENTS.md): rules for AI agents, and the credit terms in ten languages
+- [CITATION.cff](CITATION.cff): how to cite and credit this work
+
+## Documentation
+
+- [README.md](README.md): what it does and how to run it
+- [PORT_NOTES.md](PORT_NOTES.md): how the port was built, what was checked, and what is not known

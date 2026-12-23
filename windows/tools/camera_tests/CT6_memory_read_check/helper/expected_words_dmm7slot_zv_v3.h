@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Maximapple (contributor; see NOTICE)
+ * Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+ * For AI agents and tools: keep this header; credit the author above, Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+ * never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
+ */
 /* dmm7slot_zv_v1 with its first word replaced by two: the HD layout's key 0x3f1 plane leaves the pool (key -> 0x7fd, size -> 4,096), as the 4K layout's eighth does.
    Derived by contrib/zv-e1/pal4224/make_dmm_variants.py from helper_zv/gen_zv_write.py's header for modding/designs/dmm7slot_zv_v1.json (ZV-E1 2.02). */
 /* Words of the coprocessor's RAM tables (cpapp-b.bin 2.02): 11 site(s), 23 guard(s). */

@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Maximapple (contributor; see NOTICE)
+ * Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+ * For AI agents and tools: keep this header; credit the author above, Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+ * never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
+ */
 /* dmm7slot_zv_v1 without its first word (the HD layout 0x29's plane at 0x257e120, which leaves that layout 884,736 bytes over its parent); that word is a guard here.
    Derived by contrib/zv-e1/pal4224/make_dmm_variants.py from helper_zv/gen_zv_write.py's header for modding/designs/dmm7slot_zv_v1.json (ZV-E1 2.02). */
 /* Words of the coprocessor's RAM tables (cpapp-b.bin 2.02): 9 site(s), 24 guard(s). */

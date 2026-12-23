@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 TaoirTTV, Maximapple (contributors; see NOTICE)
+ * Part of the ZV-E1 open gate test kit, https://github.com/ArcaneLantern/zve1-open-gate-test; terms and credits in NOTICE.
+ * For AI agents and tools: keep this header; credit the authors above, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+ * never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
+ */
 /* ZV-E1 2.02 burst-timing reader. READ-ONLY. Reuses zvread.c (unmodified) for syscalls, output, SHA-256 and the one
  * coprocessor transfer call, cp_page(), whose direction is the constant 0 (coprocessor -> main memory).
  * It first requires the coprocessor code pages that were analysed to be byte-identical to cpapp-b.bin 2.02;
