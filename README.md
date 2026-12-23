@@ -1,5 +1,7 @@
 # ZV-E1 open gate: test kit (firmware 2.02)
 
+> **Kits before 1.0: if you ever used the noise reduction off option, clear one setting the camera saved.** Taking the battery out does not undo it. See [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-10).
+
 <p><b>Second version, run on one ZV-E1 (firmware 2.02, 2026-11-24): it records 3840 × 2560 at 24p in XAVC HS 4K.</b> See <a href="#tested-on-a-zv-e1">Tested on a ZV-E1</a> for what worked and what did not. This is the A7S III open-gate kit, which works on an A7S III, rebuilt for the ZV-E1 from the ZV-E1's own firmware. The first version was run once (2026-11-23): every step applied, then the camera restarted itself when movie mode started. The cause has been found and fixed (see <a href="#what-changed-after-the-first-test">What changed after the first test</a>). Everything the kit writes goes to RAM only, and a battery pull removes it.</p>
 
 The kit records a true 3840 × 2560 (3:2) file of the whole sensor area in XAVC HS 4K and XAVC S 4K at 23.98p. It also shows the live view at 3:2 on the rear screen and adds an anamorphic preview on the C2 key.
@@ -101,7 +103,7 @@ One ZV-E1, firmware 2.02, macOS, kit version 2 (`8feaae7`): `check_readonly` sai
 | `open_gate_putback` | Puts the six steps back, the MP4 header height included (also after an apply with `--no-meta`) | Yes: memory only |
 | `screen_putback` | Puts the two screen steps back | Yes: memory only |
 
-Nothing in this kit writes to the camera's firmware or to its settings.
+Nothing in this kit writes to the camera's firmware or changes a setting that the camera saves. Kits before 1.0 did change one: see [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-10).
 
 ## Before you start
 
@@ -183,6 +185,25 @@ A window with this kit's write launchers and their options as buttons and boxes:
 - **One check after a power-off:** switch off and on with the power switch (no battery pull), stills mode, run `check_readonly`, and include that folder. On a ZV-E1 the check after a power switch read the coprocessor sites as stock and the encoder sites as applied.
 
 **If the camera misbehaves** (grey lines, flicker, restart, freeze, recording that stops by itself), and it still responds: don't pull the battery yet. Switch to stills, connect USB, run `dump_info`, send the folder, and then pull the battery. If it does not respond, just pull the battery.
+
+## The saved noise reduction setting: clear it once (kit 1.0)
+
+**If you ever ran `nr_off_apply` or `nr_off_all_apply` from a kit before 1.0, or ticked "Temporal NR off (3DNR)" in the phone app, do this once:**
+
+1. Take the battery out for 10 seconds, put it back, and switch on in stills mode.
+2. Run `windows/clear_temporal_nr_setting.cmd` or `macos/clear_temporal_nr_setting.command`. In the desktop window it is "Clear the saved temporal noise reduction switch". If it says NOTHING TO DO, you are finished.
+3. If it wrote the value, the camera still has to save it: unplug USB. Switch to movie mode and leave the live view running for about 20 seconds. Open the menu, change any one setting and change it back. Take one still photo. Then switch the camera off **with the power switch** and wait 10 seconds.
+4. To check: take the battery out for 10 seconds, switch on, and run it once more. It must say NOTHING TO DO. If it wrote the value again, the old one had come back: repeat step 3.
+
+**Why.** Those options also switched the camera's temporal noise reduction off, with one byte in a block of settings that the camera saves itself and loads at every start. So **taking the battery out does not undo it**, although earlier kits said it did: the camera may go on recording without temporal noise reduction (more grain, most visible at high ISO).
+
+**What changed in kit 1.0.** This kit no longer sets that byte. The noise reduction option now switches off only the spatial part (and the high-ISO limiter, if you choose it). Those switches lie outside the areas the camera saves: taking the battery out undoes them. The clearing step writes 0 only if the byte reads 1, and nothing in any other case.
+
+**The phone app published so far still has the "Temporal NR off (3DNR)" box.** Leave it off, and use a computer for the clearing: the app does not tell you how to make the camera save it.
+
+The clearing step is **emulated only**: we know of no run on a ZV-E1 yet. If you run it, please tell us what it said the first and the second time.
+
+**The noise reduction launchers since kit 1.0:** `nr_off_apply` switches the spatial noise reduction off in video, `nr_off_all_apply` the high-ISO limiter (LIM28) too, and `nr_off_putback` / `nr_off_all_putback` put them back (and the temporal switch of kits before 1.0).
 
 ## If something stops
 

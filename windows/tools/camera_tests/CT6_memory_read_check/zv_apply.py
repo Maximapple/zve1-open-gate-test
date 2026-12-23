@@ -127,9 +127,26 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          "burst80": ("T16",), "burst80-putback": ("T17",),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
+         # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
+         # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
+         "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "apply4224pal25": "putback4224pal25", "realrows": "realrows-putback", "realrowspal25": "putbackrealrowspal25", "applypal25": "putbackpal25"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
+CLEAR_NRV = "clear-temporal-nr-setting"
+CLEAR_NRV_LINES = [
+    "The noise reduction steps of kits before 1.0 also switched TEMPORAL noise reduction off (V16), with one byte that the camera SAVES. Taking the",
+    "  battery out does not undo it: a camera that ever had 'noise reduction off' from such a kit may still record without it.",
+    "  V17 writes that byte back to the camera's own 0, and only if it reads 1. If it is 0 already it says NOTHING TO DO.",
+    "  Emulated only: we know of no run of this step on a ZV-E1."]
+NRV_SAVE_LINES = [
+    "The saved temporal noise reduction switch (V17): if that step said NOTHING TO DO, it was at the camera's own value and you are finished.",
+    "If it said DONE, the camera still has to save the new value:",
+    "  1. Unplug USB. Switch to movie mode and leave the live view running for about 20 seconds.",
+    "  2. Open the MENU, change any one setting and change it back. Then take one still photo.",
+    "  3. Switch the camera off with the POWER SWITCH and wait 10 seconds.",
+    "  4. To check: take the battery out for 10 seconds, put it back, switch on, and run clear_temporal_nr_setting. It must say NOTHING TO DO.",
+    "     If it says DONE again, the old value had come back: repeat 1 to 4.",
+    "  (On an A7 IV this made another byte of the same block stay cleared; switching off and on alone did not.)"]
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
@@ -138,14 +155,14 @@ SENSOR_STEPS = ("H5", "H6", "P5", "P6", "Q5", "Q6", "A5", "A6", "B5", "B6", "X5"
 FIT_4224 = zv_run.FIT_4224
 
 
-def nr_steps(applying, nr_off, nrv_off, nrs_off, lim28_off, standalone=False):
-    """Noise-reduction steps in apply (forward) or put-back (reverse) order; spatial + LIM28 share Z16/Z17."""
-    any_flag = nr_off or nrv_off or nrs_off or lim28_off
-    nrv = nrv_off or nr_off or (standalone and not any_flag)
+def nr_steps(applying, nr_off, nrs_off, lim28_off, standalone=False):
+    """Noise-reduction steps in apply (forward) or put-back (reverse) order; spatial + LIM28 share Z16/Z17. The put back of the whole
+    set (no single switch named, or --nr-off) ends with V17, for a camera that had the temporal step of a kit before 1.0."""
+    any_flag = nr_off or nrs_off or lim28_off
     nrs = nrs_off or nr_off or (standalone and not any_flag)
     lim = lim28_off
-    seq = (("V16",) if nrv else ()) + (("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("U16",) if lim else ())
-    return seq if applying else tuple(k[:-2] + "17" for k in reversed(seq))
+    seq = ("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("U16",) if lim else ()
+    return seq if applying else tuple(k[:-2] + "17" for k in seq) + (("V17",) if nr_off or (standalone and not any_flag) else ())
 RUNNER = HERE / "zv_run.py"
 LISTER = HERE.parent / "CT1_usb_first_contact" / "ct1_stage2_service.py"
 
@@ -463,8 +480,7 @@ def main():
                                                                "since 2026-11-29: on the A7S III it corrects a glitchy live view; not known to be needed here)")
     ap.add_argument("--no-movie-check", "--no-movie-session", dest="no_movie_check", action="store_true",
                     help="no closing read-only session (the default; accepted for the earlier launchers)")
-    ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
-    ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
+    ap.add_argument("--nr-off", action="store_true", help="disable spatial NR (Y16/Y17) in video; with a put back also the put back of the temporal step of kits before 1.0 (V17)")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     a = ap.parse_args()
@@ -485,7 +501,9 @@ def main():
         raise SystemExit("--active goes with apply4224, putback4224, realrows or their put back (the sensor step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224", "apply4224pal25", "putback4224pal25") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
-    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    any_nr = a.nr_off or a.nrs_off or a.lim28_off
+    if a.what == CLEAR_NRV and (any_nr or a.hevc or a.si or a.active):
+        raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
     if any_nr and a.what == "dsqmenu-check":
         raise SystemExit("dsqmenu-check is read-only; NR flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
@@ -506,9 +524,9 @@ def main():
         steps = tuple(ACTIVE.get(k, k) for k in steps)
     applying = a.what in APPLIES or a.what in ("screen", "hevc25", "burst80", "dsqmenu", "nr-off")
     if a.what in NR_STATES:
-        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
+        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
-        extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
+        extra_nr = nr_steps(applying, a.nr_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
     closing = a.what in APPLIES or a.what == "screen"
     new_state = a.what in STATES_4224 or a.what == "applypal25" or a.what.startswith("realrows") and applying or a.what in HEVC_STATES or a.what in BURST_STATES or a.hevc
@@ -538,7 +556,7 @@ def main():
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    say("This WRITES into the running camera's memory (not its firmware%s)." % ("; V17 changes a switch that the camera saves" if "V17" in steps else ", not its settings"))
     if sensor:
         modes = {"P5": "0x820", "P6": "0x820", "Q5": "0x820", "Q6": "0x820", "A5": "0x820 and its SteadyShot Active mode 0x2820", "A6": "0x820 and 0x2820", "X5": "0x820 and its SteadyShot Active mode 0x2820", "X6": "0x820 and 0x2820", "H5": "0x8c0", "H6": "0x8c0", "B5": "0x8c0 and its SteadyShot Active mode 0x28c0", "B6": "0x8c0 and 0x28c0"}[sensor]
         say("%s: the sensor step (%s) is for drive mode %s, the 4K %s of a %s camera. Needed: the camera set to %s, APS-C, Proxy and S&Q off." % (
@@ -572,22 +590,27 @@ def main():
         say("  If the camera stops, restarts or shows a wrong menu: battery out for 10 seconds returns it to stock. dsqmenu-putback puts the rows back; the code block stays mapped.")
     if a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    if "V17" in steps:
+        for line in CLEAR_NRV_LINES:
+            say(line)
     if applying:
         if not new_state and a.what not in NR_STATES:
             say("These steps have run on one ZV-E1 (2.02, 2026-11-24: 3840x2560 at 24p in XAVC HS 4K, with the MP4 headers saying 3840x2560).")
         say("If anything is not as described: battery out for 10 seconds returns the camera to stock.")
         if with_screen and a.what not in ("hevc25", "burst80") + NR_STATES:
             say("If screen steps of an earlier kit are still in the camera's memory: pull the battery first.")
-    else:
+    elif a.what not in NR_STATES + (CLEAR_NRV,):
         say("It has to follow an apply of this kit.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. The power switch puts back only part of it (the encoder side")
     say("stays): so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
+    if "V17" in steps:
+        say("(One exception: the camera keeps the temporal noise reduction switch, whatever you do with the battery. See above.)")
     if a.what in APPLIES or a.what in ("hevc25", "burst80"):
         say("Before you go on: shooting mode stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
         say("Step 1 refuses if a movie buffer is open (the camera was in movie mode since it was switched on): then pull the battery and start again.")
-    elif a.what in NR_STATES:
+    elif a.what in NR_STATES + (CLEAR_NRV,):
         say("Before you go on: shooting mode stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Press C2 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
@@ -629,9 +652,12 @@ def main():
             raise SystemExit(1)
     say()
     say("All %d steps passed (%s)%s." % (len(steps), a.what, "" if a.replug else ", in one USB connection" + (" after the read-only check" if applying else "")))
-    if any(k[0] in "VYUZ" for k in steps):
+    if any(k[0] in "YUZ" for k in steps):
         say("Noise reduction levers %s: %s. A cold boot (battery out for 10 seconds) or putback returns them to stock."
-            % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "VYUZ")))
+            % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "YUZ")))
+    if "V17" in steps:
+        for line in NRV_SAVE_LINES:
+            say(line)
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen should now show the whole picture at 3:2, filling the 3:2 screen,")
         say("  with the focus frames where the picture is. A circle should look round.")

@@ -128,7 +128,8 @@ WRITE_STEPS = {
     "d37": ("libJit_zv_d37.so", "836e2d2ff199f921db8618b4d24e99b8cd10c99f972ce616e6d42435c5ba328d", "apply dsqmenu_zv_v1 (De-Squeeze Display as our own menu item, nine ratios; Sony's own De-Squeeze commit is never called)"),
     "d38": ("libJit_zv_d38.so", "c73e107c1dfa342883e5c71f02fdf9d123895f776f54ada14aa5e01f3148e98c", "put back dsqmenu_zv_v1 (the code block stays mapped)"),
     # Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
-    "V16": ("libJit_zv_V16.so", "438aeca89d6ea851c48596d3fc1f78aca848b904605f5721fd4e38776ebdf882", "apply temporal 3DNR bypass nrvoff_zv_v1 (CamNrv mode 1)"),
+    # The temporal 3DNR bypass nrvoff_zv_v1 cannot be applied from this kit (since kit 1.0): its byte 0x19967e5 lies in the block the camera saves
+    # (0x1996738, item 0x30072), so a battery pull does not undo it. Its put back V17 stays, for a camera that had it from an earlier kit.
     "V17": ("libJit_zv_V17.so", "e260892a8aec811f58d15ec1facba285e0361202984dcd80dda9d38934c75593", "put back temporal 3DNR bypass nrvoff_zv_v1"),
     "Y16": ("libJit_zv_Y16.so", "1fbd7cf83b436fcea085b4d39621718eadf8add5fd3745835e517e3bd5232a33", "apply spatial NR bypass nrsoff_zv_v1 (CamNrOnOff = 1)"),
     "Y17": ("libJit_zv_Y17.so", "6f0d07cc64ae1c8d07e703ccb81975f631e5004061b04c17082bc382ed218081", "put back spatial NR bypass nrsoff_zv_v1"),

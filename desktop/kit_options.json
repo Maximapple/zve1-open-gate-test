@@ -4,7 +4,7 @@
  "title": "ZV-E1 open gate",
  "subtitle": "Firmware 2.02 · memory only: a battery pull (10 seconds) returns the camera to stock; keep it switched on",
  "kit_name": "ZV-E1 open gate test kit",
- "kit_version": "0.9",
+ "kit_version": "1.0",
  "kit_build": "2d11fb31ad8aa0c5ce15a96b600b2fc1",
  "contributors": "Maximapple, jeromykovatana, TaoirTTV, itsAllexB, leogenot (macOS layer); details in NOTICE",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py",
@@ -200,36 +200,43 @@
    "text": "Puts the menu rows back to stock."
   },
   {
-   "name": "Noise reduction off (temporal + spatial)",
+   "name": "Noise reduction off (spatial)",
    "args": [
     "nr-off"
    ],
-   "text": "Disable temporal 3DNR (V16) and spatial NR CamNrs (Y16) in video. Works standalone or together with open gate."
+   "text": "Disable spatial NR CamNrs (Y16) in video. Works standalone or together with open gate."
   },
   {
-   "name": "Put back noise reduction (temporal + spatial)",
+   "name": "Put back noise reduction (spatial)",
    "args": [
     "nr-putback"
    ],
-   "text": "Put temporal 3DNR and spatial NR back to stock (Y17, V17)."
+   "text": "Put spatial NR back to stock (Y17), then the temporal switch that kits before 1.0 set (V17); it prints how to make the camera save that."
   },
   {
-   "name": "Noise reduction off (temporal + spatial + LIM28)",
+   "name": "Noise reduction off (spatial + LIM28)",
    "args": [
     "nr-off",
     "--nr-off",
     "--lim28-off"
    ],
-   "text": "Disable temporal 3DNR (V16), spatial NR and high-ISO LIM28 limiter (Z16) in video."
+   "text": "Disable spatial NR and high-ISO LIM28 limiter (Z16) in video."
   },
   {
-   "name": "Put back noise reduction (temporal + spatial + LIM28)",
+   "name": "Put back noise reduction (spatial + LIM28)",
    "args": [
     "nr-putback",
     "--nr-off",
     "--lim28-off"
    ],
-   "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+   "text": "Put spatial NR and high-ISO LIM28 limiter back to stock (Z17), then the temporal switch that kits before 1.0 set (V17); it prints how to make the camera save that."
+  },
+  {
+   "name": "Clear the saved temporal noise reduction switch",
+   "args": [
+    "clear-temporal-nr-setting"
+   ],
+   "text": "For a camera that ever had noise reduction off from a kit before 1.0 (or from the phone app): that step switched temporal noise reduction off with a byte the camera SAVES, so taking the battery out does not undo it. This writes the camera's own 0 only if the byte reads 1 (V17). Then follow the saving steps it prints. Emulated only."
   }
  ],
  "boxes": [
@@ -256,14 +263,6 @@
    ],
    "default": false,
    "text": "With an open-gate apply or put back: also the HEVC step, in the same session. Put back an apply made with it with it ticked."
-  },
-  {
-   "name": "Temporal NR off (3DNR)",
-   "args": [
-    "--nrv-off"
-   ],
-   "default": false,
-   "text": "Combine temporal 3DNR bypass (V16/V17) with an apply/put back, or pick specific NR switches for nr-off."
   },
   {
    "name": "Spatial NR off (CamNrs)",
@@ -294,7 +293,6 @@
   "--no-screen",
   "--no-meta",
   "--nr-off",
-  "--nrv-off",
   "--nrs-off",
   "--lim28-off"
  ],
