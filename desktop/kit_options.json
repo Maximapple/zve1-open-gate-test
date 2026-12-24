@@ -4,7 +4,7 @@
  "title": "ZV-E1 open gate",
  "subtitle": "Firmware 2.02 · memory only: a battery pull (10 seconds) returns the camera to stock; keep it switched on",
  "kit_name": "ZV-E1 open gate test kit",
- "kit_version": "1.0",
+ "kit_version": "1.1",
  "kit_build": "2d11fb31ad8aa0c5ce15a96b600b2fc1",
  "contributors": "Maximapple, jeromykovatana, TaoirTTV, itsAllexB, leogenot (macOS layer); details in NOTICE",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py",
@@ -176,14 +176,14 @@
    "args": [
     "burst80"
    ],
-   "text": "Stills: the Hi+ continuous-shooting interval 100 -> 80 ms (3 words in the coprocessor's RAM table). A contributed design: one PAL ZV-E1 measured 12.49 fps over 42 RAW shots. Long bursts, heat, AF and image quality not tested. Independent of the open-gate states."
+   "text": "Stills: the Hi+ continuous-shooting interval 100 -> 80 ms. A contributed design: one PAL ZV-E1 measured 12.49 fps over 42 RAW shots with the step of kits before 1.1. This kit's step has the same effect without writing into the table that the camera saves; it is emulated only. Long bursts, heat, AF and image quality not tested. Independent of the open-gate states."
   },
   {
    "name": "Put back the RAW burst step",
    "args": [
     "burst80-putback"
    ],
-   "text": "Put the burst interval back to 100 ms."
+   "text": "Puts the burst interval back to 100 ms. Also for a camera that ever had this step from a kit before 1.1: that one wrote into a table the camera SAVES, so taking the battery out may not undo it. It then prints how to make the camera save the 100 ms. Emulated only."
   },
   {
    "name": "De-Squeeze Display menu item",

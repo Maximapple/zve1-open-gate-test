@@ -1,6 +1,7 @@
 # ZV-E1 (fw 2.02): PAL 25p open gate, HEVC 10-bit at 25p, RAW burst timing
 
-Contributed research on top of this kit. **One camera, one tester.** RAM only: a 10 s battery pull restores stock.
+Contributed research on top of this kit. **One camera, one tester.** RAM only: a 10 s battery pull restores stock,
+except the burst steps in `burst/`: they write into a table that the camera saves (see [RAW burst](#raw-burst-experimental)).
 The power switch alone leaves a mixed state, as the main README says. This folder does not change any file of the kit
 and ships no binaries: rebuild from source and review before running. The paths to your firmware extraction
 (`zve1fw/...`) must be adjusted. After removing local paths the scripts were syntax-checked, **not re-run**.
@@ -56,6 +57,12 @@ Interval table in coprocessor RAM at `0x1A08998`, 16 bytes per category, values 
 | 80 ms (`build_burst80.py`, B16/B17) | 42 shots, 12.49 fps, intervals 78 to 82 ms. A second burst: 12.08 fps (starts at ~100 ms) |
 | 55 ms, PAL (`build_burst55.py`, F16/F17, after 80) | mean 13.19 fps over 56 shots; intervals on a 20 ms grid (60 / 80 / 100) |
 | 50 ms, NTSC (`build_burst50.py`, G16/G17, after 55) | intervals on a 16.68 ms grid, shortest 65 ms |
+
+**These three steps write into a table that the camera saves** (item `0x300af`, `0x1a08906` to `0x1a08a05`) and loads at every start, so a battery pull
+may not undo them (found in the firmware on 2026-12-24; not checked on a camera). Since kit 1.1 the launcher `burst80_apply` uses another step with
+the same effect, `burst80_zv_v2` (`windows/tools/modding/zve1/build_saved_area_free.py`): the table is read through a list of pointers at `0x10e0ec4`,
+and the six pointers of the first level now go to a byte that holds 80. It is emulated only. After any of the three older steps: run their put back
+(for 80 ms: `burst80_putback`), then let the camera save it as the main README says (The saved burst interval).
 
 18 fps was **not** reached. Long bursts, heat, AF and image quality were not tested; RAW data was not decoded (file
 structure and thumbnails only). The builders read a `burst-read` dump of your own camera (not published).

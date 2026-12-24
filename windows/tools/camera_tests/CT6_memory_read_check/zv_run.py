@@ -69,8 +69,11 @@ WRITE_STEPS = {
     "M19": ("libJit_zv_M19.so", "b365e57f6c85152726c66ff0bdee05cd79faf0a44e31181c268aa035109c45e9", "apply the encoder-side design ogfile2560_hs_s_zv_v2 (101 + 6 sites: v1 and the MP4 header height)"),
     "H19": ("libJit_zv_H19.so", "974225cb7e9661ad9548c27a0d96e534cf347d1c7cf0ea159cc3a967da03caae", "apply hevc25_zv_v1 (PAL 25p: the menu entry XAVC S 4K 25p 100M 4:2:0 8-bit records HEVC 4:2:0 10-bit; 7 code words in the cave in libmpr.so's .rela.dyn and 3 hooks; independent of M19)"),
     "H20": ("libJit_zv_H20.so", "58e091f9fdde82439cc63de3e53222d6c7f2826f7196b9ebea1719145d3c4556", "put back hevc25_zv_v1"),
-    "T16": ("libJit_zv_T16.so", "2ccaf512357885472ae52f9be1d47bdc3c6b3a02913a62b7b04b73f01954a0bc", "apply burst80_zv_v1 (RAW continuous shooting, the Hi+ interval 100 -> 80 ms in the coprocessor's RAM table at 0x1a08998, 3 words; contrib/zv-e1/burst)"),
-    "T17": ("libJit_zv_T17.so", "143884f7a1ab4a1ab73dab392621cb19262c8bb80a06287caef678da8e5683fd", "put back burst80_zv_v1"),
+    "W16": ("libJit_zv_W16.so", "11e59c90611d75e23df4d15822d47c6e182411bc451c1457b4a140dce06b3620", "apply burst80_zv_v2 (RAW continuous shooting, the Hi+ interval 100 -> 80 ms: six pointers of the coprocessor's list at 0x10e0ec4, to a byte that holds 80; contrib/zv-e1/burst)"),
+    "W17": ("libJit_zv_W17.so", "42642ad06547a52927e97cd6e527cfc76207cb230ebad7645fff44ec23aa49f8", "put back burst80_zv_v2"),
+    # The step of kits before 1.1, burst80_zv_v1 (T16), cannot be applied from this kit: its table 0x1a08998 lies in a block that the camera saves (0x1a08906, item 0x300af),
+    # so a battery pull may not undo it. Its put back T17 stays, for a camera that had it from an earlier kit.
+    "T17": ("libJit_zv_T17.so", "143884f7a1ab4a1ab73dab392621cb19262c8bb80a06287caef678da8e5683fd", "put back burst80_zv_v1 (the saved interval table: 80 -> 100 ms)"),
     "M20": ("libJit_zv_M20.so", "997282b09c5121adae34a5633a108fde1c41f5c8fc64b565d213c14afebad311", "put back the encoder-side design ogfile2560_hs_s_zv_v2 (also after an apply of v1)"),
     "S16": ("libJit_zv_S16.so", "a82430f73be411ce2ea84ba53653d8460ad1855bf153eda83373adab82741683", "apply the screen words lcdfill_zv_v2 (the whole 3:2 picture on the 3:2 rear screen, and the focus-frame rectangles: 5 words)"),
     "S17": ("libJit_zv_S17.so", "86087137ad4e513bd3eb0fdf2a787f794f75ba2df7031c3ec53637927454876c", "put back the screen words lcdfill_zv_v2"),
@@ -143,7 +146,9 @@ WRITE_STEPS = {
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+# the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
+STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_zv_native.py, the firmware's own fit)
 
@@ -158,10 +163,14 @@ def write_result(data):
     outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
+    build = next((ln[6:].strip() for ln in lines if ln.startswith("build ")), None)
+    build_ok = WHICH not in STEP_BUILD or build == STEP_BUILD[WHICH]
+    if not build_ok:
+        problems.append("!! the library printed build %s, not this step's %s" % (build, STEP_BUILD[WHICH]))
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED") and build_ok,
                    "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
@@ -462,7 +471,7 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E1: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zv/emu_zv_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        text = "readcheck 1 level %s\neuid 0\n== level %s\n%sDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:], "build %s\n" % STEP_BUILD[WHICH] if WHICH in STEP_BUILD else "")
         return text.encode(), "canned"
     try:
         import emu_zv

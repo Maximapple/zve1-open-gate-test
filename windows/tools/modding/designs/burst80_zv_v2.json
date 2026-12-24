@@ -1,0 +1,97 @@
+{
+ "design": "burst80_zv_v2",
+ "build_id": "fa25f63d23c1ad620de7676a829ef6a6",
+ "build": "zve1_202",
+ "title": "RAW burst interval 100 -> 80 ms without writing the saved table: the pointers of categories 0 to 2 go to a fixed byte that holds 80",
+ "kind": "ram_words",
+ "artifact": "cpapp-b.bin, RAM only",
+ "artifact_sha256": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a",
+ "generated_by": "build/build_saved_area_free.py",
+ "ported_from": "burst80_zv_v1 (TaoirTTV, Maximapple)",
+ "status": "built; emulated only",
+ "sites": [
+  {
+   "ram_address": "0x10e0ec4",
+   "old": "9889a001",
+   "new": "b83d4900",
+   "note": "category 0, first pointer: 0x1a08998 -> 0x493db8 (holds 80)"
+  },
+  {
+   "ram_address": "0x10e0ec8",
+   "old": "9989a001",
+   "new": "b83d4900",
+   "note": "category 0, second pointer: 0x1a08999 -> 0x493db8 (holds 80)"
+  },
+  {
+   "ram_address": "0x10e0ecc",
+   "old": "a889a001",
+   "new": "b83d4900",
+   "note": "category 1, first pointer: 0x1a089a8 -> 0x493db8 (holds 80)"
+  },
+  {
+   "ram_address": "0x10e0ed0",
+   "old": "a989a001",
+   "new": "b83d4900",
+   "note": "category 1, second pointer: 0x1a089a9 -> 0x493db8 (holds 80)"
+  },
+  {
+   "ram_address": "0x10e0ed4",
+   "old": "b889a001",
+   "new": "b83d4900",
+   "note": "category 2, first pointer: 0x1a089b8 -> 0x493db8 (holds 80)"
+  },
+  {
+   "ram_address": "0x10e0ed8",
+   "old": "b989a001",
+   "new": "b83d4900",
+   "note": "category 2, second pointer: 0x1a089b9 -> 0x493db8 (holds 80)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x493db4",
+   "bytes": "00ebc60050f82500002839d000780ce0",
+   "note": "the reader: add.w, ldr.w (its first byte is the 80), cmp, beq, ldrb r0,[r0], b"
+  },
+  {
+   "ram_address": "0x493e50",
+   "bytes": "40f6c460c0f20e10ace7",
+   "note": "the reader: movw / movt of the list's address"
+  },
+  {
+   "ram_address": "0x493ee2",
+   "bytes": "40f6c460c0f20e1000ebc60050f82500",
+   "note": "the reader's second path: the list's address, the same load"
+  },
+  {
+   "ram_address": "0x493ef2",
+   "bytes": "b8b1007822e0",
+   "note": "the reader's second path: ldrb r0,[r0]"
+  },
+  {
+   "ram_address": "0x10e0edc",
+   "bytes": "c889a001c989a0019a89a0019b89a001",
+   "note": "the list's next four pointers (category 3, and the second level)"
+  },
+  {
+   "ram_address": "0x1a0899a",
+   "bytes": "7d7da600a6000000000000000000",
+   "note": "the saved table, category 0 after its first interval: read, never written"
+  },
+  {
+   "ram_address": "0x1a089aa",
+   "bytes": "7d7da600a6000000000000000000",
+   "note": "the saved table, category 1 after its first interval: read, never written"
+  },
+  {
+   "ram_address": "0x1a089ba",
+   "bytes": "c8c8fa00fa000000000000000000",
+   "note": "the saved table, category 2 after its first interval: read, never written"
+  },
+  {
+   "ram_address": "0x1a089c8",
+   "bytes": "0000000000000000",
+   "note": "the saved table, category 3: zero"
+  }
+ ]
+}

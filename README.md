@@ -1,6 +1,8 @@
 # ZV-E1 open gate: test kit (firmware 2.02)
 
 > **Kits before 1.0: if you ever used the noise reduction off option, clear one setting the camera saved.** Taking the battery out does not undo it. See [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-10).
+>
+> **Kits before 1.1: if you ever ran `burst80_apply`, run `burst80_putback` once.** Taking the battery out may not undo that step either. See [The saved burst interval](#the-saved-burst-interval-clear-it-once-kit-11).
 
 <p><b>Second version, run on one ZV-E1 (firmware 2.02, 2026-11-24): it records 3840 × 2560 at 24p in XAVC HS 4K.</b> See <a href="#tested-on-a-zv-e1">Tested on a ZV-E1</a> for what worked and what did not. This is the A7S III open-gate kit, which works on an A7S III, rebuilt for the ZV-E1 from the ZV-E1's own firmware. The first version was run once (2026-11-23): every step applied, then the camera restarted itself when movie mode started. The cause has been found and fixed (see <a href="#what-changed-after-the-first-test">What changed after the first test</a>). Everything the kit writes goes to RAM only, and a battery pull removes it.</p>
 
@@ -95,15 +97,15 @@ One ZV-E1, firmware 2.02, macOS, kit version 2 (`8feaae7`): `check_readonly` sai
 | `open_gate_putback_pal25` | Puts that state back (preview at 3:2, camera in stills mode; add `--active` if it was applied with it). Tested: stock again without a battery pull | Yes: memory only |
 | `hevc25_apply` | **PAL cameras, optional, contributed:** the menu entry XAVC S 4K 25p 100M 4:2:0 8-bit records HEVC 4:2:0 10-bit (`contrib/zv-e1/hevc25`; it ran once on one PAL ZV-E1). Libmpr.so only, independent of the open-gate states: to combine, add `--hevc` to an apply (and to its put back) | **Yes: memory only** |
 | `hevc25_putback` | Puts the HEVC step back | Yes: memory only |
-| `burst80_apply` | **Stills, optional, contributed:** RAW continuous shooting at an 80 ms interval for Hi+ instead of 100 ms (`contrib/zv-e1/burst`; one PAL ZV-E1 measured 12.49 fps over 42 shots). 3 words in the coprocessor's RAM table; independent of the open-gate states. Long bursts, heat, AF and image quality not tested | **Yes: memory only** |
-| `burst80_putback` | Puts the burst interval back | Yes: memory only |
+| `burst80_apply` | **Stills, optional, contributed:** RAW continuous shooting at an 80 ms interval for Hi+ instead of 100 ms (`contrib/zv-e1/burst`; one PAL ZV-E1 measured 12.49 fps over 42 shots with the step of kits before 1.1). Since kit 1.1: six pointers in the coprocessor's RAM, no longer the table that the camera saves; same effect, **emulated only**. Independent of the open-gate states. Long bursts, heat, AF and image quality not tested | **Yes: memory only** |
+| `burst80_putback` | Puts the burst interval back, also the one that kits before 1.1 wrote. Run it once if you ever used that step: see [The saved burst interval](#the-saved-burst-interval-clear-it-once-kit-11) | Yes: memory, and (for a camera that had the earlier step) a table the camera saves |
 | `dsqmenu_apply` | **Optional, new:** the menu item *De-Squeeze Display* in Display Option, stills and movie, with nine ratio choices (3:2, 2:1, 2.25:1, 2.39:1, 2.55:1 and, for a lens turned 90 degrees, 1.33x / 1.5x / 1.6x / 1.7x), which reframes the preview and can sit on a custom key (`contrib/zv-e1/dsq`). Apply an open-gate state first: its screen step is what the movie lines need. Sony's own De-Squeeze setting is never touched. Tested on one ZV-E1, set to PAL and then to NTSC: all nine choices work in stills and movie, on a custom key, and the put back leaves stock | **Yes: memory only** |
 | `dsqmenu_putback` | Puts the menu rows back (the small code block stays mapped until a cold boot; nothing runs in it). Tested: the item is gone, the custom key does nothing, and the step's own check reads stock again | Yes: memory only |
 | `--si` (option of `open_gate_apply`, `open_gate_apply_pal25` and the real-rows tests; also of their put back) | **Optional, new:** adds the step `I19`, so the menu entry XAVC S-I 4K (4:2:2 10-bit, All-Intra) records 3840 × 2560 (`contrib/zv-e1/xavcsi`; ported from the FX3 kit). Tested on one ZV-E1, on PAL 25p and NTSC 24p: every frame decoded, about 230 Mbps. The tests used a V60 card with the card-speed check taken off separately; the camera asks a V90 card for S-I 4K and that was not tried. Never use S-I at 50p or 60p | **Yes: memory only** |
 | `open_gate_putback` | Puts the six steps back, the MP4 header height included (also after an apply with `--no-meta`) | Yes: memory only |
 | `screen_putback` | Puts the two screen steps back | Yes: memory only |
 
-Nothing in this kit writes to the camera's firmware or changes a setting that the camera saves. Kits before 1.0 did change one: see [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-10).
+Nothing in this kit writes to the camera's firmware or changes a setting that the camera saves. Earlier kits did, in two steps: see [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-10) (kits before 1.0) and [The saved burst interval](#the-saved-burst-interval-clear-it-once-kit-11) (kits before 1.1). The put backs for those two write the camera's own values back.
 
 ## Before you start
 
@@ -204,6 +206,22 @@ A window with this kit's write launchers and their options as buttons and boxes:
 The clearing step is **emulated only**: we know of no run on a ZV-E1 yet. If you run it, please tell us what it said the first and the second time.
 
 **The noise reduction launchers since kit 1.0:** `nr_off_apply` switches the spatial noise reduction off in video, `nr_off_all_apply` the high-ISO limiter (LIM28) too, and `nr_off_putback` / `nr_off_all_putback` put them back (and the temporal switch of kits before 1.0).
+
+## The saved burst interval: clear it once (kit 1.1)
+
+**If you ever ran `burst80_apply` from a kit before 1.1, do this once:**
+
+1. Switch on in stills mode and run `windows/burst80_putback.cmd` or `macos/burst80_putback.command`. In the desktop window it is "Put back the RAW burst step". Look at its second step, `T17`: if it says NOTHING TO DO, you are finished.
+2. If `T17` says DONE, the camera still has to save the value: unplug USB. Switch to movie mode and leave the live view running for about 20 seconds. Open the menu, change any one setting and change it back. Take one still photo. Then switch the camera off **with the power switch** and wait 10 seconds.
+3. To check: take the battery out for 10 seconds, switch on, and run it once more. `T17` must say NOTHING TO DO. If it says DONE again, the old value had come back: repeat step 2.
+
+**Why.** That step wrote the 80 ms into a table that is part of the settings the camera saves itself and loads at every start. So taking the battery out may not undo it, although earlier kits said it did: the camera may go on shooting Hi+ at 80 ms. This was read from the firmware; nobody has checked it on a camera.
+
+**What changed in kit 1.1.** The step no longer touches that table. The camera's burst code finds each interval through a list of pointers in ordinary memory; the new step (`W16`) points the six Hi+ entries at a byte that holds 80. That list is not among the areas the camera saves: taking the battery out undoes the step. The design and the measurements behind it are TaoirTTV's and Maximapple's.
+
+The new step and the put back are **emulated only**: Sony's own interval code gives the same answers with the new step as with the earlier one, for every input we tried. If you run either, please tell us what it said and the frame rate you measured.
+
+**The phone app published so far does not offer the burst step.**
 
 ## If something stops
 

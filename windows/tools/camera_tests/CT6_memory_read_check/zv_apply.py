@@ -124,7 +124,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "M19"), "putback": ("M20", "L17", "L6", "
          # XAVC S 4K 25p 100M 4:2:0 8-bit recorded as HEVC 4:2:0 10-bit (libmpr.so only; contrib/zv-e1/hevc25): on its own, or added to an open-gate apply with --hevc
          "hevc25": ("H19",), "hevc25-putback": ("H20",),
          # RAW continuous shooting at 80 ms instead of 100 ms (contrib/zv-e1/burst), independent of the open-gate states
-         "burst80": ("T16",), "burst80-putback": ("T17",),
+         # the step of kits before 1.1 (T16, burst80_zv_v1) is NOT applied any more: it wrote into a table that the camera saves (0x1a08998, item 0x300af), so a battery
+         # pull may not undo it. W16 has the same effect without it; the put back also ends with T17, for a camera that had the earlier step (README, The saved burst interval)
+         "burst80": ("W16",), "burst80-putback": ("W17", "T17"),
          # the De-Squeeze Display menu item (dsqmenu_zv_v1); goes with the open-gate state's screen step S16 (the movie lines need it)
          "dsqmenu-check": ("d36",), "dsqmenu": ("d36", "d37"), "dsqmenu-putback": ("d38",),
          # the temporal step (V16, nrvoff_zv_v1) of kits before 1.0 is NOT applied any more: its byte 0x19967e5 lies in the block the camera saves (0x1996738, item 0x30072),
@@ -138,15 +140,24 @@ CLEAR_NRV_LINES = [
     "  battery out does not undo it: a camera that ever had 'noise reduction off' from such a kit may still record without it.",
     "  V17 writes that byte back to the camera's own 0, and only if it reads 1. If it is 0 already it says NOTHING TO DO.",
     "  Emulated only: we know of no run of this step on a ZV-E1."]
-NRV_SAVE_LINES = [
-    "The saved temporal noise reduction switch (V17): if that step said NOTHING TO DO, it was at the camera's own value and you are finished.",
-    "If it said DONE, the camera still has to save the new value:",
-    "  1. Unplug USB. Switch to movie mode and leave the live view running for about 20 seconds.",
-    "  2. Open the MENU, change any one setting and change it back. Then take one still photo.",
-    "  3. Switch the camera off with the POWER SWITCH and wait 10 seconds.",
-    "  4. To check: take the battery out for 10 seconds, put it back, switch on, and run clear_temporal_nr_setting. It must say NOTHING TO DO.",
-    "     If it says DONE again, the old value had come back: repeat 1 to 4.",
-    "  (On an A7 IV this made another byte of the same block stay cleared; switching off and on alone did not.)"]
+def save_lines(what, step, launcher, block):
+    """What to do after a put back of something the camera saves: it has to save the new value too."""
+    return ["The saved %s (%s): if that step said NOTHING TO DO, it was at the camera's own value and you are finished." % (what, step),
+            "If it said DONE, the camera still has to save the new value:",
+            "  1. Unplug USB. Switch to movie mode and leave the live view running for about 20 seconds.",
+            "  2. Open the MENU, change any one setting and change it back. Then take one still photo.",
+            "  3. Switch the camera off with the POWER SWITCH and wait 10 seconds.",
+            "  4. To check: take the battery out for 10 seconds, put it back, switch on, and run %s. %s must say NOTHING TO DO." % (launcher, step),
+            "     If it says DONE again, the old value had come back: repeat 1 to 4.",
+            "  (On an A7 IV this made a byte of %s stay cleared; switching off and on alone did not.)" % block]
+
+
+NRV_SAVE_LINES = save_lines("temporal noise reduction switch", "V17", "clear_temporal_nr_setting", "the same block")
+CLEAR_BURST_LINES = [
+    "The RAW burst step of kits before 1.1 (T16) wrote its 80 ms into a table that the camera SAVES. Taking the battery out may therefore not undo it",
+    "  (read from the firmware; nobody has checked it on a camera): a camera that ever had that step may still shoot at 80 ms.",
+    "  T17 writes the camera's own 100 ms back, and only if the table holds that step's 80. If it holds 100 already it says NOTHING TO DO."]
+BURST_SAVE_LINES = save_lines("burst interval", "T17", "burst80_putback", "another saved block")
 HEVC_STATES = ("hevc25", "hevc25-putback")
 BURST_STATES = ("burst80", "burst80-putback")
 STATES_4224 = ("apply4224", "apply4224pal25")
@@ -556,7 +567,7 @@ def main():
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware%s)." % ("; V17 changes a switch that the camera saves" if "V17" in steps else ", not its settings"))
+    say("This WRITES into the running camera's memory (not its firmware%s)." % ("; V17 changes a switch that the camera saves" if "V17" in steps else "; T17 changes a table that the camera saves" if "T17" in steps else ", not its settings"))
     if sensor:
         modes = {"P5": "0x820", "P6": "0x820", "Q5": "0x820", "Q6": "0x820", "A5": "0x820 and its SteadyShot Active mode 0x2820", "A6": "0x820 and 0x2820", "X5": "0x820 and its SteadyShot Active mode 0x2820", "X6": "0x820 and 0x2820", "H5": "0x8c0", "H6": "0x8c0", "B5": "0x8c0 and its SteadyShot Active mode 0x28c0", "B6": "0x8c0 and 0x28c0"}[sensor]
         say("%s: the sensor step (%s) is for drive mode %s, the 4K %s of a %s camera. Needed: the camera set to %s, APS-C, Proxy and S&Q off." % (
@@ -581,8 +592,14 @@ def main():
         say("  (one clip decoded without errors). It changes 7 words of new code and 3 branches in libmpr.so, in memory only. It exists in the menu of a PAL camera (25p); on 59.94 it does nothing visible.")
         say("  Record in that menu entry only. The Sony XML beside the clip still says AVC / 16:9.")
     if a.what in BURST_STATES:
-        say("RAW BURST 80 ms (contributed, contrib/zv-e1/burst): the Hi+ interval of the coprocessor's table 100 -> 80 ms. One PAL ZV-E1 measured 12.49 fps over 42 RAW shots (stock 10); long bursts, heat, AF and image")
-        say("  quality were not tested. The table is read first: nothing is written unless it holds the stock words. It changes the stills burst only, not the open-gate states.")
+        say("RAW BURST 80 ms (contributed, contrib/zv-e1/burst): the Hi+ interval 100 -> 80 ms. One PAL ZV-E1 measured 12.49 fps over 42 RAW shots (stock 10) with the step of kits before 1.1 (T16).")
+        say("  This kit's step (W16) has the same effect by another way and has NOT RUN ON A CAMERA: it changes six pointers in the coprocessor's memory and leaves the table, which the camera saves, alone.")
+        say("  Long bursts, heat, AF and image quality were not tested. Nothing is written unless the memory holds the stock words. It changes the stills burst only, not the open-gate states.")
+        if a.what == "burst80":
+            say("  If this camera ever ran this step from a kit before 1.1: run burst80_putback once and follow the saving steps it prints.")
+    if "T17" in steps:
+        for line in CLEAR_BURST_LINES:
+            say(line)
     if a.what == "dsqmenu":
         say("THE DE-SQUEEZE DISPLAY MENU STEP HAS RUN ON ONE PAL ZV-E1 (2.02, 2026-11-29, after the PAL 25p open-gate state applypal25): Display Option showed the nine choices (3:2, 2:1,")
         say("  2.25:1, 2.39:1, 2.55:1 and 1.33x / 1.5x / 1.6x / 1.7x vertical), and the choices worked in stills and in video. Not yet tried on a camera: a custom key assigned to it, the put back, NTSC.")
@@ -605,6 +622,8 @@ def main():
     say("stays): so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
     if "V17" in steps:
         say("(One exception: the camera keeps the temporal noise reduction switch, whatever you do with the battery. See above.)")
+    if "T17" in steps:
+        say("(One exception: the camera may keep an 80 ms interval that a kit before 1.1 wrote. See above.)")
     if a.what in APPLIES or a.what in ("hevc25", "burst80"):
         say("Before you go on: shooting mode stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
@@ -657,6 +676,9 @@ def main():
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "YUZ")))
     if "V17" in steps:
         for line in NRV_SAVE_LINES:
+            say(line)
+    if "T17" in steps:
+        for line in BURST_SAVE_LINES:
             say(line)
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen should now show the whole picture at 3:2, filling the 3:2 screen,")
