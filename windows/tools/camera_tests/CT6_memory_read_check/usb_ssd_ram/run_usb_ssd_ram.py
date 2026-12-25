@@ -30,7 +30,7 @@ import zv_run as ZV  # noqa: E402
 FIRMWARE = "2.02"
 MODEL = "ZV-E1"
 LIB_PATH = HERE / "libJit_zv_usb_ssd_ram.so"
-LIB_SHA256 = "77bb0a3910795744519579323e9b5c59cc0b29d6b3a0223280be9b3490032d02"
+LIB_SHA256 = "136e096805a06b8ab785f7b70821e1433e48ef565d3c2437d017af2bb2e195ca"
 DEVINFO = CT6 / "helper_zv" / "DeviceInfo.xml"
 OUT_ROOT = HERE / "out"
 
