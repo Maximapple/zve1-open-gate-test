@@ -86,9 +86,14 @@ additional terms above cover Arcane Lantern's material. Thank you to:
                           contrib/zv-e1 and macOS layer changes
   jeromykovatana          the NRT XML and Gyroflow 3:2 metadata sites
                           (contrib/zve1_nrt_xml_gyroflow, pull request 10),
-                          the macOS Tahoe USB takeover fix (pull request 9)
-                          and the stock read-only preflight with both MP4
-                          headers (pull request 3)
+                          the macOS Tahoe USB takeover fix (pull request 9),
+                          the stock read-only preflight with both MP4
+                          headers (pull request 3), and the reading of the
+                          camera's own stop in CAM_VD_SEQUENCE that dump_info
+                          names (zve10ii-open-gate-test issues 3, 4 and 6)
+  donisioloswijk122-oss, preston-inter
+                          the same stop, read from their own cameras'
+                          dumps (zve10ii-open-gate-test issues 3 and 9)
   TaoirTTV                PAL 25p, HEVC 10-bit at 25p and the RAW burst
                           timing (contrib/zv-e1, pull request 8)
   itsAllexB               the MP4 header (M19) field results (pull request

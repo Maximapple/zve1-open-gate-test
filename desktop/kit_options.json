@@ -4,7 +4,7 @@
  "title": "ZV-E1 open gate",
  "subtitle": "Firmware 2.02 · memory only: a battery pull (10 seconds) returns the camera to stock; keep it switched on",
  "kit_name": "ZV-E1 open gate test kit",
- "kit_version": "1.1",
+ "kit_version": "1.2",
  "kit_build": "2d11fb31ad8aa0c5ce15a96b600b2fc1",
  "contributors": "Maximapple, jeromykovatana, TaoirTTV, itsAllexB, leogenot (macOS layer); details in NOTICE",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/zv_apply.py",
@@ -246,7 +246,7 @@
     "--movie-check"
    ],
    "default": false,
-   "text": "After an apply: one more session that only READS (a dump), in movie mode and after a replug. On the A7S III it corrected a glitchy live view after the apply; whether the ZV-E1 needs it is not known. The put backs have none."
+   "text": "After an apply: one more session that only READS (a dump), in movie mode and after a replug. It says whether the steps are still in place or the camera restarted by itself (a restart can be quick and easy to miss). On the A7S III it also corrected a glitchy live view after the apply; whether the ZV-E1 needs it is not known. The put backs have none."
   },
   {
    "name": "Replug between steps",
@@ -313,6 +313,7 @@
  "before": [
   "Pull the battery for 10 seconds, then switch on in stills mode (not movie since).",
   "USB Connection Mode: Mass Storage. Set Proxy Recording to Off.",
-  "Keep the camera switched ON until the script says it is finished: the power switch undoes only part of it."
+  "Keep the camera switched ON until the script says it is finished: the power switch undoes only part of it.",
+  "DONE holds until the camera restarts. If the camera restarts by itself: do not switch it off, leave the battery in, run dump_info and send camera_private."
  ]
 }

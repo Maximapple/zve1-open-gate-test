@@ -22,7 +22,7 @@ The kit records a true 3840 × 2560 (3:2) file of the whole sensor area in XAVC 
 
 **MP4 headers (since 2026-11-24): no remux needed.** The encoder step now also sets the height in the MP4 headers (tkhd, the stsd entry and Sony's PROF box) to 2560, as `ogfile2560_hs_s_v2` does on the A7 IV, so the file says 3840 × 2560 as it comes off the card and editors show it at 3:2. Sony's own XML (the `M01.XML` file next to the clip, and the XML inside the clip) still says 3840 × 2160, 16:9 (`HEVC_3840_2160`); Catalyst Browse and Gyroflow read that. `--no-meta` gives the earlier encoder step, with 3840 × 2160 in the headers.
 
-**The power switch is not a full reset on this body.** After switching off for a few seconds and on again (battery in), `check_readonly` read every coprocessor site as stock (sensor, output size, screen, raw write buffer) but the encoder side as still applied (all 101 av-cam.bin sites and the four libmpr.so rows; the v2 check used in that session did not read the two header instructions). A 4K 24p clip recorded in that state was a 3840 × 2560 file with the 16:9 picture in the middle and exactly 200 black rows above and below; its headers said 3840 × 2560, which matches the stream. That is one clip, so take it as what was seen, not as a rule. `open_gate_putback` (in the same power-on) or a battery pull clears the encoder side; see below.
+**The power switch is not a full reset on this body.** After switching off for a few seconds and on again (battery in), `check_readonly` read every coprocessor site as stock (sensor, output size, screen, raw write buffer) but the encoder side as still applied (all 101 av-cam.bin sites and the four libmpr.so rows; the v2 check used in that session did not read the two header instructions). A 4K 24p clip recorded in that state was a 3840 × 2560 file with the 16:9 picture in the middle and exactly 200 black rows above and below; its headers said 3840 × 2560, which matches the stream. That is one clip, so take it as what was seen, not as a rule. `open_gate_putback` (in the same power-on) or a battery pull clears the encoder side; see below. `check_readonly` and `dump_info` name this mixed state (kit 1.2).
 
 The desktop read-only check and dump now include both MP4 header sites (AVC and HEVC). A fresh preflight reports `VERDICT READY (stock preflight)` only when the firmware identity matches and all required sites are stock (with the existing runtime-filled exception for `stored_record`, `outsize`, and `outsize_guard0`/`outsize_guard1`). A coherent open-gate `movie_session()` dump (default `apply`, `--no-meta`, `--no-screen`, or C2-cycled anamorphic preview, with `stored_record` target or runtime-filled) reports `VERDICT READY (open gate applied)`. Mixed or partial states—including a warm power-switch state, either MP4 header by itself, partial `cp_og` sites, or screen-on-stock—report `VERDICT NOT READY`. The desktop launcher requires a new v3 result because v2 did not observe either header. The offline regression suite runs from the repository root with `python -m unittest discover -s tests -v` and a host C compiler. The two bundled v3 read-only libraries were built with `ziglang==0.13.0` (`clang version 18.1.6`) using `helper_zv/build_zv.sh` and have been checked offline.
 
@@ -80,8 +80,8 @@ One ZV-E1, firmware 2.02, macOS, kit version 2 (`8feaae7`): `check_readonly` sai
 
 | Launcher (`windows/` `.cmd`, `macos/` `.command`) | What it does | Writes to the camera? |
 |---|---|---|
-| `check_readonly` | Confirms the camera runs the 2.02 software the port was made from, and reads what every patch site holds. Verdict READY / NOT READY | No |
-| `dump_info` | The same, plus facts for the port: the camera's logs, sensor register state, internal tables, the display tables | No |
+| `check_readonly` | Confirms the camera runs the 2.02 software the port was made from, and reads what every patch site holds. Verdict READY / NOT READY. Its last lines, **WHAT THIS SAYS**, say whether the open gate is in place (kit 1.2) | No |
+| `dump_info` | Its last lines, **WHAT THIS SAYS**, say whether the steps are still in place or the camera restarted by itself (kit 1.2). The same as the check, plus facts for the port: the camera's logs, sensor register state, internal tables, the display tables | No |
 | `open_gate_apply` | Applies the state in six steps (the raw write buffer, open gate with the MP4 header height, the screen at 3:2, the C2 preview), then one read-only session. `--no-meta`: without the header height | **Yes: memory only** |
 | `open_gate_apply_no_screen` | Only the four open-gate steps (the raw write buffer and the three open-gate steps, with the MP4 header height; `--no-meta` as above) | **Yes: memory only** |
 | `open_gate_test_real_rows` | **NTSC: not run on an NTSC camera.** The raw write buffer, the new sensor step (`H5`), the default output size and encoder steps: a 3840 × 2560 file from 4224 × 2816 real pixels, plus the screen steps | **Yes: memory only** |
@@ -141,7 +141,7 @@ If macOS refuses to open a .command file, open System Settings > Privacy & Secur
 `android/ZVE1-OpenGate.apk` runs the same files from a phone connected by USB-C (or an OTG adapter). Only the USB access, the dialogs and the folder for the results are the phone's.
 
 1. Install the APK (allow installing from unknown sources). Set the camera's **USB Power Supply to Off**, or it charges from the phone.
-2. Press **Apply to camera** (app 0.4: the read-only check runs first in the same USB connection; "Replug between steps" is the old way, "Movie check after apply" adds the closing read-only session). The app carries the tools as published here, the MP4 header height included (app 0.3, 2026-11-28; 0.2 was built before the header height). The "Screen steps" box chooses between six steps (ticked) and four.
+2. Press **Apply to camera** (app 0.4: the read-only check runs first in the same USB connection; "Replug between steps" is the old way, "Movie check after apply" adds the closing read-only session). The app carries the tools as they were when it was built, the MP4 header height included (app 0.3, 2026-11-28; 0.2 was built before the header height). The "Screen steps" box chooses between six steps (ticked) and four.
 3. When Android asks to open *ZV-E1 Open Gate* for the camera, tick **Always**. It asks twice: once for Mass Storage, once for service mode.
 4. When the log says **unplug and plug in again**, do that with the phone cable. Never switch the camera off.
 5. Afterwards, press **Export logs**. It writes a zip to `Download/ZVE1-OpenGate/`: send that zip back.
@@ -152,11 +152,11 @@ If macOS refuses to open a .command file, open System Settings > Privacy & Secur
 
 ### One step: everything in one USB connection
 
-Since 2026-11-29 every step goes to the camera in **one** USB connection: no unplugging and replugging between steps, and much faster. The apply starts that connection with the read-only check: nothing is written unless it says READY, so `check_readonly` beforehand is no longer needed (it still works on its own). The steps and their checks are the same as before; the session stops at the first step that does not complete. Before anything is sent, the whole plan runs once on the simulated camera.
+Since 2026-11-29 every step goes to the camera in **one** USB connection: no unplugging and replugging between steps, and much faster. The apply starts that connection with the read-only check: nothing is written unless it says READY, so `check_readonly` beforehand is no longer needed (it still works on its own). The steps and their checks are the same as before; the session stops at the first step that does not complete. DONE holds until the camera restarts ("The steps said DONE", below). Before anything is sent, the whole plan runs once on the simulated camera.
 
 Several steps in one connection have worked on an A7 IV and on an FX2, but this kit's build of it has not run on a ZV-E1 yet. If your camera stops at step 2 with "no result was read", pull the battery for 10 seconds and apply again the old way: `--replug` on the command line, or the "Replug between steps" box in the app and the desktop window. Where the steps below say to unplug and replug between steps, that is now only with `--replug`.
 
-**Movie check after apply** (`--movie-check`, OFF by default on this camera): after the apply, one more session that only reads, taken in movie mode after an unplug and replug. On the A7S III it corrected a glitchy live view after the apply; whether the ZV-E1 needs it is not known, so it is off unless you ask for it (step 6 below). `--no-movie-check` leaves it out.
+**Movie check after apply** (`--movie-check`, OFF by default on this camera): after the apply, one more session that only reads, taken in movie mode after an unplug and replug. It says whether the steps are still in place. The script counts only a cable that has been out for 8 seconds, because the camera can also leave USB by itself for a moment when a session ends (kits before 1.2 could take that for your unplug and read the camera too early). On the A7S III it also corrected a glitchy live view after the apply; whether the ZV-E1 needs it is not known, so it is off unless you ask for it (step 6 below). `--no-movie-check` leaves it out. Without it, run `dump_info` in movie mode yourself, before you switch the camera off or take the battery out.
 
 ### Desktop window (Windows and macOS)
 
@@ -169,8 +169,8 @@ A window with this kit's write launchers and their options as buttons and boxes:
 3. Connect USB. (`check_readonly` on its own is optional now: the apply makes the same check first.)
 4. Run `open_gate_apply`. It asks for the firmware version and a typed YES. It runs the read-only check and six steps in one USB connection; it stops at the check if that does not say READY.
 5. **Do not switch the camera off and do not pull the battery** until it says it is finished. (With `--replug`, the old way, it asks you to unplug and replug the USB cable between steps.)
-6. With `--movie-check` (or the box in the app and the window) it then asks for one more session, which only reads: **unplug**, press the Still/Movie/S&Q button until the camera is in **movie** mode, look at the rear screen for five seconds, then **plug in again** (still in movie mode). The script runs the read-only dump itself.
-7. When it says so, unplug. Record 20 to 30 seconds, stop, and play the clip back.
+6. With `--movie-check` (or the box in the app and the window) it then asks for one more session, which only reads: **unplug**, press the Still/Movie/S&Q button until the camera is in **movie** mode, look at the rear screen for ten seconds, then **plug in again** (still in movie mode). The script runs the read-only dump itself.
+7. When it says so, unplug. Record 20 to 30 seconds, stop, and play the clip back. Then connect USB, still in movie mode, and run `dump_info` before you switch the camera off or take the battery out: its last lines say whether the steps are still in place.
 8. To return to stock, pull the battery for 10 seconds, or run `open_gate_putback` with the preview at 3:2.
 
 **While it is applied:** use only XAVC HS 4K or XAVC S 4K at 24p. Other formats, frame rates, S&Q and APS-C/Super 35 are likely to fail or hang. 60p crashed the camera when a recording started. A PAL camera confirmed the same: the PAL states record clean in XAVC S 4K 25p, but the 4224 × 2816 state recorded an empty 64 MiB file in XAVC S-I, and the 3840 × 2560 state rebooted the camera at REC in XAVC S 4K 50p (issue #14). The movie mode can come up with other settings than the ones set before the apply, so **check File Format and frame rate in the movie menu right before pressing REC**.
@@ -184,9 +184,9 @@ A window with this kit's write launchers and their options as buttons and boxes:
 - The clip's size and frame rate (3840 × 2560, 23.976?), and whether the picture shows the whole sensor height (compare with a photo).
 - What each C2 press shows, and whether the focus frames sit on the picture.
 - Whether the live view is glitchy when you go from stills to movie, and whether a short recording fixes it.
-- **One check after a power-off:** switch off and on with the power switch (no battery pull), stills mode, run `check_readonly`, and include that folder. On a ZV-E1 the check after a power switch read the coprocessor sites as stock and the encoder sites as applied.
+- **One check after a power-off:** switch off and on with the power switch (no battery pull), stills mode, run `check_readonly`, and include that folder. On a ZV-E1 the check after a power switch read the coprocessor sites as stock and the encoder sites as applied; its last lines name that mixed state (kit 1.2).
 
-**If the camera misbehaves** (grey lines, flicker, restart, freeze, recording that stops by itself), and it still responds: don't pull the battery yet. Switch to stills, connect USB, run `dump_info`, send the folder, and then pull the battery. If it does not respond, just pull the battery.
+**If the camera misbehaves** (grey lines, flicker, restart, freeze, recording that stops by itself), and it still responds: don't switch it off and don't pull the battery yet. Switch to stills, connect USB, run `dump_info`, send the folder, and then pull the battery. If it does not respond, just pull the battery. The last lines of `dump_info` say whether the camera restarted by itself, and which task stopped (kit 1.2). A restart is easy to miss: the screen goes dark for a moment, and the camera is on again.
 
 ## The saved noise reduction setting: clear it once (kit 1.0)
 
@@ -234,11 +234,19 @@ Every stop prints a reason, and says either "Nothing was sent" or what was sent.
 - *The service partition is not mounted (status 0x10000004 ...)*: on some ZV-E1 units (reported on a camera bought new in March 2025, firmware 2.02) the folder `/tmp/jiritsu` does not exist, because `/tmp` is persistent flash and nothing at start-up creates it, and the camera's own file read mounts the partition there without creating the folder first. The kit now handles this itself: if the first read answers `0x10000004` it sends `@JIRITSU_MOUNT` (mount) once, reads again, and unmounts (which removes the folder again) when the session ends. A camera that has the folder gets no extra packet. If the mount itself fails the session stops with its status and sends nothing else; please send that text. The fix and the reason were found by the author of OpenGate Studio (github.com/jeromykovatana/opengate-studio, issue 2).
 - *the newest saved read-only check ... does not say READY*: a check from the first version of the kit does not count. Run `check_readonly` again.
 
+### The steps said DONE, but the clip is 3840 × 2160 and `dump_info` reads stock
+
+Both are right. DONE means that every place was written, and read back from the camera, in that USB session. It holds until the camera restarts. A camera that restarts by itself is back at stock: its next clip is an ordinary 3840 × 2160 one, and `dump_info` finds the camera's own values. The restart is easy to miss: the screen goes dark for a moment, and the camera is on again. A tester of our ZV-E10 II kit ran into this ([issue 17](https://github.com/ArcaneLantern/zve10ii-open-gate-test/issues/17) there).
+
+Since kit 1.2 `dump_info` says so itself. Its last lines, **WHAT THIS SAYS**, compare the camera with your newest apply and read the crash record in the camera's own log. The camera keeps that log over a restart. Taking the battery out clears it, and switching the camera off can clear it too. So run `dump_info` **before** you switch the camera off or take the battery out. The Android app does not print these lines yet.
+
+If the crash record names the task `CAM_VD_SEQUENCE` and pc `0x004b2d86`, the restart is the camera's own doing: after 11 frames that did not finish, its software stops on purpose and starts again. The first test of this kit ended that way ([What changed after the first test](#what-changed-after-the-first-test)). [jeromykovatana](https://github.com/jeromykovatana) worked out the same stop on the ZV-E10 II. If yours shows a crash record, please send the folder. `PORT_NOTES.md` has the technical side.
+
 ## What is in here
 
 - `windows/`: the launchers, `setup.cmd`, and `tools/` (the scripts, the pinned program files and their source, the patch designs, and in `tools/modding/zve1` the builders and the C2 routine's source). `ogfile2560_hs_s_zv_v2` is the encoder design with the MP4 header height (steps M19 / M20); `ogfile2560_hs_s_zv_v1` without it (L19 / L20, `--no-meta`).
 - `macos/`: `setup.command` and the `.command` launchers; they run `windows/tools`.
-- `android/ZVE1-OpenGate.apk`: the phone app, carrying `windows/tools` as published here.
+- `android/ZVE1-OpenGate.apk`: the phone app, carrying `windows/tools` as it was when the app was built.
 - `desktop/`: the desktop window (`open_gate_window.py`; `kit_options.json` lists this kit's launchers and options; `desktop/README.md`); `windows/open_gate_window.cmd` and `macos/open_gate_window.command` start it.
 - `PORT_NOTES.md`: how the A7S III kit maps onto the ZV-E1, what is the same, what differs, and what is guessed.
 
