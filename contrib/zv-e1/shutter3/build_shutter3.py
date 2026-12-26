@@ -89,7 +89,7 @@ RET_BYPASS_ABS_A         = 0x01C44BB8
 RET_BYPASS_ABS_B         = 0x01C44C40
 ADDR_MOVIE_FPS_SYNC      = 0x0266CF54
 ADDR_FILE_FORMAT_SYNC    = 0x026F482C
-ADDR_SQ_FPS_SYNC         = 0x026B15F0
+ADDR_SQ_FPS_SYNC         = 0x0266F1E4
 ADDR_KEY_REMAP_BL        = 0x01F7C718
 ADDR_KEY_REMAP_FN        = 0x01910CD8
 ADDR_OSD_FORMAT          = 0x0248CC54
@@ -128,8 +128,8 @@ ADDR_GET_LIMIT_MODE      = 0x028D4DDC
 ADDR_GET_FILE_FORMAT     = 0x028AD6B4
 ADDR_GET_FILE_FORMAT_ATTR= 0x028AD6C8
 ADDR_GET_MOVIE_FPS_BASE  = 0x028AD704
-ADDR_GET_SQ_FPS          = 0x028A9B60
-ADDR_MODEL_NOTIFY        = 0x0259EC3C
+ADDR_GET_SQ_FPS          = 0x028ADDE4
+ADDR_MODEL_NOTIFY        = 0x0259FA14
 ADDR_LOCK_ACQUIRE        = 0x02DBA780
 ADDR_LOCK_RELEASE        = 0x02DBA38C
 ADDR_CTRL_LOCK           = 0x025B4624
@@ -958,7 +958,7 @@ def build_cave() -> Tuple[bytes, Dict[str, int]]:
     a.ret()
 
     a.label("tramp_sq_fps_sync")
-    a.stp_pre("x29", "x30", "sp", -0x70)
+    a.stp_pre("x29", "x30", "sp", -0x60)
     a.b(ADDR_SQ_FPS_SYNC + 4)
 
     a.label("hook_sq_fps_sync")
@@ -1246,7 +1246,7 @@ def build_artifacts(z: bytes):
         "hook_set_shut_seq": ("stp", "x29, x30, [sp, #-0x70]!"),
         "hook_movie_fps_sync": ("stp", "x29, x30, [sp, #-0x60]!"),
         "hook_file_format_sync": ("stp", "x29, x30, [sp, #-0x60]!"),
-        "hook_sq_fps_sync": ("stp", "x29, x30, [sp, #-0x70]!"),
+        "hook_sq_fps_sync": ("stp", "x29, x30, [sp, #-0x60]!"),
         "hook_key_remap_bl": ("bl", "#0x1910cd8"),
         "hook_osd_format": ("ldrb", "w0, [x19, #0x49]"),
         "hook_osd_view_mp": ("ldrb", "w0, [x20, #0x2c1]"),
@@ -1379,11 +1379,10 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
         (0x02250000, 0x00002000),  # LV3
         (0x0248C000, 0x00002000),  # 0x0248cb6c formatter
         (0x02493000, 0x00002000),  # ADDR_FOOTER_TOUCH_SHUTTER (0x02493ec0)
-        (0x0259E000, 0x00002000),  # ADDR_MODEL_NOTIFY
+        (0x0259F000, 0x00002000),  # ADDR_MODEL_NOTIFY
         (0x025B4000, 0x00002000),  # ADDR_CTRL_LOCK/UNLOCK
-        (0x0266C000, 0x00002000),  # ADDR_MOVIE_FPS_SYNC
+        (0x0266C000, 0x00004000),  # ADDR_MOVIE_FPS_SYNC + ADDR_SQ_FPS_SYNC
         (0x0268E000, 0x00002000),  # ADDR_SET_SHUT_SEQ
-        (0x026B1000, 0x00002000),  # ADDR_SQ_FPS_SYNC
         (0x026F4000, 0x00002000),  # ADDR_FILE_FORMAT_SYNC
         (0x028A9000, 0x00018000),  # pure leaf getters (0x028a9b60..0x028bf4b8)
         (0x028D4000, 0x00002000),  # ADDR_GET_LIMIT_MODE (0x028d4ddc)
@@ -1415,7 +1414,7 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     G_FF = 0x07E47EA0            # 0x7e2b000 + 0x9e8 + 0x1c000 + 0x4b8
     G_FF_ATTR = 0x07E47EA8       # +0x4c0
     G_MOVIE_FPS_BASE = 0x07E47EF0 # +0x508
-    G_SQ_FPS = 0x07E42BF0        # 0x7e2b000 + 0x9e8 + 0x17000 + 0x208
+    G_SQ_FPS = 0x07E48880        # 0x7e2b000 + 0x9e8 + 0x1c000 + 0xe98
 
     # Extract ZV-E1's real hardware stepper lists directly from appFw.so table 0x045b0f98
     # (1/4 .. 1/8000, excluding cinema-only f1a==1 entries 1/24, 1/48, 1/96).
@@ -1548,7 +1547,7 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
             x29, lr = struct.unpack("<QQ", uc.mem_read(sp, 16))
             uc.reg_write(A.UC_ARM64_REG_X29, x29)
             uc.reg_write(A.UC_ARM64_REG_LR, lr)
-            uc.reg_write(A.UC_ARM64_REG_SP, sp + 0x70)
+            uc.reg_write(A.UC_ARM64_REG_SP, sp + 0x60)
             ret_stub(uc, 42)
 
     stub_addrs = [

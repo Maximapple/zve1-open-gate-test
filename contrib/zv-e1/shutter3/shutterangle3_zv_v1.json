@@ -484,7 +484,7 @@
       "file_off": "0x17d2260",
       "va": "0x17d2260",
       "old": "010100004e0200000000000000000000",
-      "new": "48a157943f5e4394bf32007141000054",
+      "new": "48a15794e06e4394bf32007141000054",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -984,7 +984,7 @@
       "file_off": "0x17d2580",
       "va": "0x17d2580",
       "old": "000000000000000078dc220500000000",
-      "new": "00040011602e00b9e06f8052ac313794",
+      "new": "00040011602e00b9e06f805222353794",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1254,7 +1254,7 @@
       "file_off": "0x17d2730",
       "va": "0x17d2730",
       "old": "000000000000000020fd220500000000",
-      "new": "fd7bc2a8c0035fd6fd7bb9a9ae7b3b14",
+      "new": "fd7bc2a8c0035fd6fd7bbaa9ab723a14",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1374,7 +1374,7 @@
       "file_off": "0x17d27f0",
       "va": "0x17d27f0",
       "old": "0000000000000000a00b230500000000",
-      "new": "e06f805212313794210080520100a472",
+      "new": "e06f805288343794210080520100a472",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1761,10 +1761,10 @@
     {
       "binary": "appFw.so",
       "kind": "S-hook",
-      "file_off": "0x26b15f0",
-      "va": "0x26b15f0",
-      "old": "fd7bb9a9",
-      "new": "5484c417",
+      "file_off": "0x266f1e4",
+      "va": "0x266f1e4",
+      "old": "fd7bbaa9",
+      "new": "578dc517",
       "code": true,
       "note": "hook_sq_fps_sync"
     },

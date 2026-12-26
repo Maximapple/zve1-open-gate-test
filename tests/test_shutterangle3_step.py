@@ -120,7 +120,7 @@ class ShutterAngle3Step(unittest.TestCase):
 
         for base, sz in [
             (0x017D0000, 0x00018000),  # cave + ADDR_MEMSET_PLT
-            (0x0259E000, 0x00002000),  # ADDR_MODEL_NOTIFY
+            (0x0259F000, 0x00002000),  # ADDR_MODEL_NOTIFY
             (0x025B4000, 0x00002000),  # ADDR_CTRL_LOCK/UNLOCK
             (0x0268E000, 0x00002000),  # ADDR_SET_SHUT_SEQ
             (0x028A9000, 0x00018000),  # pure leaf getters

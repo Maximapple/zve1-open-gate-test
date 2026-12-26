@@ -151,9 +151,9 @@ WRITE_STEPS = {
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
     # u36 / u37 / u38: Shutter Angle (shutterangle3_zv_v1, contrib/zv-e1/shutter3).
     # Hardware-proven on one PAL ZV-E1 2.02 (2026-12-02); NTSC 23.98p step-list fix (w3=0, w4=0 -> 1/50 at 180°) offline-emulated against ZV-E1 2.02 appFw.so.
-    "u36": ("libJit_zv_u36.so", "3d44ae2d0540069b3fcdcf45725d7b8f77732ab816aceda254740cb08576f9e0", "check (read-only) shutterangle3_zv_v1: ELF guard, cave, and 14 hooks; no write"),
-    "u37": ("libJit_zv_u37.so", "784487ed8fae71306d34f3da5bcc987439b467ddc9226a11f551474bc1072db3", "apply shutterangle3_zv_v1 (lock-free centered dual-plane '180°' OSD + unified shutter hook + C1 toggle; cave first, 14 hooks last)"),
-    "u38": ("libJit_zv_u38.so", "3edf143f8738bae947e71f80d9c53e81cb98ac870af62c8414864a22c081a3ff", "put back shutterangle3_zv_v1 (14 hooks first, cave last)"),
+    "u36": ("libJit_zv_u36.so", "2474d0df2d90dac7a08aaaf3a07ca425141aebe1f1d53f2665dabb34a7dbe447", "check (read-only) shutterangle3_zv_v1: ELF guard, cave, and 14 hooks; no write"),
+    "u37": ("libJit_zv_u37.so", "fcc909181626cf483c339f2d7d62d17b7060146686184fa6ecd7b065dc212bcc", "apply shutterangle3_zv_v1 (lock-free centered dual-plane '180°' OSD + unified shutter hook + C1 toggle; cave first, 14 hooks last)"),
+    "u38": ("libJit_zv_u38.so", "a30c007c2a8335413df77f65dd3cbe0ab9626b0eccc55234c46bf16a5757880e", "put back shutterangle3_zv_v1 (14 hooks first, cave last)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "u": 4400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
