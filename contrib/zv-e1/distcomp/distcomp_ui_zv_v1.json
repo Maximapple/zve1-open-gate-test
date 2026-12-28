@@ -1,0 +1,115 @@
+{
+ "design": "distcomp_ui_zv_v1",
+ "model": "ZV-E1",
+ "firmware": "2.02",
+ "binary": "appFw.so",
+ "artifact_sha256": {
+  "appFw.so": "88146fa5f5844b45de9f20ab5f1750aa6e821e10658af37f88ce7d4d76a833f8"
+ },
+ "note": "Unlocks Lens Distortion Comp. menu in appFw.so RAM only (keeps 0x555e398 -> 0x1d31434 untouched). OFFLINE-EMULATED ONLY.",
+ "guards": [
+  {
+   "va": "0x555e318",
+   "bytes": "96800002ffffffffffffffff54e40402"
+  },
+  {
+   "va": "0x5531a08",
+   "bytes": "6902000010a00002ffffffff68e40402"
+  },
+  {
+   "va": "0x5531ac0",
+   "bytes": "6a0200000fa00002ffffffff69e40402"
+  },
+  {
+   "va": "0x1d152e0",
+   "bytes": "2895429417662e9414504039e00313aa"
+  },
+  {
+   "va": "0x1d15350",
+   "bytes": "0c954294fb652e9414544039e00313aa"
+  },
+  {
+   "va": "0x1d15318",
+   "bytes": "1a95429409662e9414584039e00313aa"
+  },
+  {
+   "va": "0x1d830b0",
+   "bytes": "00008052c0035fd600008052f35341a9"
+  },
+  {
+   "va": "0x2850f18",
+   "bytes": "20008052c0035fd620008052c0035fd6"
+  },
+  {
+   "va": "0x27fad54",
+   "bytes": "60b402b000e84bb9c0035fd660b402b0"
+  },
+  {
+   "va": "0x27fad3c",
+   "bytes": "60b402b000e04bb9c0035fd661b402b0"
+  },
+  {
+   "va": "0x1d31434",
+   "bytes": "fd7bb9a9fd030091f55b02a9b5030191"
+  }
+ ],
+ "code_guards": [
+  {
+   "va": "0x329ab8c",
+   "bytes": "f90300aa31aad897"
+  },
+  {
+   "va": "0x329ab98",
+   "bytes": "020440f9"
+  }
+ ],
+ "code_patch": {
+  "va": "0x329ab94",
+  "old": "0xb9408a76",
+  "new": "0x52800036"
+ },
+ "relro_ptrs": [
+  {
+   "va": "0x555e3c0",
+   "old": "0x1d152cc",
+   "new": "0x1d830b0",
+   "chk_next_zero": 1
+  },
+  {
+   "va": "0x5531aa0",
+   "old": "0x1d1533c",
+   "new": "0x1d830b0",
+   "chk_next_zero": 1
+  },
+  {
+   "va": "0x5531b58",
+   "old": "0x1d15304",
+   "new": "0x1d830b0",
+   "chk_next_zero": 1
+  },
+  {
+   "va": "0x4f2f150",
+   "old": "0x27fad54",
+   "new": "0x2850f18",
+   "chk_next_zero": 0
+  },
+  {
+   "va": "0x4f2f158",
+   "old": "0x27fad3c",
+   "new": "0x2850f18",
+   "chk_next_zero": 0
+  }
+ ],
+ "kept_ptr": {
+  "va": "0x555e398",
+  "target": "0x1d31434"
+ },
+ "bss_writes": {
+  "flag1": "0x7e87be0",
+  "flag2": "0x7e87be8",
+  "bytes": "0x7e499a4",
+  "obj_ptr": "0x563e698",
+  "obj_off1": "0x39db",
+  "obj_off2": "0x39f3"
+ }
+}

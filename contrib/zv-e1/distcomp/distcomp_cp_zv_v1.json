@@ -1,0 +1,70 @@
+{
+ "design": "distcomp_cp_zv_v1",
+ "model": "ZV-E1",
+ "firmware": "2.02",
+ "binary": "cpapp-b.bin",
+ "cp_base": "0x108000",
+ "artifact_sha256": {
+  "cpapp-b.bin": "8e1ee4c48ee1c94c9edd6fe71f6633b7ba689d71ca4998feb1a421bf7b49de2a"
+ },
+ "note": "Patches 3 volatile Thumb-2 load instructions (5 aligned words) to mov.w #0x11. NEVER writes NVRAM-saved 0x019967ef. OFFLINE-EMULATED ONLY.",
+ "words": [
+  {
+   "address": "0x4a16fc",
+   "stock": "991191f8",
+   "changed": "99114ff0"
+  },
+  {
+   "address": "0x4a1700",
+   "stock": "b71069b1",
+   "changed": "110169b1"
+  },
+  {
+   "address": "0x4a1c0c",
+   "stock": "90f8b700",
+   "changed": "4ff01100"
+  },
+  {
+   "address": "0x4a2aa4",
+   "stock": "991191f8",
+   "changed": "99114ff0"
+  },
+  {
+   "address": "0x4a2aa8",
+   "stock": "b71031b1",
+   "changed": "110131b1"
+  }
+ ],
+ "guards": [
+  {
+   "address": "0x4a16ec",
+   "len": 16,
+   "bytes": "18bf012001e05af2c4f046f23871c0f2"
+  },
+  {
+   "address": "0x4a1704",
+   "len": 16,
+   "bytes": "01f00f01022908d0012904d006e004a0"
+  },
+  {
+   "address": "0x4a1bfc",
+   "len": 16,
+   "bytes": "4af8010046f238700aeb0108c0f29910"
+  },
+  {
+   "address": "0x4a1c10",
+   "len": 16,
+   "bytes": "98b10121b1eb101f0cd0000902280cd1"
+  },
+  {
+   "address": "0x4a2a94",
+   "len": 16,
+   "bytes": "03562aa802a978f25af646f23871c0f2"
+  },
+  {
+   "address": "0x4a2aac",
+   "len": 16,
+   "bytes": "0122b2eb111f09d00909022901d00128"
+  }
+ ]
+}

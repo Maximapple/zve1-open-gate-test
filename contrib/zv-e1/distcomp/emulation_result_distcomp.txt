@@ -1,0 +1,14 @@
+PASS: cp: zero writes inside NVRAM-saved block 0x019967ef
+PASS: cp Thumb-2 site 0x4a16fe: stock reads NVRAM (0x00..0x11), patched forces 0x11 with zero NVRAM reads
+PASS: cp Thumb-2 site 0x4a1c0c: stock reads NVRAM (0x00..0x11), patched forces 0x11 with zero NVRAM reads
+PASS: cp Thumb-2 site 0x4a2aa6: stock reads NVRAM (0x00..0x11), patched forces 0x11 with zero NVRAM reads
+PASS: o36 check on stock (split VMA) -> READY, 0 writes
+PASS: o37 apply -> DONE, 0x555e398 kept untouched, obj inhibit bytes cleared
+PASS: o36 check on applied -> APPLIED, 0 writes
+PASS: o37 re-apply -> NOTHING TO DO, 0 writes
+PASS: o37 apply with null 0x563e698 -> DONE cleanly (no deref)
+PASS: o37 pwrite64 fault #4 -> clean rollback to stock
+PASS: o37 guard mismatch -> refused, 0 writes
+PASS: o38 put back -> DONE, code word & RELRO ptrs restored
+PASS: o38 re-putback -> NOTHING TO DO, 0 writes
+13 passed, 0 failed

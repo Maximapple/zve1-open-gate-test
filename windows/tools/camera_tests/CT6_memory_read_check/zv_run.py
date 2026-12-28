@@ -149,9 +149,16 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # o15-o17 / o36-o38: Lens Distortion Compensation unlock (contrib/zv-e1/distcomp; volatile RAM only, NEVER writes NVRAM 0x019967ef)
+    "o15": ("libJit_zv_o15.so", "a919704ccc779b0ad82f1e74c3ed97138bfad31e9a3bb459d7fb4b5080d23b88", "check (read-only) distcomp_cp_zv_v1: 6 guards and 5 CP code words; no write"),
+    "o16": ("libJit_zv_o16.so", "9ad4a30945c94af9d6cdff9694551a9664c61bd005fe0cc694afb0e635a7cb2a", "apply distcomp_cp_zv_v1 (patches 3 volatile Thumb-2 ldrb -> mov.w #0x11 in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "o17": ("libJit_zv_o17.so", "732f3c874105ec21f2cd0a4f46ee3b1c7e50af9bbf8b6cc64e0af367ba826883", "put back distcomp_cp_zv_v1"),
+    "o36": ("libJit_zv_o36.so", "6fa940f788132b6fea1c0d83dc5f9cb0ad6451718136ee1513bbecd4d7b02085", "check (read-only) distcomp_ui_zv_v1: 11+2 guards, kept ptr 0x555e398, 5 RELRO ptrs, 0x329ab94; no write"),
+    "o37": ("libJit_zv_o37.so", "3a85f4e3fa12892647185e13f13176406041da45975f8f8bd6fbafe4d644b7b8", "apply distcomp_ui_zv_v1 (unlocks Lens Distortion Comp. UI in appFw.so RAM; OFFLINE-EMULATED ONLY)"),
+    "o38": ("libJit_zv_o38.so", "3eef348d56cf2003b06f594e3143445b420881be54a30264610d427685022a09", "put back distcomp_ui_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "o": 5100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"
