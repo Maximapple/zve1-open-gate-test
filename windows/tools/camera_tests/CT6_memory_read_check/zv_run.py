@@ -149,9 +149,16 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # g18-g20 / g36-g38: 4.2K full-matrix encoder (92 UHD profiles, S-I +0x3c preserved) + stateless >4096x2560 playback blocker (contrib/zv-e1/og4224_all)
+    "g18": ("libJit_zv_g18.so", "3034e5467fb5a35b1749c30bc540f1198440d753575ea559e993107b8892c575", "check (read-only) ogfile4224_all_zv_v1: 5 av-cam guards, 92 profiles, av-cam and libmpr sites; no write"),
+    "g19": ("libJit_zv_g19.so", "8747918ff6b7e59700bd83f9cbc91f8d1f8c84f4d72945e9d88d6d8afffc3e18", "apply ogfile4224_all_zv_v1 (4224x2816 all 92 UHD profiles; preserves XAVC S-I +0x3c; OFFLINE-EMULATED ONLY)"),
+    "g20": ("libJit_zv_g20.so", "bc5526548f1ad11f19247133ab23bceb92dfa00b646defc865484e7ec750b71a", "put back ogfile4224_all_zv_v1"),
+    "g36": ("libJit_zv_g36.so", "7af1d1dcf2d438a154a5e91f0ca59630f4e80d759c791355156e74755d554dc0", "check (read-only) pb42kblk_zv_v1: libmpr cave 0x67280..0x672a0 and hook 0xf9270; no write"),
+    "g37": ("libJit_zv_g37.so", "8c75a51910192098046513d67ec02b8447f1eecd3021692c0d3be218da1b0ec1", "apply pb42kblk_zv_v1 (stateless >4096x2560 playback blocker; OFFLINE-EMULATED ONLY)"),
+    "g38": ("libJit_zv_g38.so", "f76a1e224587ba2687127372efebb6ae7da560ba69d057dc741f1f69cf685941", "put back pb42kblk_zv_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "g": 5300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"

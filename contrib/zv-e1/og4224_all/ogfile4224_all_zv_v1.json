@@ -1,0 +1,1240 @@
+{
+ "design": "ogfile4224_all_zv_v1",
+ "model": "ZV-E1",
+ "firmware": "2.02",
+ "artifact_sha256": {
+  "av-cam.bin": "36b49addab28db7010966b2ac2b89b75a0c99e8a8fa0e33c331f2733d15eb455",
+  "libmpr.so": "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd"
+ },
+ "counts": {
+  "total": 92,
+  "long_gop_promoted": 84,
+  "xavc_si_preserved": 8,
+  "av_fixed_words": 16,
+  "av_code_words": 4,
+  "lm_comb": 5,
+  "lm_code": 13
+ },
+ "av_first": "0x1a0000",
+ "av_bytes": 2260992,
+ "av_guards": [
+  {
+   "off": "0x38f8e8",
+   "len": 16,
+   "bytes": "04000000f00000000000000000000000"
+  },
+  {
+   "off": "0x3a50a0",
+   "len": 16,
+   "bytes": "0400000080073804f000000000000000"
+  },
+  {
+   "off": "0x3baea0",
+   "len": 16,
+   "bytes": "0e00000080073804f000000000000000"
+  },
+  {
+   "off": "0x1a0794",
+   "len": 16,
+   "bytes": "e0279f1ac0035fd608d440791fc12171"
+  },
+  {
+   "off": "0x2191c4",
+   "len": 16,
+   "bytes": "086d01914d0000142804a05228009872"
+  }
+ ],
+ "av_fixed_words": [
+  {
+   "off": "0x38f878",
+   "old": "0x0",
+   "new": "0x477"
+  },
+  {
+   "off": "0x38f87c",
+   "old": "0x473",
+   "new": "0x486"
+  },
+  {
+   "off": "0x38f880",
+   "old": "0x476",
+   "new": "0x474"
+  },
+  {
+   "off": "0x38f884",
+   "old": "0x479",
+   "new": "0x47a"
+  },
+  {
+   "off": "0x38d800",
+   "old": "0x2000",
+   "new": "0x1080"
+  },
+  {
+   "off": "0x38d804",
+   "old": "0x10e0",
+   "new": "0xb00"
+  },
+  {
+   "off": "0x38d808",
+   "old": "0x3",
+   "new": "0x17"
+  },
+  {
+   "off": "0x38d840",
+   "old": "0xf00",
+   "new": "0x1080"
+  },
+  {
+   "off": "0x38d844",
+   "old": "0x870",
+   "new": "0xb00"
+  },
+  {
+   "off": "0x356788",
+   "old": "0xf000000",
+   "new": "0x10800000"
+  },
+  {
+   "off": "0x35678c",
+   "old": "0xf000870",
+   "new": "0x10800b00"
+  },
+  {
+   "off": "0x356790",
+   "old": "0x870",
+   "new": "0xb00"
+  },
+  {
+   "off": "0x356794",
+   "old": "0xf000000",
+   "new": "0x10800000"
+  },
+  {
+   "off": "0x356798",
+   "old": "0x870",
+   "new": "0xb00"
+  },
+  {
+   "off": "0x35679c",
+   "old": "0xf000000",
+   "new": "0x10800000"
+  },
+  {
+   "off": "0x3567a0",
+   "old": "0x870",
+   "new": "0xb00"
+  }
+ ],
+ "av_code_words": [
+  {
+   "off": "0x1a07a4",
+   "old": "0x540000c1",
+   "new": "0x540000c3"
+  },
+  {
+   "off": "0x1a07b0",
+   "old": "0x54000061",
+   "new": "0x54000063"
+  },
+  {
+   "off": "0x2191d4",
+   "old": "0x91595108",
+   "new": "0x91600108"
+  },
+  {
+   "off": "0x2191e0",
+   "old": "0x52a3f489",
+   "new": "0x52a90009"
+  }
+ ],
+ "lm_comb_offs": [
+  "0x2b2cfc",
+  "0x2b2d2c",
+  "0x2b2d74",
+  "0x2b2da4",
+  "0x2b2dd4"
+ ],
+ "lm_code_words": [
+  {
+   "off": "0x207d8c",
+   "old": "0x52810e06",
+   "new": "0x52816006"
+  },
+  {
+   "off": "0x207d90",
+   "old": "0x5281e007",
+   "new": "0x52821007"
+  },
+  {
+   "off": "0x207dd8",
+   "old": "0x52810e06",
+   "new": "0x52816006"
+  },
+  {
+   "off": "0x207ddc",
+   "old": "0x5281e007",
+   "new": "0x52821007"
+  },
+  {
+   "off": "0x209370",
+   "old": "0x5283c001",
+   "new": "0x52821001"
+  },
+  {
+   "off": "0x20a924",
+   "old": "0x79405423",
+   "new": "0x5281e003"
+  },
+  {
+   "off": "0x20ad60",
+   "old": "0x79405420",
+   "new": "0x5281e000"
+  },
+  {
+   "off": "0x20ada4",
+   "old": "0x79405420",
+   "new": "0x5281e000"
+  },
+  {
+   "off": "0x20af84",
+   "old": "0x5283c000",
+   "new": "0x52821000"
+  },
+  {
+   "off": "0x207aac",
+   "old": "0x52821c02",
+   "new": "0x52816002"
+  },
+  {
+   "off": "0x2079c0",
+   "old": "0x52800660",
+   "new": "0x52800780"
+  },
+  {
+   "off": "0x2079f0",
+   "old": "0x52800680",
+   "new": "0x52800780"
+  },
+  {
+   "off": "0x207a98",
+   "old": "0x1100cc00",
+   "new": "0x52800780"
+  }
+ ],
+ "profiles": [
+  {
+   "key": 40,
+   "desc_off": "0x38fa80",
+   "prof_off": "0x3a52a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 2,
+   "desc_off": "0x38fb08",
+   "prof_off": "0x3a53a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 3,
+   "desc_off": "0x38fb90",
+   "prof_off": "0x3a54a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 4,
+   "desc_off": "0x38fc18",
+   "prof_off": "0x3a55a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 5,
+   "desc_off": "0x38fca0",
+   "prof_off": "0x3a56a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 6,
+   "desc_off": "0x38fd28",
+   "prof_off": "0x3a57a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 7,
+   "desc_off": "0x38fdb0",
+   "prof_off": "0x3a58a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102400,
+   "desc_off": "0x3905a8",
+   "prof_off": "0x3a67a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102500,
+   "desc_off": "0x3906b8",
+   "prof_off": "0x3a69a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102802,
+   "desc_off": "0x3907c8",
+   "prof_off": "0x3a6ba0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102401,
+   "desc_off": "0x390c90",
+   "prof_off": "0x3a74a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102402,
+   "desc_off": "0x390d18",
+   "prof_off": "0x3a75a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102403,
+   "desc_off": "0x390da0",
+   "prof_off": "0x3a76a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102501,
+   "desc_off": "0x390e28",
+   "prof_off": "0x3a77a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102600,
+   "desc_off": "0x390eb0",
+   "prof_off": "0x3a78a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102502,
+   "desc_off": "0x390f38",
+   "prof_off": "0x3a79a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102503,
+   "desc_off": "0x390fc0",
+   "prof_off": "0x3a7aa0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102601,
+   "desc_off": "0x391048",
+   "prof_off": "0x3a7ba0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102908,
+   "desc_off": "0x391730",
+   "prof_off": "0x3a88a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102909,
+   "desc_off": "0x3917b8",
+   "prof_off": "0x3a89a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 103004,
+   "desc_off": "0x391840",
+   "prof_off": "0x3a8aa0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102910,
+   "desc_off": "0x3918c8",
+   "prof_off": "0x3a8ba0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102911,
+   "desc_off": "0x391950",
+   "prof_off": "0x3a8ca0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 103005,
+   "desc_off": "0x3919d8",
+   "prof_off": "0x3a8da0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102404,
+   "desc_off": "0x391e18",
+   "prof_off": "0x3a95a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102405,
+   "desc_off": "0x391ea0",
+   "prof_off": "0x3a96a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102406,
+   "desc_off": "0x391f28",
+   "prof_off": "0x3a97a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102407,
+   "desc_off": "0x391fb0",
+   "prof_off": "0x3a98a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102408,
+   "desc_off": "0x392038",
+   "prof_off": "0x3a99a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102409,
+   "desc_off": "0x3920c0",
+   "prof_off": "0x3a9aa0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102410,
+   "desc_off": "0x392148",
+   "prof_off": "0x3a9ba0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102602,
+   "desc_off": "0x3921d0",
+   "prof_off": "0x3a9ca0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102603,
+   "desc_off": "0x392258",
+   "prof_off": "0x3a9da0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102604,
+   "desc_off": "0x3922e0",
+   "prof_off": "0x3a9ea0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102807,
+   "desc_off": "0x392368",
+   "prof_off": "0x3a9fa0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102808,
+   "desc_off": "0x3923f0",
+   "prof_off": "0x3aa0a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102809,
+   "desc_off": "0x392478",
+   "prof_off": "0x3aa1a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102810,
+   "desc_off": "0x392500",
+   "prof_off": "0x3aa2a0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 52,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 105200,
+   "desc_off": "0x393248",
+   "prof_off": "0x3abba0",
+   "codec": 24,
+   "orig_4c": 5760,
+   "orig_56": 1072,
+   "orig_lvl": 52,
+   "orig_3c": 7,
+   "promote": 0
+  },
+  {
+   "key": 105201,
+   "desc_off": "0x3932d0",
+   "prof_off": "0x3abca0",
+   "codec": 24,
+   "orig_4c": 5760,
+   "orig_56": 1072,
+   "orig_lvl": 52,
+   "orig_3c": 7,
+   "promote": 0
+  },
+  {
+   "key": 105204,
+   "desc_off": "0x393468",
+   "prof_off": "0x3abfa0",
+   "codec": 24,
+   "orig_4c": 5760,
+   "orig_56": 1072,
+   "orig_lvl": 51,
+   "orig_3c": 8,
+   "promote": 0
+  },
+  {
+   "key": 105205,
+   "desc_off": "0x3934f0",
+   "prof_off": "0x3ac0a0",
+   "codec": 24,
+   "orig_4c": 5760,
+   "orig_56": 1072,
+   "orig_lvl": 51,
+   "orig_3c": 8,
+   "promote": 0
+  },
+  {
+   "key": 105206,
+   "desc_off": "0x393578",
+   "prof_off": "0x3ac1a0",
+   "codec": 24,
+   "orig_4c": 5760,
+   "orig_56": 1072,
+   "orig_lvl": 51,
+   "orig_3c": 8,
+   "promote": 0
+  },
+  {
+   "key": 105207,
+   "desc_off": "0x393600",
+   "prof_off": "0x3ac2a0",
+   "codec": 24,
+   "orig_4c": 5760,
+   "orig_56": 1072,
+   "orig_lvl": 51,
+   "orig_3c": 7,
+   "promote": 0
+  },
+  {
+   "key": 105208,
+   "desc_off": "0x393688",
+   "prof_off": "0x3ac3a0",
+   "codec": 24,
+   "orig_4c": 5760,
+   "orig_56": 1072,
+   "orig_lvl": 51,
+   "orig_3c": 7,
+   "promote": 0
+  },
+  {
+   "key": 105209,
+   "desc_off": "0x393710",
+   "prof_off": "0x3ac4a0",
+   "codec": 24,
+   "orig_4c": 5760,
+   "orig_56": 1072,
+   "orig_lvl": 51,
+   "orig_3c": 7,
+   "promote": 0
+  },
+  {
+   "key": 102607,
+   "desc_off": "0x3943d0",
+   "prof_off": "0x3adca0",
+   "codec": 4,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 51,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102201,
+   "desc_off": "0x39c0a8",
+   "prof_off": "0x3bc9a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101900,
+   "desc_off": "0x39c130",
+   "prof_off": "0x3bcaa0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102203,
+   "desc_off": "0x39c1b8",
+   "prof_off": "0x3bcba0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102300,
+   "desc_off": "0x39c240",
+   "prof_off": "0x3bcca0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101502,
+   "desc_off": "0x39c2c8",
+   "prof_off": "0x3bcda0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101503,
+   "desc_off": "0x39c350",
+   "prof_off": "0x3bcea0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101702,
+   "desc_off": "0x39c3d8",
+   "prof_off": "0x3bcfa0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101901,
+   "desc_off": "0x39c460",
+   "prof_off": "0x3bd0a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102000,
+   "desc_off": "0x39c4e8",
+   "prof_off": "0x3bd1a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101608,
+   "desc_off": "0x39cf00",
+   "prof_off": "0x3be4a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101609,
+   "desc_off": "0x39cf88",
+   "prof_off": "0x3be5a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101800,
+   "desc_off": "0x39d120",
+   "prof_off": "0x3be8a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102100,
+   "desc_off": "0x39d1a8",
+   "prof_off": "0x3be9a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101801,
+   "desc_off": "0x39d230",
+   "prof_off": "0x3beaa0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102101,
+   "desc_off": "0x39d2b8",
+   "prof_off": "0x3beba0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101514,
+   "desc_off": "0x39d780",
+   "prof_off": "0x3bf4a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101515,
+   "desc_off": "0x39d808",
+   "prof_off": "0x3bf5a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102106,
+   "desc_off": "0x39e770",
+   "prof_off": "0x3c12a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102107,
+   "desc_off": "0x39e7f8",
+   "prof_off": "0x3c13a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101820,
+   "desc_off": "0x39e990",
+   "prof_off": "0x3c16a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101821,
+   "desc_off": "0x39ea18",
+   "prof_off": "0x3c17a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101606,
+   "desc_off": "0x39eaa0",
+   "prof_off": "0x3c18a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101607,
+   "desc_off": "0x39eb28",
+   "prof_off": "0x3c19a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101703,
+   "desc_off": "0x39ebb0",
+   "prof_off": "0x3c1aa0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 507,
+   "desc_off": "0x39f980",
+   "prof_off": "0x3c34a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102205,
+   "desc_off": "0x39fa08",
+   "prof_off": "0x3c35a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102302,
+   "desc_off": "0x39fa90",
+   "prof_off": "0x3c36a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101906,
+   "desc_off": "0x39fb18",
+   "prof_off": "0x3c37a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101907,
+   "desc_off": "0x39fba0",
+   "prof_off": "0x3c38a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102003,
+   "desc_off": "0x39fc28",
+   "prof_off": "0x3c39a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102202,
+   "desc_off": "0x39fe48",
+   "prof_off": "0x3c3da0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102204,
+   "desc_off": "0x39fed0",
+   "prof_off": "0x3c3ea0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102301,
+   "desc_off": "0x39ff58",
+   "prof_off": "0x3c3fa0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101904,
+   "desc_off": "0x39ffe0",
+   "prof_off": "0x3c40a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101905,
+   "desc_off": "0x3a0068",
+   "prof_off": "0x3c41a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102002,
+   "desc_off": "0x3a00f0",
+   "prof_off": "0x3c42a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101705,
+   "desc_off": "0x3a0970",
+   "prof_off": "0x3c52a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101516,
+   "desc_off": "0x3a1278",
+   "prof_off": "0x3c63a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101517,
+   "desc_off": "0x3a1300",
+   "prof_off": "0x3c64a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101610,
+   "desc_off": "0x3a16b8",
+   "prof_off": "0x3c6ba0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101611,
+   "desc_off": "0x3a1740",
+   "prof_off": "0x3c6ca0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 150,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101804,
+   "desc_off": "0x3a1c08",
+   "prof_off": "0x3c75a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 101805,
+   "desc_off": "0x3a1c90",
+   "prof_off": "0x3c76a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102104,
+   "desc_off": "0x3a1d18",
+   "prof_off": "0x3c77a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  },
+  {
+   "key": 102105,
+   "desc_off": "0x3a1da0",
+   "prof_off": "0x3c78a0",
+   "codec": 14,
+   "orig_4c": 5760,
+   "orig_56": 0,
+   "orig_lvl": 153,
+   "orig_3c": 1,
+   "promote": 1
+  }
+ ],
+ "note": "OFFLINE-EMULATED ONLY. Preserves native (2, 7/8, 2) on all 8 XAVC S-I 4K profiles. Pair with sensor step + dmm7slot_zv_v5."
+}

@@ -1,0 +1,20 @@
+PASS: pb42kblk cave 3840x2160 -> PASS (hook+4)
+PASS: pb42kblk cave 3840x2560 -> PASS (hook+4)
+PASS: pb42kblk cave 4096x2160 -> PASS (hook+4)
+PASS: pb42kblk cave 4224x2816 -> BLOCK (ret 0)
+PASS: pb42kblk cave 4097x2160 -> BLOCK (ret 0)
+PASS: pb42kblk cave 3840x2561 -> BLOCK (ret 0)
+PASS: g36 check stock -> READY
+PASS: g37 apply -> DONE
+PASS: g36 check applied -> APPLIED
+PASS: g37 re-apply -> NOTHING TO DO
+PASS: g38 putback -> DONE, bit-exact stock
+PASS: g18 check stock -> READY
+PASS: g19 apply -> DONE
+PASS: g19: 84 Long-GOP promoted (2,6,2), 8 XAVC S-I preserved native (2,7/8,2)
+PASS: g18 check applied -> APPLIED
+PASS: g19 re-apply -> NOTHING TO DO
+PASS: g20 putback -> DONE, av-cam + libmpr bit-exact stock
+PASS: g19 guard mismatch -> refused, 0 writes
+PASS: g19 pwrite64 fault #3 -> full rollback
+19 passed, 0 failed

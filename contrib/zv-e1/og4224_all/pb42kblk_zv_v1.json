@@ -1,0 +1,17 @@
+{
+ "design": "pb42kblk_zv_v1",
+ "model": "ZV-E1",
+ "firmware": "2.02",
+ "binary": "libmpr.so",
+ "artifact_sha256": {
+  "libmpr.so": "e45dde41291cf45dd80897e0d9fa03818c1cdc14ae4d466c64f3d48af419e7cd"
+ },
+ "cave_va": "0x67280",
+ "cave_old": "58502e000000000001010000b70b0000000000000000000070502e0000000000",
+ "cave_new": "3f044071a80000545f002871680000543f801671f847021400008052c0035fd6",
+ "hook_va": "0xf9270",
+ "hook_old": "0x7116803f",
+ "hook_new": "0x17fdb804",
+ "hook_post_guard": "20150054e80200543f400b71401c0054",
+ "note": "Stateless 8-insn leaf cave blocking playback of >4096x2560 clips in ConvertLibSizeAndFrameRateToMprStreamProperty. Disjoint from xml3x2 (0x67208..0x6725c). OFFLINE-EMULATED ONLY."
+}
