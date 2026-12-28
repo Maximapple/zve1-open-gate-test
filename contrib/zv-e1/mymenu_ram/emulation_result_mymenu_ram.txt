@@ -1,0 +1,3 @@
+PASS: m36 guard pass (split VMA) -> dumps 6x7 My Menu table, 0 writes
+PASS: m36 guard fail -> NOT READY, 0 writes
+2 passed, 0 failed
