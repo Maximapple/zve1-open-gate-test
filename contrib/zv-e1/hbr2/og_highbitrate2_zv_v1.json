@@ -1,0 +1,1226 @@
+{
+ "design": "og_highbitrate2_zv_v1",
+ "model": "ZV-E1",
+ "firmware": "2.02",
+ "binary": "av-cam.bin",
+ "avcam_phys": "0x401000000",
+ "artifact_sha256": {
+  "av-cam.bin": "36b49addab28db7010966b2ac2b89b75a0c99e8a8fa0e33c331f2733d15eb455"
+ },
+ "counts": {
+  "hevc_380": 6,
+  "hevc_240": 11,
+  "avc_450": 6,
+  "avc_300": 10
+ },
+ "note": "Raises 33 high-tier 4K Long-GOP profiles (incl. 50p/60p) to HEVC 240/380M and AVC 300/450M Level 6.1. Accepts both stock and OG level bytes; restores og_lvl when height > 2160. Use a V60/V90 card. OFFLINE-EMULATED ONLY.",
+ "av_first": "0x38f000",
+ "av_bytes": 200704,
+ "guards": [
+  {
+   "off": "0x38f8e8",
+   "len": 16,
+   "bytes": "04000000f00000000000000000000000"
+  },
+  {
+   "off": "0x3a50a0",
+   "len": 16,
+   "bytes": "0400000080073804f000000000000000"
+  },
+  {
+   "off": "0x3baea0",
+   "len": 16,
+   "bytes": "0e00000080073804f000000000000000"
+  },
+  {
+   "off": "0x3a52c0",
+   "len": 16,
+   "bytes": "28000000ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a53c0",
+   "len": 16,
+   "bytes": "02000000ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a54c0",
+   "len": 16,
+   "bytes": "03000000ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a55c0",
+   "len": 16,
+   "bytes": "04000000ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a67c0",
+   "len": 16,
+   "bytes": "00900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a69c0",
+   "len": 16,
+   "bytes": "64900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a6bc0",
+   "len": 16,
+   "bytes": "92910100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a74c0",
+   "len": 16,
+   "bytes": "01900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a77c0",
+   "len": 16,
+   "bytes": "65900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a78c0",
+   "len": 16,
+   "bytes": "c8900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a95c0",
+   "len": 16,
+   "bytes": "04900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a96c0",
+   "len": 16,
+   "bytes": "05900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a99c0",
+   "len": 16,
+   "bytes": "08900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a9ac0",
+   "len": 16,
+   "bytes": "09900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3a9bc0",
+   "len": 16,
+   "bytes": "0a900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3adcc0",
+   "len": 16,
+   "bytes": "cf900100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bc9c0",
+   "len": 16,
+   "bytes": "398f0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bcac0",
+   "len": 16,
+   "bytes": "0c8e0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bcbc0",
+   "len": 16,
+   "bytes": "3b8f0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bccc0",
+   "len": 16,
+   "bytes": "9c8f0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bcdc0",
+   "len": 16,
+   "bytes": "7e8c0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bcec0",
+   "len": 16,
+   "bytes": "7f8c0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bcfc0",
+   "len": 16,
+   "bytes": "468d0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bd0c0",
+   "len": 16,
+   "bytes": "0d8e0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bd1c0",
+   "len": 16,
+   "bytes": "708e0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3be4c0",
+   "len": 16,
+   "bytes": "e88c0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3be5c0",
+   "len": 16,
+   "bytes": "e98c0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3be8c0",
+   "len": 16,
+   "bytes": "a88d0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3be9c0",
+   "len": 16,
+   "bytes": "d48e0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3beac0",
+   "len": 16,
+   "bytes": "a98d0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bebc0",
+   "len": 16,
+   "bytes": "d58e0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bf4c0",
+   "len": 16,
+   "bytes": "8a8c0100ffffffff0001000200000101"
+  },
+  {
+   "off": "0x3bf5c0",
+   "len": 16,
+   "bytes": "8b8c0100ffffffff0001000200000101"
+  }
+ ],
+ "profiles": [
+  {
+   "key": 40,
+   "codec": 4,
+   "fps_code": 0,
+   "stock_mbps": 150,
+   "tier": "avc_450",
+   "desc_off": "0x38fa80",
+   "prof_off": "0x3a52a0",
+   "h_off": "0x3a52d8",
+   "br_off": "0x3a5350",
+   "lvl_off": "0x3a5347",
+   "old_lvl": "0x34",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    1,
+    1171874,
+    8,
+    9520,
+    6,
+    156249
+   ],
+   "new_br": [
+    9,
+    13732,
+    9,
+    15258,
+    7,
+    244140
+   ]
+  },
+  {
+   "key": 2,
+   "codec": 4,
+   "fps_code": 2,
+   "stock_mbps": 97,
+   "tier": "avc_300",
+   "desc_off": "0x38fb08",
+   "prof_off": "0x3a53a0",
+   "h_off": "0x3a53d8",
+   "br_off": "0x3a5450",
+   "lvl_off": "0x3a5447",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    203124
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 3,
+   "codec": 4,
+   "fps_code": 3,
+   "stock_mbps": 97,
+   "tier": "avc_300",
+   "desc_off": "0x38fb90",
+   "prof_off": "0x3a54a0",
+   "h_off": "0x3a54d8",
+   "br_off": "0x3a5550",
+   "lvl_off": "0x3a5547",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    203124
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 4,
+   "codec": 4,
+   "fps_code": 5,
+   "stock_mbps": 97,
+   "tier": "avc_300",
+   "desc_off": "0x38fc18",
+   "prof_off": "0x3a55a0",
+   "h_off": "0x3a55d8",
+   "br_off": "0x3a5650",
+   "lvl_off": "0x3a5647",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    203124
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 102400,
+   "codec": 4,
+   "fps_code": 0,
+   "stock_mbps": 199,
+   "tier": "avc_450",
+   "desc_off": "0x3905a8",
+   "prof_off": "0x3a67a0",
+   "h_off": "0x3a67d8",
+   "br_off": "0x3a6850",
+   "lvl_off": "0x3a6847",
+   "old_lvl": "0x34",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    12206,
+    8,
+    12206,
+    6,
+    195311
+   ],
+   "new_br": [
+    9,
+    13732,
+    9,
+    15258,
+    7,
+    244140
+   ]
+  },
+  {
+   "key": 102500,
+   "codec": 4,
+   "fps_code": 2,
+   "stock_mbps": 139,
+   "tier": "avc_300",
+   "desc_off": "0x3906b8",
+   "prof_off": "0x3a69a0",
+   "h_off": "0x3a69d8",
+   "br_off": "0x3a6a50",
+   "lvl_off": "0x3a6a47",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    8543,
+    8,
+    8543,
+    6,
+    136703
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 102802,
+   "codec": 4,
+   "fps_code": 1,
+   "stock_mbps": 150,
+   "tier": "avc_450",
+   "desc_off": "0x3907c8",
+   "prof_off": "0x3a6ba0",
+   "h_off": "0x3a6bd8",
+   "br_off": "0x3a6c50",
+   "lvl_off": "0x3a6c47",
+   "old_lvl": "0x34",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    1,
+    1171874,
+    8,
+    9520,
+    6,
+    156249
+   ],
+   "new_br": [
+    9,
+    13732,
+    9,
+    15258,
+    7,
+    244140
+   ]
+  },
+  {
+   "key": 102401,
+   "codec": 4,
+   "fps_code": 1,
+   "stock_mbps": 199,
+   "tier": "avc_450",
+   "desc_off": "0x390c90",
+   "prof_off": "0x3a74a0",
+   "h_off": "0x3a74d8",
+   "br_off": "0x3a7550",
+   "lvl_off": "0x3a7547",
+   "old_lvl": "0x34",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    12206,
+    8,
+    12206,
+    6,
+    195311
+   ],
+   "new_br": [
+    9,
+    13732,
+    9,
+    15258,
+    7,
+    244140
+   ]
+  },
+  {
+   "key": 102501,
+   "codec": 4,
+   "fps_code": 3,
+   "stock_mbps": 139,
+   "tier": "avc_300",
+   "desc_off": "0x390e28",
+   "prof_off": "0x3a77a0",
+   "h_off": "0x3a77d8",
+   "br_off": "0x3a7850",
+   "lvl_off": "0x3a7847",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    8543,
+    8,
+    8543,
+    6,
+    136703
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 102600,
+   "codec": 4,
+   "fps_code": 5,
+   "stock_mbps": 139,
+   "tier": "avc_300",
+   "desc_off": "0x390eb0",
+   "prof_off": "0x3a78a0",
+   "h_off": "0x3a78d8",
+   "br_off": "0x3a7950",
+   "lvl_off": "0x3a7947",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    8543,
+    8,
+    8543,
+    6,
+    136703
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 102404,
+   "codec": 4,
+   "fps_code": 0,
+   "stock_mbps": 139,
+   "tier": "avc_450",
+   "desc_off": "0x391e18",
+   "prof_off": "0x3a95a0",
+   "h_off": "0x3a95d8",
+   "br_off": "0x3a9650",
+   "lvl_off": "0x3a9647",
+   "old_lvl": "0x34",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    8543,
+    8,
+    8543,
+    6,
+    136703
+   ],
+   "new_br": [
+    9,
+    13732,
+    9,
+    15258,
+    7,
+    244140
+   ]
+  },
+  {
+   "key": 102405,
+   "codec": 4,
+   "fps_code": 1,
+   "stock_mbps": 139,
+   "tier": "avc_450",
+   "desc_off": "0x391ea0",
+   "prof_off": "0x3a96a0",
+   "h_off": "0x3a96d8",
+   "br_off": "0x3a9750",
+   "lvl_off": "0x3a9747",
+   "old_lvl": "0x34",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    8543,
+    8,
+    8543,
+    6,
+    136703
+   ],
+   "new_br": [
+    9,
+    13732,
+    9,
+    15258,
+    7,
+    244140
+   ]
+  },
+  {
+   "key": 102408,
+   "codec": 4,
+   "fps_code": 2,
+   "stock_mbps": 199,
+   "tier": "avc_300",
+   "desc_off": "0x392038",
+   "prof_off": "0x3a99a0",
+   "h_off": "0x3a99d8",
+   "br_off": "0x3a9a50",
+   "lvl_off": "0x3a9a47",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    12206,
+    8,
+    12206,
+    6,
+    195311
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 102409,
+   "codec": 4,
+   "fps_code": 3,
+   "stock_mbps": 199,
+   "tier": "avc_300",
+   "desc_off": "0x3920c0",
+   "prof_off": "0x3a9aa0",
+   "h_off": "0x3a9ad8",
+   "br_off": "0x3a9b50",
+   "lvl_off": "0x3a9b47",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    12206,
+    8,
+    12206,
+    6,
+    195311
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 102410,
+   "codec": 4,
+   "fps_code": 5,
+   "stock_mbps": 199,
+   "tier": "avc_300",
+   "desc_off": "0x392148",
+   "prof_off": "0x3a9ba0",
+   "h_off": "0x3a9bd8",
+   "br_off": "0x3a9c50",
+   "lvl_off": "0x3a9c47",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    8,
+    12206,
+    8,
+    12206,
+    6,
+    195311
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 102607,
+   "codec": 4,
+   "fps_code": 5,
+   "stock_mbps": 97,
+   "tier": "avc_300",
+   "desc_off": "0x3943d0",
+   "prof_off": "0x3adca0",
+   "h_off": "0x3adcd8",
+   "br_off": "0x3add50",
+   "lvl_off": "0x3add47",
+   "old_lvl": "0x33",
+   "og_lvl": "0x3c",
+   "new_lvl": "0x3d",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    2,
+    1171874,
+    9,
+    10374,
+    7,
+    166014
+   ]
+  },
+  {
+   "key": 102201,
+   "codec": 14,
+   "fps_code": 2,
+   "stock_mbps": 97,
+   "tier": "hevc_240",
+   "desc_off": "0x39c0a8",
+   "prof_off": "0x3bc9a0",
+   "h_off": "0x3bc9d8",
+   "br_off": "0x3bca4c",
+   "lvl_off": "0x3bca3e",
+   "old_lvl": "0x96",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 101900,
+   "codec": 14,
+   "fps_code": 2,
+   "stock_mbps": 97,
+   "tier": "hevc_240",
+   "desc_off": "0x39c130",
+   "prof_off": "0x3bcaa0",
+   "h_off": "0x3bcad8",
+   "br_off": "0x3bcb4c",
+   "lvl_off": "0x3bcb3e",
+   "old_lvl": "0x96",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 102203,
+   "codec": 14,
+   "fps_code": 3,
+   "stock_mbps": 97,
+   "tier": "hevc_240",
+   "desc_off": "0x39c1b8",
+   "prof_off": "0x3bcba0",
+   "h_off": "0x3bcbd8",
+   "br_off": "0x3bcc4c",
+   "lvl_off": "0x3bcc3e",
+   "old_lvl": "0x96",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 102300,
+   "codec": 14,
+   "fps_code": 5,
+   "stock_mbps": 97,
+   "tier": "hevc_240",
+   "desc_off": "0x39c240",
+   "prof_off": "0x3bcca0",
+   "h_off": "0x3bccd8",
+   "br_off": "0x3bcd4c",
+   "lvl_off": "0x3bcd3e",
+   "old_lvl": "0x96",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 101502,
+   "codec": 14,
+   "fps_code": 0,
+   "stock_mbps": 97,
+   "tier": "hevc_240",
+   "desc_off": "0x39c2c8",
+   "prof_off": "0x3bcda0",
+   "h_off": "0x3bcdd8",
+   "br_off": "0x3bce4c",
+   "lvl_off": "0x3bce3e",
+   "old_lvl": "0x99",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 101503,
+   "codec": 14,
+   "fps_code": 1,
+   "stock_mbps": 97,
+   "tier": "hevc_240",
+   "desc_off": "0x39c350",
+   "prof_off": "0x3bcea0",
+   "h_off": "0x3bced8",
+   "br_off": "0x3bcf4c",
+   "lvl_off": "0x3bcf3e",
+   "old_lvl": "0x99",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 101702,
+   "codec": 14,
+   "fps_code": 5,
+   "stock_mbps": 97,
+   "tier": "hevc_240",
+   "desc_off": "0x39c3d8",
+   "prof_off": "0x3bcfa0",
+   "h_off": "0x3bcfd8",
+   "br_off": "0x3bd04c",
+   "lvl_off": "0x3bd03e",
+   "old_lvl": "0x96",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 101901,
+   "codec": 14,
+   "fps_code": 3,
+   "stock_mbps": 97,
+   "tier": "hevc_240",
+   "desc_off": "0x39c460",
+   "prof_off": "0x3bd0a0",
+   "h_off": "0x3bd0d8",
+   "br_off": "0x3bd14c",
+   "lvl_off": "0x3bd13e",
+   "old_lvl": "0x96",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 102000,
+   "codec": 14,
+   "fps_code": 5,
+   "stock_mbps": 97,
+   "tier": "hevc_240",
+   "desc_off": "0x39c4e8",
+   "prof_off": "0x3bd1a0",
+   "h_off": "0x3bd1d8",
+   "br_off": "0x3bd24c",
+   "lvl_off": "0x3bd23e",
+   "old_lvl": "0x96",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    0,
+    1515624,
+    7,
+    12206,
+    5,
+    195311
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 101608,
+   "codec": 14,
+   "fps_code": 2,
+   "stock_mbps": 139,
+   "tier": "hevc_240",
+   "desc_off": "0x39cf00",
+   "prof_off": "0x3be4a0",
+   "h_off": "0x3be4d8",
+   "br_off": "0x3be54c",
+   "lvl_off": "0x3be53e",
+   "old_lvl": "0x96",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    8,
+    8543,
+    8,
+    8543,
+    6,
+    136717
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 101609,
+   "codec": 14,
+   "fps_code": 3,
+   "stock_mbps": 139,
+   "tier": "hevc_240",
+   "desc_off": "0x39cf88",
+   "prof_off": "0x3be5a0",
+   "h_off": "0x3be5d8",
+   "br_off": "0x3be64c",
+   "lvl_off": "0x3be63e",
+   "old_lvl": "0x96",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    8,
+    8543,
+    8,
+    8543,
+    6,
+    136717
+   ],
+   "new_br": [
+    8,
+    14647,
+    9,
+    8239,
+    7,
+    131835
+   ]
+  },
+  {
+   "key": 101800,
+   "codec": 14,
+   "fps_code": 0,
+   "stock_mbps": 150,
+   "tier": "hevc_380",
+   "desc_off": "0x39d120",
+   "prof_off": "0x3be8a0",
+   "h_off": "0x3be8d8",
+   "br_off": "0x3be94c",
+   "lvl_off": "0x3be93e",
+   "old_lvl": "0x99",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    1,
+    1171874,
+    8,
+    9764,
+    6,
+    156249
+   ],
+   "new_br": [
+    9,
+    11596,
+    9,
+    13122,
+    7,
+    209960
+   ]
+  },
+  {
+   "key": 102100,
+   "codec": 14,
+   "fps_code": 0,
+   "stock_mbps": 150,
+   "tier": "hevc_380",
+   "desc_off": "0x39d1a8",
+   "prof_off": "0x3be9a0",
+   "h_off": "0x3be9d8",
+   "br_off": "0x3bea4c",
+   "lvl_off": "0x3bea3e",
+   "old_lvl": "0x99",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    1,
+    1171874,
+    8,
+    9764,
+    6,
+    156249
+   ],
+   "new_br": [
+    9,
+    11596,
+    9,
+    13122,
+    7,
+    209960
+   ]
+  },
+  {
+   "key": 101801,
+   "codec": 14,
+   "fps_code": 1,
+   "stock_mbps": 150,
+   "tier": "hevc_380",
+   "desc_off": "0x39d230",
+   "prof_off": "0x3beaa0",
+   "h_off": "0x3bead8",
+   "br_off": "0x3beb4c",
+   "lvl_off": "0x3beb3e",
+   "old_lvl": "0x99",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    1,
+    1171874,
+    8,
+    9764,
+    6,
+    156249
+   ],
+   "new_br": [
+    9,
+    11596,
+    9,
+    13122,
+    7,
+    209960
+   ]
+  },
+  {
+   "key": 102101,
+   "codec": 14,
+   "fps_code": 1,
+   "stock_mbps": 150,
+   "tier": "hevc_380",
+   "desc_off": "0x39d2b8",
+   "prof_off": "0x3beba0",
+   "h_off": "0x3bebd8",
+   "br_off": "0x3bec4c",
+   "lvl_off": "0x3bec3e",
+   "old_lvl": "0x99",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    1,
+    1171874,
+    8,
+    9764,
+    6,
+    156249
+   ],
+   "new_br": [
+    9,
+    11596,
+    9,
+    13122,
+    7,
+    209960
+   ]
+  },
+  {
+   "key": 101514,
+   "codec": 14,
+   "fps_code": 0,
+   "stock_mbps": 199,
+   "tier": "hevc_380",
+   "desc_off": "0x39d780",
+   "prof_off": "0x3bf4a0",
+   "h_off": "0x3bf4d8",
+   "br_off": "0x3bf54c",
+   "lvl_off": "0x3bf53e",
+   "old_lvl": "0x99",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    8,
+    12206,
+    8,
+    12450,
+    6,
+    199217
+   ],
+   "new_br": [
+    9,
+    11596,
+    9,
+    13122,
+    7,
+    209960
+   ]
+  },
+  {
+   "key": 101515,
+   "codec": 14,
+   "fps_code": 1,
+   "stock_mbps": 199,
+   "tier": "hevc_380",
+   "desc_off": "0x39d808",
+   "prof_off": "0x3bf5a0",
+   "h_off": "0x3bf5d8",
+   "br_off": "0x3bf64c",
+   "lvl_off": "0x3bf63e",
+   "old_lvl": "0x99",
+   "og_lvl": "0xb4",
+   "new_lvl": "0xb7",
+   "old_br": [
+    8,
+    12206,
+    8,
+    12450,
+    6,
+    199217
+   ],
+   "new_br": [
+    9,
+    11596,
+    9,
+    13122,
+    7,
+    209960
+   ]
+  }
+ ]
+}

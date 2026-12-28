@@ -1,0 +1,14 @@
+PASS: (a) stock 16:9 e18 -> READY
+PASS: (a) stock 16:9 e19 -> DONE
+PASS: (a) applied e18 -> APPLIED
+PASS: (a) applied e19 re-apply -> NOTHING TO DO
+PASS: (a) stock 16:9 e20 -> DONE, bit-exact stock restored
+PASS: (b) 3840x2560 OG e18 -> READY (accepts og_lvl)
+PASS: (b) 3840x2560 OG e19 -> DONE
+PASS: (b) 3840x2560 OG e20 -> DONE, restores og_lvl bit-exact
+PASS: (c) 4224x2816 OG e18 -> READY (accepts og_lvl)
+PASS: (c) 4224x2816 OG e19 -> DONE
+PASS: (c) 4224x2816 OG e20 -> DONE, restores og_lvl bit-exact
+PASS: (d) guard mismatch -> refused, 0 writes
+PASS: (e) readback fault -> clean rollback to stock
+13 passed, 0 failed

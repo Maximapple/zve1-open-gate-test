@@ -149,9 +149,13 @@ WRITE_STEPS = {
     # 3840x2560 states, put back before M20 (opt-in, --si). Built from modding/designs/ogfilesi2560_zv_v1.json by modding/zve1/build_ogfilesi_zv.py. Ran on one ZV-E1 (PAL 25p and NTSC 24p), see contrib/zv-e1/xavcsi/README.md.
     "I19": ("libJit_zv_I19.so", "263f09a7d6c0edac2043ad7af8f20dd9f9232774d752501fe892873b3b29aa5e", "apply ogfilesi2560_zv_v1 (XAVC S-I 4K at 3840x2560, 23.98p and 25p: 16 + 1 sites)"),
     "I20": ("libJit_zv_I20.so", "cd97eb51cc8db83c909d3959cc54efabffea2b980037e2c3957e0afb1265fca0", "put back ogfilesi2560_zv_v1"),
+    # e18-e20: High Bitrate v2 (contrib/zv-e1/hbr2; 33 high-tier 4K Long-GOP profiles incl. 50p/60p, Level 6.1; OFFLINE-EMULATED ONLY)
+    "e18": ("libJit_zv_e18.so", "0a0f660edb0c4a83d954ac5f8ab38e58d1f6904f151cba1c66fbcca116c507fc", "check (read-only) og_highbitrate2_zv_v1: 36 guards and 33 high-tier profiles; no write"),
+    "e19": ("libJit_zv_e19.so", "23c483a62da3c2dfcf165f4a79a7ced1c8843272c2177d8665d3c87bcace256b", "apply og_highbitrate2_zv_v1 (HEVC 240/380M, AVC 300/450M Level 6.1; V60/V90 card required; OFFLINE-EMULATED ONLY)"),
+    "e20": ("libJit_zv_e20.so", "587ad7f2d20cbd409e97a8c220ccdc3a81abf56d374d109d4ba3e6871f2bf2e6", "put back og_highbitrate2_zv_v1 (restores og_lvl when height > 2160 else old_lvl)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "M": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "Q": 1100, "P": 1200, "E": 1300, "F": 1400, "G": 1500, "N": 1600, "A": 1700, "B": 1800, "X": 1900, "T": 2000, "W": 2600, "d": 3200, "V": 2100, "Y": 2200, "U": 2300, "Z": 2400, "I": 2500, "e": 5200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 # the build id a step's library prints on the line after its first (its design's build_id): write_result checks it
 STEP_BUILD = {"W16": "fa25f63d23c1ad620de7676a829ef6a6", "W17": "fa25f63d23c1ad620de7676a829ef6a6"}
 WHICH = "check"
